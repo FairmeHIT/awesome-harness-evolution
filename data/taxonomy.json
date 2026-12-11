@@ -1,0 +1,15 @@
+{
+  "stages": [
+    {"id":"foundations","icon":"🧭","name":{"en":"Foundations & Engineering Guides","zh-CN":"基础与工程指南"},"description":{"en":"What is a harness, and which parts are worth engineering?","zh-CN":"Harness 包含什么，哪些部分值得优先改进？"}},
+    {"id":"harness-evolution","icon":"🧬","name":{"en":"Harness Evolution & Recursive Improvement","zh-CN":"Harness 演化与递归改进"},"description":{"en":"How can agents revise their execution system and its optimizer?","zh-CN":"Agent 如何改进执行系统，乃至改进优化器自身？"}},
+    {"id":"automated-search","icon":"🔎","name":{"en":"Agent & Workflow Search","zh-CN":"Agent 与工作流搜索"},"description":{"en":"How do we search over agent programs and workflow structures?","zh-CN":"如何搜索 Agent 程序与工作流结构？"}},
+    {"id":"trajectory-reflection","icon":"🧠","name":{"en":"Experience, Reflection & Memory","zh-CN":"经验、反思与记忆"},"description":{"en":"How do successful and failed trajectories become reusable knowledge?","zh-CN":"成功与失败轨迹如何变成可复用经验？"}},
+    {"id":"component-optimization","icon":"🧩","name":{"en":"Prompt, Skill & Tool Optimization","zh-CN":"提示词、技能与工具优化"},"description":{"en":"How do we improve individual executable and textual components?","zh-CN":"如何迭代文本组件、可执行技能与工具？"}},
+    {"id":"runtime-efficiency","icon":"⚡","name":{"en":"Context & Runtime Design","zh-CN":"上下文与运行设计"},"description":{"en":"How do context management and persistent state support long tasks?","zh-CN":"如何管理上下文与持久状态，支撑长程任务？"}},
+    {"id":"validation-governance","icon":"⚖️","name":{"en":"Evaluation & Regression","zh-CN":"评测与回归验证"},"description":{"en":"How do we test a harness change before keeping it?","zh-CN":"怎样验证改动有效，再决定是否保留？"}},
+    {"id":"production","icon":"🔬","name":{"en":"Observability & Experiment Tooling","zh-CN":"可观测性与实验工具"},"description":{"en":"Which tools turn executions into inspectable evidence and experiments?","zh-CN":"哪些工具能把执行过程转成可检查的证据与实验？"}}
+  ],
+  "types":["paper","guide","framework","tool"],
+  "modes":["automated-evolution","manual-practice","enabling-tool"],
+  "statuses":["verified"]
+}

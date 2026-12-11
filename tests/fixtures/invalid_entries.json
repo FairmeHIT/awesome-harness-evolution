@@ -1,0 +1,20 @@
+[
+  {"name": "unknown stage", "patch": {"stage": "not-a-stage"}},
+  {"name": "unknown type", "patch": {"type": "advertisement"}},
+  {"name": "unknown mode", "patch": {"mode": "all-feedback-is-rsi"}},
+  {"name": "unverified status", "patch": {"status": "unverified"}},
+  {"name": "unsafe id", "patch": {"id": "../escape"}},
+  {"name": "empty name", "patch": {"name": " "}},
+  {"name": "missing translation", "patch": {"summary": {"en": "Only English"}}},
+  {"name": "empty translation", "patch": {"summary": {"en": "English", "zh-CN": " "}}},
+  {"name": "invalid date", "patch": {"added": "2026-02-30"}},
+  {"name": "invalid tags", "patch": {"tags": "prompt"}},
+  {"name": "empty tags", "patch": {"tags": []}},
+  {"name": "duplicate tags", "patch": {"tags": ["prompt", "prompt"]}},
+  {"name": "private url", "patch": {"url": "https://192.168.1.1/report"}},
+  {"name": "missing evidence", "patch": {"verification": {}}},
+  {"name": "invalid checked date", "patch": {"verification": {"checked": "yesterday", "source_url": "https://arxiv.org/abs/2310.03714", "locator": "Abstract"}}},
+  {"name": "local evidence", "patch": {"verification": {"checked": "2026-12-11", "source_url": "file:///private/report", "locator": "Abstract"}}},
+  {"name": "empty locator", "patch": {"verification": {"checked": "2026-12-11", "source_url": "https://arxiv.org/abs/2310.03714", "locator": ""}}},
+  {"name": "wrong entry shape", "patch": {"summary": null, "verification": null}}
+]

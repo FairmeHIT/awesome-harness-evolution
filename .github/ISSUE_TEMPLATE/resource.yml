@@ -1,0 +1,30 @@
+name: Suggest a resource / 推荐资源
+description: Propose a public primary resource relevant to harness optimization.
+title: "[Resource] "
+body:
+  - type: input
+    id: url
+    attributes:
+      label: Primary source URL / 一手来源
+      description: Link to the original paper, official repository, or official article.
+    validations:
+      required: true
+  - type: textarea
+    id: relevance
+    attributes:
+      label: Why it belongs / 收录理由
+      description: What changes, what feedback drives it, and how does it relate to harness improvement?
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Source evidence / 来源依据
+      description: Relevant section or README heading; distinguish reported results from independent reproduction.
+    validations:
+      required: true
+  - type: textarea
+    id: overlap
+    attributes:
+      label: Related entries and disclosure / 相关条目与利益关系
+      description: Mention existing overlap and whether you are an author or affiliated contributor.

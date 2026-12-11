@@ -1,0 +1,21 @@
+name: Correction or broken link / 纠错或失效链接
+description: Report an inaccurate summary, misleading classification, or broken source.
+title: "[Correction] "
+body:
+  - type: input
+    id: entry
+    attributes:
+      label: Entry or page / 条目或页面
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and evidence / 问题与证据
+      description: Quote the relevant claim and link to the supporting source. Do not include private data.
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: Suggested correction / 修改建议
