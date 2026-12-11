@@ -114,15 +114,15 @@ def render(entries, taxonomy):
                  ('从自动搜索与递归改进，到让改动可验证的工程和评测实践。'
                   f'[范围、阅读路线与 RSI]({curation})'), '',
                  '<a id="map"></a>', '## Reader map' if en else '## 阅读地图', '',
-                 '| Category | Reader question | Resources |' if en else '| 分类 | 读者问题 | 资源数 |',
-                 '| --- | --- | ---: |']
+                 '| Category | Reader question |' if en else '| 分类 | 读者问题 |',
+                 '| --- | --- |']
         for stage in taxonomy['stages']:
             group = [e for e in ordered if e['stage'] == stage['id']]
             name = escape(stage['name'][lang])
             icon = stage.get('icon', STAGE_ICONS.get(stage['id'], '📚'))
             stage_path = f"docs/{lang}/{stage['id']}.md"
             label = f'[{name}]({stage_path})' if group else name + (' — contribution gap' if en else ' — 待补充')
-            lines.append(f"| {icon} {label} | {escape(stage['description'][lang])} | {len(group)} |")
+            lines.append(f"| {icon} {label} | {escape(stage['description'][lang])} |")
             page = [MARKER, '', '# ' + stage['name'][lang], '', nav(stage['id']), '',
                     stage['description'][lang], '']
             for entry in group:

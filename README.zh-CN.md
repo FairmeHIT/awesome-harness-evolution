@@ -23,16 +23,16 @@
 <a id="map"></a>
 ## 阅读地图
 
-| 分类 | 读者问题 | 资源数 |
-| --- | --- | ---: |
-| 🧭 [基础与工程指南](docs/zh-CN/foundations.md) | Harness 包含什么，哪些部分值得优先改进？ | 2 |
-| 🧬 [Harness 演化与递归改进](docs/zh-CN/harness-evolution.md) | Agent 如何改进执行系统，乃至改进优化器自身？ | 8 |
-| 🔎 [Agent 与工作流搜索](docs/zh-CN/automated-search.md) | 如何搜索 Agent 程序与工作流结构？ | 3 |
-| 🧠 [经验、反思与记忆](docs/zh-CN/trajectory-reflection.md) | 成功与失败轨迹如何变成可复用经验？ | 5 |
-| 🧩 [提示词、技能与工具优化](docs/zh-CN/component-optimization.md) | 如何迭代文本组件、可执行技能与工具？ | 7 |
-| ⚡ [上下文与运行设计](docs/zh-CN/runtime-efficiency.md) | 如何管理上下文与持久状态，支撑长程任务？ | 2 |
-| ⚖️ [评测与回归验证](docs/zh-CN/validation-governance.md) | 怎样验证改动有效，再决定是否保留？ | 4 |
-| 🔬 [可观测性与实验工具](docs/zh-CN/production.md) | 哪些工具能把执行过程转成可检查的证据与实验？ | 2 |
+| 分类 | 读者问题 |
+| --- | --- |
+| 🧭 [基础与工程指南](docs/zh-CN/foundations.md) | Harness 包含什么，哪些部分值得优先改进？ |
+| 🧬 [Harness 演化与递归改进](docs/zh-CN/harness-evolution.md) | Agent 如何改进执行系统，乃至改进优化器自身？ |
+| 🔎 [Agent 与工作流搜索](docs/zh-CN/automated-search.md) | 如何搜索 Agent 程序与工作流结构？ |
+| 🧠 [经验、反思与记忆](docs/zh-CN/trajectory-reflection.md) | 成功与失败轨迹如何变成可复用经验？ |
+| 🧩 [提示词、技能与工具优化](docs/zh-CN/component-optimization.md) | 如何迭代文本组件、可执行技能与工具？ |
+| ⚡ [上下文与运行设计](docs/zh-CN/runtime-efficiency.md) | 如何管理上下文与持久状态，支撑长程任务？ |
+| ⚖️ [评测与回归验证](docs/zh-CN/validation-governance.md) | 怎样验证改动有效，再决定是否保留？ |
+| 🔬 [可观测性与实验工具](docs/zh-CN/production.md) | 哪些工具能把执行过程转成可检查的证据与实验？ |
 
 <a id="featured"></a>
 ## 精选资源

@@ -23,16 +23,16 @@ Explore automatic search and recursive improvement alongside the engineering and
 <a id="map"></a>
 ## Reader map
 
-| Category | Reader question | Resources |
-| --- | --- | ---: |
-| 🧭 [Foundations & Engineering Guides](docs/en/foundations.md) | What is a harness, and which parts are worth engineering? | 2 |
-| 🧬 [Harness Evolution & Recursive Improvement](docs/en/harness-evolution.md) | How can agents revise their execution system and its optimizer? | 8 |
-| 🔎 [Agent & Workflow Search](docs/en/automated-search.md) | How do we search over agent programs and workflow structures? | 3 |
-| 🧠 [Experience, Reflection & Memory](docs/en/trajectory-reflection.md) | How do successful and failed trajectories become reusable knowledge? | 5 |
-| 🧩 [Prompt, Skill & Tool Optimization](docs/en/component-optimization.md) | How do we improve individual executable and textual components? | 7 |
-| ⚡ [Context & Runtime Design](docs/en/runtime-efficiency.md) | How do context management and persistent state support long tasks? | 2 |
-| ⚖️ [Evaluation & Regression](docs/en/validation-governance.md) | How do we test a harness change before keeping it? | 4 |
-| 🔬 [Observability & Experiment Tooling](docs/en/production.md) | Which tools turn executions into inspectable evidence and experiments? | 2 |
+| Category | Reader question |
+| --- | --- |
+| 🧭 [Foundations & Engineering Guides](docs/en/foundations.md) | What is a harness, and which parts are worth engineering? |
+| 🧬 [Harness Evolution & Recursive Improvement](docs/en/harness-evolution.md) | How can agents revise their execution system and its optimizer? |
+| 🔎 [Agent & Workflow Search](docs/en/automated-search.md) | How do we search over agent programs and workflow structures? |
+| 🧠 [Experience, Reflection & Memory](docs/en/trajectory-reflection.md) | How do successful and failed trajectories become reusable knowledge? |
+| 🧩 [Prompt, Skill & Tool Optimization](docs/en/component-optimization.md) | How do we improve individual executable and textual components? |
+| ⚡ [Context & Runtime Design](docs/en/runtime-efficiency.md) | How do context management and persistent state support long tasks? |
+| ⚖️ [Evaluation & Regression](docs/en/validation-governance.md) | How do we test a harness change before keeping it? |
+| 🔬 [Observability & Experiment Tooling](docs/en/production.md) | Which tools turn executions into inspectable evidence and experiments? |
 
 <a id="featured"></a>
 ## Featured resources
