@@ -45,7 +45,7 @@ Explore automatic search and recursive improvement alongside the engineering and
 - 📄 [GEPA](https://arxiv.org/abs/2507.19457) (2025) — Reflect on execution traces and evolve prompts with Pareto-aware selection. · [code](https://github.com/gepa-ai/gepa)
 - 📄 [Darwin Gödel Machine](https://arxiv.org/abs/2505.22954) (2025) — Explore an archive of self-modifying coding agents with empirical evaluation. · [code](https://github.com/jennyzzt/dgm)
 - 📄 [VeRO](https://arxiv.org/abs/2602.22480) (2026) — Version, evaluate, and observe agent-on-agent optimization under controlled budgets. · [code](https://github.com/scaleapi/vero)
-- 📘 [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) (2024) — Start with simple patterns and understand when workflows should become agents.
+- 🧩 [PenguinHarness](https://github.com/Prism-Shadow/penguin-harness) — An integrated workbench for benchmark-guided prompt, skill, tool, and hook evolution.
 <!-- featured:end -->
 
 <a id="compare"></a>
@@ -68,6 +68,8 @@ Explore automatic search and recursive improvement alongside the engineering and
 
 - 📘 [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) (2024) — Start with simple patterns and understand when workflows should become agents.
 - 📘 [Writing effective tools for AI agents](https://www.anthropic.com/engineering/writing-tools-for-agents) (2025) — Improve tool boundaries, descriptions, and outputs with agent-driven evaluations.
+- 📘 [Harness engineering: leveraging Codex in an agent-first world](https://openai.com/index/harness-engineering/) (2026) — Make repository knowledge, constraints, and feedback accessible to coding agents.
+- 📘 [Harness Engineering for Self-Improvement](https://lilianweng.github.io/posts/2026-07-04-harness/) (2026) — A conceptual map of harness design, optimization, and recursive improvement.
 
 [Browse all →](docs/en/foundations.md)
 
@@ -76,15 +78,32 @@ Explore automatic search and recursive improvement alongside the engineering and
 - 📄 [Harness²](https://arxiv.org/abs/2610.14224) (2026) — Two levels of recursion: adapt the current harness, then reuse what the edits teach. · [code](https://github.com/google-research/harness2)
 - 📄 [Meta-Harness](https://arxiv.org/abs/2603.28052) (2026) — Search harness code by selectively retrieving previous candidates, scores, and traces. · [code](https://github.com/stanford-iris-lab/meta-harness-tbench2-artifact)
 - 📄 [Agentic Harness Engineering (AHE)](https://arxiv.org/abs/2604.25850) (2026) — Make components editable, experience searchable, and edit predictions falsifiable. · [code](https://github.com/china-qijizhifeng/agentic-harness-engineering)
-- 📄 [Adaptive Auto-Harness](https://arxiv.org/abs/2606.01770) (2026) — Separate the evolution workspace from deployment and revise knowledge as task streams shift. · [code](https://github.com/A-EVO-Lab/a-evolve)
-- 📄 [Retrospective Harness Optimization (RHO)](https://arxiv.org/abs/2606.05922) (2026) — Optimize from historical trajectories using self-validation and pairwise self-preference. · [code](https://github.com/wbopan/retro-harness)
+- 🧩 [PenguinHarness](https://github.com/Prism-Shadow/penguin-harness) — An integrated workbench for benchmark-guided prompt, skill, tool, and hook evolution.
+- 🛠️ [Harness Evolver](https://github.com/raphaelchristi/harness-evolver) — Evolve agent code in worktrees with LangSmith evaluation and regression gates.
 
 <details>
-<summary>3 more resources</summary>
+<summary>20 more resources</summary>
 
+- 📄 [Continual Harness](https://arxiv.org/abs/2605.09998) (2026) — Refine prompts, skills, memory, and sub-agents within a continuing run. · [code](https://github.com/sethkarten/continual-harness)
+- 📄 [Adaptive Auto-Harness](https://arxiv.org/abs/2606.01770) (2026) — Separate the evolution workspace from deployment and revise knowledge as task streams shift. · [code](https://github.com/A-EVO-Lab/a-evolve)
+- 📄 [Retrospective Harness Optimization (RHO)](https://arxiv.org/abs/2606.05922) (2026) — Optimize from historical trajectories using self-validation and pairwise self-preference. · [code](https://github.com/wbopan/retro-harness)
 - 📄 [Test-Time Harness Evolution (TTHE)](https://arxiv.org/abs/2607.08124) (2026) — Adapt executable harnesses during evaluation using traces rather than final-answer labels. · [code](https://github.com/junnie00/TTHE)
 - 📄 [VERSE](https://arxiv.org/abs/2610.02616) (2026) — Evolve the optimizer as well as the executor, with execution-based checks. · [code](https://github.com/wzekai/VERSE)
 - 📄 [Live-SWE-agent](https://arxiv.org/abs/2511.13646) (2025) — Create and use custom executable tools at runtime without changing the agentic loop. · [code](https://github.com/OpenAutoCoder/live-swe-agent)
+- 🛠️ [dsh-auto-evolve](https://github.com/lispking/dsh-auto-evolve) — Compare candidate replays before applying runtime asset mutations, with a rollback ledger.
+- 🛠️ [dsh-self-evolving](https://github.com/timwhitez/dsh-self-evolving) — Generates bounded Cordis plugin candidates, checks real-loader admission, evaluates through Harbor, and records recoverable lineage. Its README limits the demonstrated result to fixed-replay engineering effects and explicitly reports no Terminal-Bench improvement or sealed promotion.
+- 🛠️ [Epic Harness](https://github.com/epicsagas/epic-harness) — A coding-agent plugin combining workflow skills, hooks, and persistent memory with a post-session evolution loop. The README describes analyzing failures, generating targeted skills, and loading them in later sessions; this source check does not establish cross-task performance gains.
+- 📄 [Self-Taught Optimizer (STOP)](https://arxiv.org/abs/2310.02304) (2023) — Use a code improver to improve the code that performs future improvements. · [code](https://github.com/microsoft/stop)
+- 📄 [Self-Improving Coding Agent (SICA)](https://arxiv.org/abs/2504.15228) (2025) — Evaluate, archive, and revise the coding agent's own implementation. · [code](https://github.com/MaximeRobeyns/self_improving_coding_agent)
+- 📄 [AutoHarness](https://arxiv.org/abs/2603.03329) (2026) — Synthesize action-checking harness code from environment feedback.
+- 📄 [Self-Harness](https://arxiv.org/abs/2606.09498) (2026) — Mine weaknesses, propose small harness edits, and validate with regression tests. · [code](https://github.com/qzzqzzb/Self-Harness)
+- 📄 [HarnessEvolve](https://arxiv.org/abs/2609.00829) (2026) — Use answer-conditioned reference trajectories and regression gates to guide edits.
+- 📄 [HarnessCompass](https://arxiv.org/abs/2608.01918) (2026) — Combine generalization constraints, agent feedback, and component-wise evolution.
+- 📄 [StarHarness](https://arxiv.org/abs/2608.24804) (2026) — Stratify baseline failures and separate proposal, selection, and generalization tasks.
+- 📄 [AutoSaddler](https://arxiv.org/abs/2608.23041) (2026) — Diagnose failure minibatches and select structured harness patches through validation.
+- 📄 [Ecdysis](https://arxiv.org/abs/2609.11677) (2026) — Aggregate cross-task failures before committing to persistent harness repairs.
+- 📄 [TransHarness](https://arxiv.org/abs/2611.33757) (2026) — Learn selectively triggered interventions from success/failure trajectory contrasts.
+- 📄 [ActiveSaddler](https://arxiv.org/abs/2610.00906) (2026) — Co-evolves the training curriculum with the harness by treating recurring failure patterns as dynamic, non-stationary bandit arms. Uses estimated learning progress to balance revisiting known weaknesses with discovering new scenarios.
 
 </details>
 
@@ -95,6 +114,15 @@ Explore automatic search and recursive improvement alongside the engineering and
 - 📄 [Darwin Gödel Machine](https://arxiv.org/abs/2505.22954) (2025) — Explore an archive of self-modifying coding agents with empirical evaluation. · [code](https://github.com/jennyzzt/dgm)
 - 📄 [Automated Design of Agentic Systems (ADAS)](https://arxiv.org/abs/2408.08435) (2024) — Search code-defined agent architectures using a growing discovery archive.
 - 📄 [AFlow](https://arxiv.org/abs/2410.10762) (2024) — Use Monte Carlo tree search to discover and refine code-represented workflows. · [code](https://github.com/FoundationAgents/AFlow)
+- 🧩 [EvoAgentX](https://arxiv.org/abs/2507.03616) (2025) — An executable framework combining workflow construction and multiple optimizers. · [code](https://github.com/EvoAgentX/EvoAgentX)
+- 📄 [GPTSwarm](https://arxiv.org/abs/2402.16823) (2024) — Optimize both node prompts and the edges coordinating agent computation. · [code](https://github.com/metauto-ai/gptswarm)
+
+<details>
+<summary>1 more resources</summary>
+
+- 🧩 [SIA (Self-Improving AI)](https://github.com/hexo-ai/sia) — Coordinates meta, target, and feedback agents to generate, execute, and revise task-specific agents. It explicitly combines harness and model-weight updates, providing a boundary case for co-optimization rather than evidence for a fixed-model harness-only method.
+
+</details>
 
 [Browse all →](docs/en/automated-search.md)
 
@@ -105,6 +133,15 @@ Explore automatic search and recursive improvement alongside the engineering and
 - 📄 [Reflexion](https://arxiv.org/abs/2303.11366) (2023) — Reuse verbal feedback as episodic memory for later attempts.
 - 📄 [Voyager](https://arxiv.org/abs/2305.16291) (2023) — Accumulate executable skills through exploration, environment feedback, and self-verification.
 - 📄 [Self-Refine](https://arxiv.org/abs/2303.17651) (2023) — A precursor feedback loop: generate, critique, refine—not persistent harness evolution.
+
+<details>
+<summary>3 more resources</summary>
+
+- 📄 [Meta Context Engineering (MCE)](https://arxiv.org/abs/2601.21557) (2026) — Evolve the skills that construct context alongside the context artifacts themselves.
+- 📄 [Evo-Harness](https://arxiv.org/abs/2608.15071) (2026) — Compiles noisy, single-shot execution contexts into reusable skill harnesses for a frozen agent across sequential tasks. Studies online harness learning as cross-task knowledge retention rather than repeatedly solving the same episode.
+- 📄 [HyperHarness](https://arxiv.org/abs/2611.29062) (2026) — Optimizes a shared history-to-harness generator using training-user task scores, then freezes it to emit personalized retrieval and answer-guidance code for unseen users in one pass. The answering model is unchanged, and deployment avoids per-user task-scored search.
+
+</details>
 
 [Browse all →](docs/en/trajectory-reflection.md)
 
@@ -117,10 +154,19 @@ Explore automatic search and recursive improvement alongside the engineering and
 - 📄 [Automatic Prompt Optimization (APO)](https://arxiv.org/abs/2305.03495) (2023) — Combine textual gradients, beam search, and bandit selection to rewrite prompts.
 
 <details>
-<summary>2 more resources</summary>
+<summary>11 more resources</summary>
 
 - 📄 [MIPRO](https://arxiv.org/abs/2406.11695) (2024) — Jointly optimize instructions and demonstrations across multi-stage LM programs.
 - 📄 [TextGrad](https://arxiv.org/abs/2406.07496) (2024) — Backpropagate textual feedback through compound-system computation graphs.
+- 🛠️ [Hermes Agent Self-Evolution](https://github.com/NousResearch/hermes-agent-self-evolution) — GEPA-based skill optimization; the broader evolution pipeline is still planned.
+- 📄 [Optimization by PROmpting (OPRO)](https://arxiv.org/abs/2309.03409) (2023) — Generate the next prompt from a history of candidates and scores. · [code](https://github.com/google-deepmind/opro)
+- 📄 [Automatic Prompt Engineer (APE)](https://arxiv.org/abs/2211.01910) (2022) — Generate and score instruction candidates instead of hand-authoring a single prompt.
+- 📄 [AgentOptimizer](https://arxiv.org/abs/2402.11359) (2024) — Improve callable functions as agent parameters, with rollback and early stopping.
+- 🧩 [EvoSkill](https://github.com/sentient-agi/EvoSkill) — Discover reusable skills and evaluate joint skill/prompt mutations across runtimes.
+- 📄 [SkillAdam](https://arxiv.org/abs/2609.08944) (2026) — Stabilize skill edits with optimization memory and an adaptive edit budget.
+- 📄 [SkillGrad](https://arxiv.org/abs/2605.27760) (2026) — Turn trajectory evidence into layered skill patches with persistent diagnostic momentum.
+- 📄 [COBRA-Skills](https://arxiv.org/abs/2609.11682) (2026) — Uses contextual-bandit prioritization to allocate a limited evaluation budget across a changing skill population. Execution evidence drives new skill variants while the controller balances promising candidates and informative evaluations.
+- 📄 [SkillPlumber](https://arxiv.org/abs/2611.25429) (2026) — Uses instruction-level coverage to distinguish incorrect skill instructions from instructions an agent did not follow. A persistent root-cause agent checks revisions against subsequent runs, while a maintainer consolidates cross-task findings into a shared strategy library.
 
 </details>
 
@@ -130,6 +176,7 @@ Explore automatic search and recursive improvement alongside the engineering and
 
 - 📘 [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) (2025) — Manage long-horizon context with compaction, notes, and isolated sub-agent work.
 - 📘 [Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) (2025) — Bridge context windows with initialization, progress artifacts, and incremental verification.
+- 🧩 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) — Replaceable runtime components and reversible plugin effects for harness experiments.
 
 [Browse all →](docs/en/runtime-efficiency.md)
 
@@ -139,6 +186,16 @@ Explore automatic search and recursive improvement alongside the engineering and
 - 📘 [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) (2026) — Design agent evals that reveal behavior changes before production regressions.
 - 🧩 [Inspect AI](https://github.com/UKGovernmentBEIS/inspect_ai) — Compose repeatable evaluations with tool use, multi-turn dialog, and model grading.
 - 🛠️ [promptfoo](https://github.com/promptfoo/promptfoo) — Put prompt/application comparisons and regression checks into a repeatable CLI workflow.
+- 📄 [Rethinking the Evaluation of Harness Evolution for Agents](https://arxiv.org/abs/2607.12227) (2026) — Check whether evolution beats matched-budget search and generalizes to held-out tasks.
+
+<details>
+<summary>3 more resources</summary>
+
+- 📄 [Harness Updating Is Not Harness Benefit](https://arxiv.org/abs/2605.30621) (2026) — Separate edit quality from whether the solving agent loads and follows the edit.
+- 🛠️ [harness-evolve](https://github.com/oyekamal/harness-evolve) — A trace-to-edit skill with drift checks, retry baselines, and review tiers.
+- 🛠️ [Harbor Self-Evolving](https://github.com/istarwyh/harbor-self-evolving) — Track candidate and evaluator identities, trial evidence, and promotion boundaries.
+
+</details>
 
 [Browse all →](docs/en/validation-governance.md)
 
@@ -146,6 +203,7 @@ Explore automatic search and recursive improvement alongside the engineering and
 
 - 🛠️ [Langfuse](https://github.com/langfuse/langfuse) — Connect production traces to versioned prompts, datasets, and evaluation experiments.
 - 🛠️ [Arize Phoenix](https://github.com/Arize-ai/phoenix) — Inspect traces and compare prompt/retrieval changes with datasets and experiments.
+- 📘 [The agent improvement loop starts with a trace](https://www.langchain.com/blog/traces-start-agent-improvement-loop) (2026) — Turn annotated execution traces into targeted changes and regression datasets.
 
 [Browse all →](docs/en/production.md)
 

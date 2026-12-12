@@ -58,4 +58,58 @@ CLI and library for automated evaluations, side-by-side comparisons, red teaming
 
 </details>
 
+## 📄 [Rethinking the Evaluation of Harness Evolution for Agents](https://arxiv.org/abs/2607.12227) (2026)
+
+Reevaluates harness evolution against task-level search under matched feedback and inference budgets and tests held-out generalization. Finds limited benefit in the studied terminal tasks but more promising gains in long-horizon games, making boundary and negative results part of the reading route.
+
+<details>
+<summary>Sources and verification</summary>
+
+- `manual-practice` · `paper` · `verified` · `matched-budget`, `held-out-evaluation`, `negative-results`
+- Checked: 2026-12-12 · [Abstract](https://arxiv.org/abs/2607.12227)
+- Added: 2026-12-12
+
+</details>
+
+## 📄 [Harness Updating Is Not Harness Benefit](https://arxiv.org/abs/2605.30621) (2026)
+
+Separates the ability to produce useful harness updates from the ability to benefit from them. Identifies failures to activate or follow external artifacts, motivating explicit loading and adherence checks rather than attributing gains to proposer capability alone.
+
+<details>
+<summary>Sources and verification</summary>
+
+- `manual-practice` · `paper` · `verified` · `artifact-loading`, `adherence`, `attribution`
+- Checked: 2026-12-12 · [Abstract](https://arxiv.org/abs/2605.30621)
+- Added: 2026-12-12
+
+</details>
+
+## 🛠️ [harness-evolve](https://github.com/oyekamal/harness-evolve)
+
+A skill and standard-library CLI for collecting traces, detecting instruction drift, proposing edits, and evaluating them in temporary worktrees. Its documented gate compares against best-of-K retries; only low-risk playbook edits auto-apply, with other changes requiring review or remaining findings.
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `tool` · `verified` · `skill`, `evaluation-gates`, `retry-baseline`
+- Checked: 2026-12-12 · [What it does; Known limits](https://raw.githubusercontent.com/oyekamal/harness-evolve/main/README.md)
+- Added: 2026-12-12
+- Mechanism checked in README; gate soundness and claimed self-check results not independently reproduced.
+
+</details>
+
+## 🛠️ [Harbor Self-Evolving](https://github.com/istarwyh/harbor-self-evolving)
+
+A community DeepSeek Harness plugin and Harbor adapter for versioned candidates, evaluator identity, trial evidence, and controlled promotion. It separates historical-session diagnostics from fresh candidate execution and distinguishes ordinary comparisons from governed promotion gates.
+
+<details>
+<summary>Sources and verification</summary>
+
+- `enabling-tool` · `tool` · `verified` · `candidate-evidence`, `evaluator-identity`, `controlled-promotion`
+- Checked: 2026-12-12 · [Deliverables table; formal business experiments; evaluator interface; current acceptance limits](https://raw.githubusercontent.com/istarwyh/harbor-self-evolving/main/README.md)
+- Added: 2026-12-12
+- Community project, not DeepSeek or Harbor endorsement. README documents incomplete workbench operations; host execution is not an isolation guarantee.
+
+</details>
+
 [Glossary and selection](curation.md) · [Contribute](../../CONTRIBUTING.md)

@@ -32,4 +32,17 @@ Provides OpenTelemetry-based tracing, versioned datasets, evaluation experiments
 
 </details>
 
+## 📘 [The agent improvement loop starts with a trace](https://www.langchain.com/blog/traces-start-agent-improvement-loop) (2026)
+
+Describes enriching traces with evaluations and human annotations, grouping failure patterns, making targeted changes, and converting failures into regression cases. Connects production observation to offline validation without treating tracing alone as autonomous improvement.
+
+<details>
+<summary>Sources and verification</summary>
+
+- `manual-practice` · `guide` · `verified` · `trace-analysis`, `annotations`, `regression-datasets`
+- Checked: 2026-12-12 · [Key Takeaways; Traces are the raw material; The agent improvement loop](https://www.langchain.com/blog/traces-start-agent-improvement-loop)
+- Added: 2026-12-12
+
+</details>
+
 [Glossary and selection](curation.md) · [Contribute](../../CONTRIBUTING.md)

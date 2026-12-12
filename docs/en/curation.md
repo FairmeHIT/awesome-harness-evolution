@@ -26,6 +26,20 @@ Three kinds of resources belong here:
 
 These are editorial routes, not performance rankings. The [method comparison](comparison.md) separates optimization targets, feedback sources, timing, and validation.
 
+## Find an implementation
+
+| What you want to try | Resources to inspect |
+|---|---|
+| An integrated evolution workbench | [PenguinHarness](https://github.com/Prism-Shadow/penguin-harness) |
+| An optimizer attached to an existing agent | [Harness Evolver](https://github.com/raphaelchristi/harness-evolver), [EvoSkill](https://github.com/sentient-agi/EvoSkill) |
+| A workflow construction and optimization framework | [EvoAgentX](https://arxiv.org/abs/2507.03616) |
+| Adaptation during a continuing run | [Continual Harness](https://arxiv.org/abs/2605.09998), [dsh-auto-evolve](https://github.com/lispking/dsh-auto-evolve) |
+| Reversible runtime composition | [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) |
+| Skill optimization with a limited implemented surface | [Hermes Agent Self-Evolution](https://github.com/NousResearch/hermes-agent-self-evolution) |
+| Explicit evaluation and promotion boundaries | [harness-evolve](https://github.com/oyekamal/harness-evolve), [Harbor Self-Evolving](https://github.com/istarwyh/harbor-self-evolving) |
+
+These are source-reviewed starting points, not tested installation recommendations. See category summaries for feature status and evidence limits. Compare [matched-budget evaluation](https://arxiv.org/abs/2607.12227) and [update quality versus actual benefit](https://arxiv.org/abs/2605.30621) before interpreting an optimization score.
+
 ## Important distinctions
 
 **Offline search vs runtime adaptation.** An optimizer may search on development tasks and freeze the result, change the harness within a task, or update it across a task stream. These have different budgets, leakage risks, and deployment implications; they should not be ranked using an isolated score.
@@ -43,6 +57,8 @@ We prioritize direct relevance, a clearly explained mechanism, an identifiable p
 General agent applications, generic model-training papers, duplicated links, unverified project identities, and unsupported performance claims are outside scope. Mature precursors are retained where they explain the lineage of a method. A recently posted paper is not assumed better than an earlier one, and repository stars are not a research-quality score.
 
 The homepage is deliberately selective. Category pages contain the complete selected set; the underlying [entries](../../data/entries.json) hold source locators and check dates. The list is a curated map, not a systematic or exhaustive literature review.
+
+Coverage maintenance includes related-work and implementation discovery rather than waiting for individual nominations. The [dated coverage review](../coverage.md) records the current expansion and limitations; the [discovery ledger](../../data/discovery.json) keeps accepted decisions separate from unresolved leads. A new example should trigger a mechanism-family review, using the process in [contributing](../../CONTRIBUTING.md).
 
 ## What source checking means
 

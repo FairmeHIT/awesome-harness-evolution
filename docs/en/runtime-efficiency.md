@@ -32,4 +32,17 @@ Uses an initializer, incremental coding sessions, feature lists, progress artifa
 
 </details>
 
+## 🧩 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
+
+A plugin-based runtime in which model adapters, tools, session logging, and the agent loop are replaceable components. Scoped registrations unwind when plugins unload, providing a substrate for reversible harness experiments rather than an optimization algorithm by itself.
+
+<details>
+<summary>Sources and verification</summary>
+
+- `enabling-tool` · `framework` · `verified` · `plugin-runtime`, `reversible-effects`, `composability`
+- Checked: 2026-12-12 · [Cordis; Profiles and bundles](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/master/docs/architecture.md)
+- Added: 2026-12-12
+
+</details>
+
 [Glossary and selection](curation.md) · [Contribute](../../CONTRIBUTING.md)

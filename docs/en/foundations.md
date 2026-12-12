@@ -32,4 +32,30 @@ Describes eval-driven tool design: choose useful tool boundaries, return meaning
 
 </details>
 
+## 📘 [Harness engineering: leveraging Codex in an agent-first world](https://openai.com/index/harness-engineering/) (2026)
+
+An engineering account of making a repository, its documentation, architectural constraints, and feedback loops legible to coding agents. Useful for designing the environment around an agent and maintaining it as generated code and documentation accumulate.
+
+<details>
+<summary>Sources and verification</summary>
+
+- `manual-practice` · `guide` · `verified` · `repository-design`, `architectural-constraints`, `feedback-loops`
+- Checked: 2026-12-12 · [Redefining the role of the engineer; repository knowledge; architecture; entropy and garbage collection](https://openai.com/index/harness-engineering/)
+- Added: 2026-12-12
+
+</details>
+
+## 📘 [Harness Engineering for Self-Improvement](https://lilianweng.github.io/posts/2026-07-04-harness/) (2026)
+
+A research synthesis connecting workflow automation, filesystem memory, sub-agents, context engineering, and evolutionary search. Provides a conceptual map from harness design to self-improvement and distinguishes joint model-weight optimization as an adjacent route.
+
+<details>
+<summary>Sources and verification</summary>
+
+- `manual-practice` · `guide` · `verified` · `research-map`, `design-patterns`, `rsi`
+- Checked: 2026-12-12 · [Introduction; Harness Design Patterns; Harness Optimization; Future Challenges](https://lilianweng.github.io/posts/2026-07-04-harness/)
+- Added: 2026-12-12
+
+</details>
+
 [Glossary and selection](curation.md) · [Contribute](../../CONTRIBUTING.md)

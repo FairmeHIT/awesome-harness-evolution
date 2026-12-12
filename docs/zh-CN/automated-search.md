@@ -45,4 +45,44 @@ Meta Agent Search 参考历史发现档案，以代码生成新 Agent 设计，�
 
 </details>
 
+## 🧩 [EvoAgentX](https://arxiv.org/abs/2507.03616) (2025)
+
+集成工作流构建、执行、评测与演化优化的实现框架，演化层结合 TextGrad、AFlow 和 MIPRO，迭代提示词、工具配置与工作流拓扑。 · [代码](https://github.com/EvoAgentX/EvoAgentX)
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `framework` · `verified` · `workflow-framework`, `modular-optimization`, `topology`
+- 核对日期: 2026-12-12 · [Abstract](https://arxiv.org/abs/2507.03616)
+- 收录日期: 2026-12-12
+
+</details>
+
+## 📄 [GPTSwarm](https://arxiv.org/abs/2402.16823) (2024)
+
+将 Agent 及其协作表示为可组合计算图，通过节点优化改进提示词，通过边优化改变信息流与编排结构。 · [代码](https://github.com/metauto-ai/gptswarm)
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `paper` · `verified` · `graph-search`, `node-optimization`, `edge-optimization`
+- 核对日期: 2026-12-12 · [Abstract](https://arxiv.org/abs/2402.16823)
+- 收录日期: 2026-12-12
+
+</details>
+
+## 🧩 [SIA (Self-Improving AI)](https://github.com/hexo-ai/sia)
+
+协调元 Agent、目标 Agent 与反馈 Agent，生成、执行并修订任务特定 Agent。明确结合 Harness 与模型权重更新，作为联合优化的边界案例收录，不能当成固定模型、仅改 Harness 的证据。
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `framework` · `verified` · `joint-weight-harness`, `co-optimization`, `boundary-case`
+- 核对日期: 2026-12-12 · [Introduction; Architecture; Glossary](https://raw.githubusercontent.com/hexo-ai/sia/main/README.md)
+- 收录日期: 2026-12-12
+- Joint harness/weight framework; no harness-only effectiveness or unchanged weights are inferred.
+
+</details>
+
 [术语与收录方法](curation.md) · [参与贡献](../../CONTRIBUTING.zh-CN.md)

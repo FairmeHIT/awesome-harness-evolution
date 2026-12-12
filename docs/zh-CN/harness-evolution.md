@@ -48,6 +48,50 @@ Agent 如何改进执行系统，乃至改进优化器自身？
 
 </details>
 
+## 🧩 [PenguinHarness](https://github.com/Prism-Shadow/penguin-harness)
+
+集成式 Agent 运行平台，自演化工作台通过优化器与基准评估器改进提示词、技能、工具和 Hook，并保持模型固定。README 描述按分数保留版本；成本和 RSI 表述属于项目自身声明。
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `framework` · `verified` · `integrated-platform`, `benchmark-selection`, `fixed-model`
+- 核对日期: 2026-12-12 · [Why PenguinHarness?; Features: Self-Evolution Workbench, RSI algorithms](https://raw.githubusercontent.com/Prism-Shadow/penguin-harness/main/README.md)
+- 收录日期: 2026-12-12
+- README identity and mechanism checked; algorithms, isolation, claimed savings, and generalization not independently tested.
+- 对照来源：Why PenguinHarness?; Features: Self-Evolution Workbench, RSI algorithms
+
+</details>
+
+## 🛠️ [Harness Evolver](https://github.com/raphaelchristi/harness-evolver)
+
+Claude Code 插件，在隔离 Git worktree 中提出提示词和 Agent 代码改动，借助 LangSmith 数据集和评测选择候选。文档包含候选档案、约束与回归门禁，以及成本和延迟检查。
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `tool` · `verified` · `plugin`, `worktree-isolation`, `langsmith`
+- 核对日期: 2026-12-12 · [How It Works; Evolution Loop](https://raw.githubusercontent.com/raphaelchristi/harness-evolver/main/README.md)
+- 收录日期: 2026-12-12
+- Independent implementation inspired by Meta-Harness, not the paper authors' official optimizer; README features not execution-tested.
+- 对照来源：How It Works; Evolution Loop
+
+</details>
+
+## 📄 [Continual Harness](https://arxiv.org/abs/2605.09998) (2026)
+
+无需重启任务的 Harness，在环境行动与在线改进提示词、子 Agent、技能和记忆之间交替，利用已有轨迹持续适配。论文另研究模型共同学习；该权重更新实验与仅改 Harness 的设置应分开理解。 · [代码](https://github.com/sethkarten/continual-harness)
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `paper` · `verified` · `online-adaptation`, `reset-free`, `embodied-agents`
+- 核对日期: 2026-12-12 · [Abstract](https://arxiv.org/abs/2605.09998)
+- 收录日期: 2026-12-12
+- 对照来源：Abstract
+
+</details>
+
 ## 📄 [Adaptive Auto-Harness](https://arxiv.org/abs/2606.01770) (2026)
 
 分离持久演化工作区与可部署 Harness，在记录的任务流上比较不同演化流程，研究为何仅积累资产无法保证分布变化下的持续收益。 · [代码](https://github.com/A-EVO-Lab/a-evolve)
@@ -112,6 +156,192 @@ Agent 如何改进执行系统，乃至改进优化器自身？
 - `automated-evolution` · `paper` · `verified` · `runtime-adaptation`, `coding`, `self-modification`
 - 核对日期: 2026-12-11 · [§2.1–2.2](https://arxiv.org/html/2511.13646)
 - 收录日期: 2026-12-11
+
+</details>
+
+## 🛠️ [dsh-auto-evolve](https://github.com/lispking/dsh-auto-evolve)
+
+DeepSeek Harness 插件，将运行失败信号转成受限资产变更，并在晋级前对比基线与候选的执行回放。文档包含版本账本和回归回滚；默认仅观测，提示词片段只记录而不自动应用。
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `tool` · `verified` · `plugin`, `runtime-signals`, `replay`, `rollback`
+- 核对日期: 2026-12-12 · [The evolution loop; Safety boundaries; Modes](https://raw.githubusercontent.com/lispking/dsh-auto-evolve/main/README.md)
+- 收录日期: 2026-12-12
+
+</details>
+
+## 🛠️ [dsh-self-evolving](https://github.com/timwhitez/dsh-self-evolving)
+
+生成受限 Cordis 插件候选，检查真实 Loader 准入，通过 Harbor 评估并保留可恢复谱系。README 将已展示结果限定为固定回放工程效果，明确未报告 Terminal-Bench 提升或封存晋级。
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `tool` · `verified` · `plugin-admission`, `lineage`, `crash-recovery`
+- 核对日期: 2026-12-12 · [What is verified; Architecture](https://raw.githubusercontent.com/timwhitez/dsh-self-evolving/main/README.md)
+- 收录日期: 2026-12-12
+- Source-reported acceptance scope only; no independent loader, sandbox, recovery, or effectiveness test was run.
+
+</details>
+
+## 🛠️ [Epic Harness](https://github.com/epicsagas/epic-harness)
+
+将工作流技能、Hook、持久记忆与会话后演化闭环结合的编程 Agent 插件。README 描述分析失败、生成针对性技能并在后续会话加载；本次来源核对不证明跨任务性能提升。
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `tool` · `verified` · `plugin`, `post-session-evolution`, `skill-retention`
+- 核对日期: 2026-12-12 · [Introduction; What It Does; post-session evolve loop](https://raw.githubusercontent.com/epicsagas/epic-harness/main/README.md)
+- 收录日期: 2026-12-12
+
+</details>
+
+## 📄 [Self-Taught Optimizer (STOP)](https://arxiv.org/abs/2310.02304) (2023)
+
+从调用语言模型并按效用函数选择代码的程序优化器出发，再让该优化器改进自身，是保持模型权重不变、改进后续优化所用脚手架的早期实例。 · [代码](https://github.com/microsoft/stop)
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `paper` · `verified` · `optimizer-evolution`, `program-search`, `precursor`
+- 核对日期: 2026-12-12 · [Abstract](https://arxiv.org/abs/2310.02304)
+- 收录日期: 2026-12-12
+
+</details>
+
+## 📄 [Self-Improving Coding Agent (SICA)](https://arxiv.org/abs/2504.15228) (2025)
+
+编程 Agent 修改自身实现，而不只修改任务解答；仓库在基准评估、结果归档、自修改与重新评估之间循环，将 Agent 源码作为持久优化对象。 · [代码](https://github.com/MaximeRobeyns/self_improving_coding_agent)
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `paper` · `verified` · `self-modification`, `coding`, `archive`
+- 核对日期: 2026-12-12 · [Opening iterative improvement loop; Self-Improvement Loop; Citation](https://raw.githubusercontent.com/MaximeRobeyns/self_improving_coding_agent/master/README.md)
+- 收录日期: 2026-12-12
+
+</details>
+
+## 📄 [AutoHarness](https://arxiv.org/abs/2603.03329) (2026)
+
+依据游戏环境反馈迭代合成可执行 Harness 代码，尤其用于阻止非法动作；另探索将完整策略合成为代码，应区分运行约束脚手架与完整代码策略。
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `paper` · `verified` · `code-synthesis`, `action-validation`, `environment-feedback`
+- 核对日期: 2026-12-12 · [Abstract](https://arxiv.org/abs/2603.03329)
+- 收录日期: 2026-12-12
+
+</details>
+
+## 📄 [Self-Harness](https://arxiv.org/abs/2606.09498) (2026)
+
+通过执行轨迹挖掘弱点、提出多样且最小的 Harness 改动，再经回归测试验证；研究无需人工 Harness 工程师或更强外部提案者的模型特定改进。 · [代码](https://github.com/qzzqzzb/Self-Harness)
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `paper` · `verified` · `weakness-mining`, `minimal-edits`, `regression`
+- 核对日期: 2026-12-12 · [Abstract](https://arxiv.org/abs/2606.09498)
+- 收录日期: 2026-12-12
+
+</details>
+
+## 📄 [HarnessEvolve](https://arxiv.org/abs/2609.00829) (2026)
+
+将失败执行与利用真值答案生成的参考轨迹对齐，聚类错误，再由独立的执行、评估、优化与门禁模块提出更新。通过质量和性能门禁及轮末留出验证选择版本，不属于无标签演化。
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `paper` · `verified` · `reference-trajectories`, `ground-truth`, `gating`
+- 核对日期: 2026-12-12 · [Abstract](https://arxiv.org/abs/2609.00829)
+- 收录日期: 2026-12-12
+- 对照来源：Abstract
+
+</details>
+
+## 📄 [HarnessCompass](https://arxiv.org/abs/2608.01918) (2026)
+
+约束编辑面向任务无关改进，在轨迹之外加入 Agent 主动的第一人称反馈，并先分组件优化再整合，针对演化过拟合与组件间干扰。
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `paper` · `verified` · `generalization`, `first-person-feedback`, `component-wise`
+- 核对日期: 2026-12-12 · [Abstract](https://arxiv.org/abs/2608.01918)
+- 收录日期: 2026-12-12
+
+</details>
+
+## 📄 [StarHarness](https://arxiv.org/abs/2608.24804) (2026)
+
+保持模型权重固定，面向企业环境演化 Harness，并按基线失败行为分层选择演化题。区分提案者可见的搜索任务、不可见的选择任务与留出评估任务。
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `paper` · `verified` · `enterprise`, `stratified-search`, `split-isolation`
+- 核对日期: 2026-12-12 · [Abstract](https://arxiv.org/abs/2608.24804)
+- 收录日期: 2026-12-12
+- 对照来源：Abstract
+
+</details>
+
+## 📄 [AutoSaddler](https://arxiv.org/abs/2608.23041) (2026)
+
+将 Harness 优化视为从小批次失败执行中离线学习，结合轨迹诊断、结构化代码补丁与验证选择，追求可持续保留的改动，而不只修复触发编辑的轨迹。
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `paper` · `verified` · `offline-optimization`, `structured-patches`, `durable-updates`
+- 核对日期: 2026-12-12 · [Abstract](https://arxiv.org/abs/2608.23041)
+- 收录日期: 2026-12-12
+
+</details>
+
+## 📄 [Ecdysis](https://arxiv.org/abs/2609.11677) (2026)
+
+在提出持久 Harness 改动前聚合跨任务重复失败，通过协作式失败分析细化编辑规格，区分系统性 Harness 缺陷与模型特定错误。
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `paper` · `verified` · `cross-task-failures`, `attribution`, `collaborative-diagnosis`
+- 核对日期: 2026-12-12 · [Abstract](https://arxiv.org/abs/2609.11677)
+- 收录日期: 2026-12-12
+
+</details>
+
+## 📄 [TransHarness](https://arxiv.org/abs/2611.33757) (2026)
+
+从同任务成功与失败对比提炼 Harness 干预策略，将执行上下文触发条件与诊断指导绑定，通过跨任务回放和独立语义选择保留可迁移干预，而非原任务解法。
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `paper` · `verified` · `contrastive-trajectories`, `interventions`, `cross-distribution`
+- 核对日期: 2026-12-12 · [Abstract](https://arxiv.org/abs/2611.33757)
+- 收录日期: 2026-12-12
+
+</details>
+
+## 📄 [ActiveSaddler](https://arxiv.org/abs/2610.00906) (2026)
+
+将重复失败模式作为动态非平稳多臂，与 Harness 一起调整训练课程；依据预估学习进展，在重访已知弱点和发现新场景之间分配优化机会。
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `paper` · `verified` · `curriculum`, `failure-patterns`, `nonstationary-bandits`
+- 核对日期: 2026-12-12 · [Abstract](https://arxiv.org/abs/2610.00906)
+- 收录日期: 2026-12-12
+- A distinct curriculum-learning paper related to AutoSaddler, not a duplicate code listing.
 
 </details>
 

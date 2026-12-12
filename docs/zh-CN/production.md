@@ -32,4 +32,17 @@
 
 </details>
 
+## 📘 [The agent improvement loop starts with a trace](https://www.langchain.com/blog/traces-start-agent-improvement-loop) (2026)
+
+介绍为轨迹补充评估与人工标注、归并失败模式、提出针对性改动，并把失败转成回归用例，连接生产观测与离线验证，不把追踪本身等同于自主改进。
+
+<details>
+<summary>来源与核对</summary>
+
+- `manual-practice` · `guide` · `verified` · `trace-analysis`, `annotations`, `regression-datasets`
+- 核对日期: 2026-12-12 · [Key Takeaways; Traces are the raw material; The agent improvement loop](https://www.langchain.com/blog/traces-start-agent-improvement-loop)
+- 收录日期: 2026-12-12
+
+</details>
+
 [术语与收录方法](curation.md) · [参与贡献](../../CONTRIBUTING.zh-CN.md)

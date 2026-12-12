@@ -98,4 +98,122 @@ Propagates textual feedback through computation graphs to optimize components su
 
 </details>
 
+## 🛠️ [Hermes Agent Self-Evolution](https://github.com/NousResearch/hermes-agent-self-evolution)
+
+Uses DSPy and GEPA to propose and evaluate changes to Hermes skill files from synthetic examples or session history, with constraint gates and PR review. The README marks skill optimization implemented; tool descriptions, system prompts, code evolution, and continuous operation remain planned.
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `tool` · `verified` · `skills`, `gepa`, `implementation-status`
+- Checked: 2026-12-12 · [How It Works; What It Optimizes; Guardrails](https://raw.githubusercontent.com/NousResearch/hermes-agent-self-evolution/main/README.md)
+- Added: 2026-12-12
+- Comparison source: How It Works; What It Optimizes; Guardrails
+
+</details>
+
+## 📄 [Optimization by PROmpting (OPRO)](https://arxiv.org/abs/2309.03409) (2023)
+
+An LLM proposes solutions after reading previous candidates and their scores, then evaluated proposals become context for the next round. Prompt optimization is a principal application of this black-box search pattern. · [code](https://github.com/google-deepmind/opro)
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `paper` · `verified` · `prompt-optimization`, `score-history`, `black-box-search`
+- Checked: 2026-12-12 · [Abstract](https://arxiv.org/abs/2309.03409)
+- Added: 2026-12-12
+
+</details>
+
+## 📄 [Automatic Prompt Engineer (APE)](https://arxiv.org/abs/2211.01910) (2022)
+
+Treats instructions as programs: an LLM generates an instruction pool, a chosen score function evaluates candidates, and search selects instructions to steer a downstream model. A component-level precursor to broader harness search.
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `paper` · `verified` · `instruction-generation`, `prompt-search`, `precursor`
+- Checked: 2026-12-12 · [Abstract](https://arxiv.org/abs/2211.01910)
+- Added: 2026-12-12
+
+</details>
+
+## 📄 [AgentOptimizer](https://arxiv.org/abs/2402.11359) (2024)
+
+Treats an agent's callable functions as learnable parameters and uses an LLM to update them from offline task experience. Rollback and early stopping guide function optimization without modifying model weights.
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `paper` · `verified` · `function-optimization`, `offline-learning`, `rollback`
+- Checked: 2026-12-12 · [Abstract](https://arxiv.org/abs/2402.11359)
+- Added: 2026-12-12
+
+</details>
+
+## 🧩 [EvoSkill](https://github.com/sentient-agi/EvoSkill)
+
+A toolkit that jointly mutates reusable skills and prompts, evaluates agent variants on held-out data, and integrates with multiple coding-agent runtimes. Each iteration constructs a new agent program rather than optimizing a single prompt file.
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `framework` · `verified` · `skill-discovery`, `multi-runtime`, `held-out-selection`
+- Checked: 2026-12-12 · [Introduction; Supported agents; Features](https://raw.githubusercontent.com/sentient-agi/EvoSkill/main/README.md)
+- Added: 2026-12-12
+
+</details>
+
+## 📄 [SkillAdam](https://arxiv.org/abs/2609.08944) (2026)
+
+An Adam-inspired optimizer for discrete skill documents: optimization memory stabilizes correction directions, while a volatility-driven edit budget adjusts revision size. These are functional analogues of optimizer moments rather than gradients through model weights.
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `paper` · `verified` · `skill-documents`, `optimization-memory`, `adaptive-budget`
+- Checked: 2026-12-12 · [Abstract](https://arxiv.org/abs/2609.08944)
+- Added: 2026-12-12
+
+</details>
+
+## 📄 [SkillGrad](https://arxiv.org/abs/2605.27760) (2026)
+
+Treats skill packages as structured optimization targets, derives textual correction directions from trajectory-level loss evidence, and applies layer-aware patches. A momentum agent accumulates recurring diagnostic patterns in a persistent memory overlay.
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `paper` · `verified` · `skill-packages`, `textual-gradients`, `momentum`
+- Checked: 2026-12-12 · [Abstract](https://arxiv.org/abs/2605.27760)
+- Added: 2026-12-12
+
+</details>
+
+## 📄 [COBRA-Skills](https://arxiv.org/abs/2609.11682) (2026)
+
+Uses contextual-bandit prioritization to allocate a limited evaluation budget across a changing skill population. Execution evidence drives new skill variants while the controller balances promising candidates and informative evaluations.
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `paper` · `verified` · `contextual-bandits`, `evaluation-budget`, `skill-population`
+- Checked: 2026-12-12 · [Abstract](https://arxiv.org/abs/2609.11682)
+- Added: 2026-12-12
+
+</details>
+
+## 📄 [SkillPlumber](https://arxiv.org/abs/2611.25429) (2026)
+
+Uses instruction-level coverage to distinguish incorrect skill instructions from instructions an agent did not follow. A persistent root-cause agent checks revisions against subsequent runs, while a maintainer consolidates cross-task findings into a shared strategy library.
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `paper` · `verified` · `instruction-coverage`, `root-cause-analysis`, `skill-evolution`
+- Checked: 2026-12-12 · [Abstract](https://arxiv.org/abs/2611.25429)
+- Added: 2026-12-12
+
+</details>
+
 [Glossary and selection](curation.md) · [Contribute](../../CONTRIBUTING.md)

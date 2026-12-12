@@ -48,6 +48,50 @@ Organizes harness evolution around component, experience, and decision observabi
 
 </details>
 
+## 🧩 [PenguinHarness](https://github.com/Prism-Shadow/penguin-harness)
+
+An integrated agent runtime whose Self-Evolution Workbench pairs an optimizer with benchmark evaluators to revise prompts, skills, tools, and hooks while keeping the model fixed. The README describes retaining higher-scoring versions; its cost and RSI claims are project claims.
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `framework` · `verified` · `integrated-platform`, `benchmark-selection`, `fixed-model`
+- Checked: 2026-12-12 · [Why PenguinHarness?; Features: Self-Evolution Workbench, RSI algorithms](https://raw.githubusercontent.com/Prism-Shadow/penguin-harness/main/README.md)
+- Added: 2026-12-12
+- README identity and mechanism checked; algorithms, isolation, claimed savings, and generalization not independently tested.
+- Comparison source: Why PenguinHarness?; Features: Self-Evolution Workbench, RSI algorithms
+
+</details>
+
+## 🛠️ [Harness Evolver](https://github.com/raphaelchristi/harness-evolver)
+
+A Claude Code plugin that proposes changes to prompts and agent code in isolated Git worktrees, using LangSmith datasets and evaluations. Its documented loop includes candidate archives, constraint and regression gates, and cost/latency checks.
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `tool` · `verified` · `plugin`, `worktree-isolation`, `langsmith`
+- Checked: 2026-12-12 · [How It Works; Evolution Loop](https://raw.githubusercontent.com/raphaelchristi/harness-evolver/main/README.md)
+- Added: 2026-12-12
+- Independent implementation inspired by Meta-Harness, not the paper authors' official optimizer; README features not execution-tested.
+- Comparison source: How It Works; Evolution Loop
+
+</details>
+
+## 📄 [Continual Harness](https://arxiv.org/abs/2605.09998) (2026)
+
+A reset-free harness that alternates environment actions with online refinement of its prompt, sub-agents, skills, and memory from past trajectories. The paper also studies a separate model co-learning loop; that weight-update experiment is distinct from harness-only adaptation. · [code](https://github.com/sethkarten/continual-harness)
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `paper` · `verified` · `online-adaptation`, `reset-free`, `embodied-agents`
+- Checked: 2026-12-12 · [Abstract](https://arxiv.org/abs/2605.09998)
+- Added: 2026-12-12
+- Comparison source: Abstract
+
+</details>
+
 ## 📄 [Adaptive Auto-Harness](https://arxiv.org/abs/2606.01770) (2026)
 
 Separates persistent evolution workspaces from deployable harnesses and compares evolution procedures on recorded task streams. Examines why accumulating artifacts alone does not guarantee gains under distribution shift. · [code](https://github.com/A-EVO-Lab/a-evolve)
@@ -112,6 +156,192 @@ Extends a minimal bash-based runtime scaffold by creating and using custom execu
 - `automated-evolution` · `paper` · `verified` · `runtime-adaptation`, `coding`, `self-modification`
 - Checked: 2026-12-11 · [§2.1–2.2](https://arxiv.org/html/2511.13646)
 - Added: 2026-12-11
+
+</details>
+
+## 🛠️ [dsh-auto-evolve](https://github.com/lispking/dsh-auto-evolve)
+
+A DeepSeek Harness plugin that turns runtime failure signals into bounded asset mutations and compares baseline and candidate replays before promotion. It documents a versioned ledger and regression rollback; observe-only is the default, and prompt sections are recorded without automatic application.
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `tool` · `verified` · `plugin`, `runtime-signals`, `replay`, `rollback`
+- Checked: 2026-12-12 · [The evolution loop; Safety boundaries; Modes](https://raw.githubusercontent.com/lispking/dsh-auto-evolve/main/README.md)
+- Added: 2026-12-12
+
+</details>
+
+## 🛠️ [dsh-self-evolving](https://github.com/timwhitez/dsh-self-evolving)
+
+Generates bounded Cordis plugin candidates, checks real-loader admission, evaluates through Harbor, and records recoverable lineage. Its README limits the demonstrated result to fixed-replay engineering effects and explicitly reports no Terminal-Bench improvement or sealed promotion.
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `tool` · `verified` · `plugin-admission`, `lineage`, `crash-recovery`
+- Checked: 2026-12-12 · [What is verified; Architecture](https://raw.githubusercontent.com/timwhitez/dsh-self-evolving/main/README.md)
+- Added: 2026-12-12
+- Source-reported acceptance scope only; no independent loader, sandbox, recovery, or effectiveness test was run.
+
+</details>
+
+## 🛠️ [Epic Harness](https://github.com/epicsagas/epic-harness)
+
+A coding-agent plugin combining workflow skills, hooks, and persistent memory with a post-session evolution loop. The README describes analyzing failures, generating targeted skills, and loading them in later sessions; this source check does not establish cross-task performance gains.
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `tool` · `verified` · `plugin`, `post-session-evolution`, `skill-retention`
+- Checked: 2026-12-12 · [Introduction; What It Does; post-session evolve loop](https://raw.githubusercontent.com/epicsagas/epic-harness/main/README.md)
+- Added: 2026-12-12
+
+</details>
+
+## 📄 [Self-Taught Optimizer (STOP)](https://arxiv.org/abs/2310.02304) (2023)
+
+Starts with a program improver that queries a language model and selects code using a utility function, then applies that improver to itself. An early example of optimizing the scaffold responsible for later improvements while leaving model weights unchanged. · [code](https://github.com/microsoft/stop)
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `paper` · `verified` · `optimizer-evolution`, `program-search`, `precursor`
+- Checked: 2026-12-12 · [Abstract](https://arxiv.org/abs/2310.02304)
+- Added: 2026-12-12
+
+</details>
+
+## 📄 [Self-Improving Coding Agent (SICA)](https://arxiv.org/abs/2504.15228) (2025)
+
+A coding agent edits its own implementation rather than only task solutions. Its repository alternates benchmark evaluation, archiving results, self-modification, and reevaluation, making agent source code a persistent optimization target. · [code](https://github.com/MaximeRobeyns/self_improving_coding_agent)
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `paper` · `verified` · `self-modification`, `coding`, `archive`
+- Checked: 2026-12-12 · [Opening iterative improvement loop; Self-Improvement Loop; Citation](https://raw.githubusercontent.com/MaximeRobeyns/self_improving_coding_agent/master/README.md)
+- Added: 2026-12-12
+
+</details>
+
+## 📄 [AutoHarness](https://arxiv.org/abs/2603.03329) (2026)
+
+Synthesizes executable harness code through iterative refinement using game-environment feedback, especially to prevent illegal actions. Also explores synthesizing an entire policy in code, distinguishing runtime scaffolding from a complete code policy.
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `paper` · `verified` · `code-synthesis`, `action-validation`, `environment-feedback`
+- Checked: 2026-12-12 · [Abstract](https://arxiv.org/abs/2603.03329)
+- Added: 2026-12-12
+
+</details>
+
+## 📄 [Self-Harness](https://arxiv.org/abs/2606.09498) (2026)
+
+Organizes self-improvement into weakness mining from execution traces, diverse minimal harness proposals, and regression-tested validation. Studies model-specific harness changes without requiring human harness engineers or a stronger external proposer. · [code](https://github.com/qzzqzzb/Self-Harness)
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `paper` · `verified` · `weakness-mining`, `minimal-edits`, `regression`
+- Checked: 2026-12-12 · [Abstract](https://arxiv.org/abs/2606.09498)
+- Added: 2026-12-12
+
+</details>
+
+## 📄 [HarnessEvolve](https://arxiv.org/abs/2609.00829) (2026)
+
+Aligns failed executions with reference trajectories generated using ground-truth answers, clusters errors, and proposes harness updates through separate execution, evaluation, optimization, and gating modules. Quality and performance gates plus epoch-end held-out validation select updates; this is not label-free evolution.
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `paper` · `verified` · `reference-trajectories`, `ground-truth`, `gating`
+- Checked: 2026-12-12 · [Abstract](https://arxiv.org/abs/2609.00829)
+- Added: 2026-12-12
+- Comparison source: Abstract
+
+</details>
+
+## 📄 [HarnessCompass](https://arxiv.org/abs/2608.01918) (2026)
+
+Constrains edits toward task-agnostic changes, supplements trajectories with proactive first-person agent feedback, and optimizes components separately before consolidation. Targets overfitting and interference between harness components.
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `paper` · `verified` · `generalization`, `first-person-feedback`, `component-wise`
+- Checked: 2026-12-12 · [Abstract](https://arxiv.org/abs/2608.01918)
+- Added: 2026-12-12
+
+</details>
+
+## 📄 [StarHarness](https://arxiv.org/abs/2608.24804) (2026)
+
+Evolves enterprise-environment harnesses with fixed model weights and stratifies evolution tasks by baseline failures. Separates proposer-visible search tasks, proposer-hidden selection tasks, and held-out evaluation tasks.
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `paper` · `verified` · `enterprise`, `stratified-search`, `split-isolation`
+- Checked: 2026-12-12 · [Abstract](https://arxiv.org/abs/2608.24804)
+- Added: 2026-12-12
+- Comparison source: Abstract
+
+</details>
+
+## 📄 [AutoSaddler](https://arxiv.org/abs/2608.23041) (2026)
+
+Treats harness optimization as offline learning from minibatches of failed executions. Combines trace diagnosis, structured code patches, and validation-based selection to produce durable changes rather than repairing only the motivating trajectory.
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `paper` · `verified` · `offline-optimization`, `structured-patches`, `durable-updates`
+- Checked: 2026-12-12 · [Abstract](https://arxiv.org/abs/2608.23041)
+- Added: 2026-12-12
+
+</details>
+
+## 📄 [Ecdysis](https://arxiv.org/abs/2609.11677) (2026)
+
+Aggregates recurring failures across task instances before proposing persistent harness changes. Collaborative failure analysis refines edit specifications to distinguish systematic harness deficiencies from model-specific mistakes.
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `paper` · `verified` · `cross-task-failures`, `attribution`, `collaborative-diagnosis`
+- Checked: 2026-12-12 · [Abstract](https://arxiv.org/abs/2609.11677)
+- Added: 2026-12-12
+
+</details>
+
+## 📄 [TransHarness](https://arxiv.org/abs/2611.33757) (2026)
+
+Derives harness intervention policies from same-task success/failure contrasts, coupling execution-context triggers to diagnostic guidance. Cross-task replay and independent semantic selection aim to retain transferable interventions rather than source-task solutions.
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `paper` · `verified` · `contrastive-trajectories`, `interventions`, `cross-distribution`
+- Checked: 2026-12-12 · [Abstract](https://arxiv.org/abs/2611.33757)
+- Added: 2026-12-12
+
+</details>
+
+## 📄 [ActiveSaddler](https://arxiv.org/abs/2610.00906) (2026)
+
+Co-evolves the training curriculum with the harness by treating recurring failure patterns as dynamic, non-stationary bandit arms. Uses estimated learning progress to balance revisiting known weaknesses with discovering new scenarios.
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `paper` · `verified` · `curriculum`, `failure-patterns`, `nonstationary-bandits`
+- Checked: 2026-12-12 · [Abstract](https://arxiv.org/abs/2610.00906)
+- Added: 2026-12-12
+- A distinct curriculum-learning paper related to AutoSaddler, not a duplicate code listing.
 
 </details>
 

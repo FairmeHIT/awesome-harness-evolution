@@ -72,4 +72,43 @@
 
 </details>
 
+## 📄 [Meta Context Engineering (MCE)](https://arxiv.org/abs/2601.21557) (2026)
+
+共同演化上下文工程技能与上下文资产的双层方法：元 Agent 搜索技能历史、执行与评估，基础 Agent 则利用技能和训练轨迹，以文件与代码构建上下文。
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `paper` · `verified` · `meta-optimization`, `context-artifacts`, `skill-evolution`
+- 核对日期: 2026-12-12 · [Abstract](https://arxiv.org/abs/2601.21557)
+- 收录日期: 2026-12-12
+
+</details>
+
+## 📄 [Evo-Harness](https://arxiv.org/abs/2608.15071) (2026)
+
+将带噪的一次性执行上下文编译成可复用技能 Harness，让冻结模型的 Agent 跨连续任务积累知识；研究跨任务在线学习，而非重复求解同一个 episode。
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `paper` · `verified` · `context-compilation`, `online-learning`, `reusable-skills`
+- 核对日期: 2026-12-12 · [Abstract](https://arxiv.org/abs/2608.15071)
+- 收录日期: 2026-12-12
+
+</details>
+
+## 📄 [HyperHarness](https://arxiv.org/abs/2611.29062) (2026)
+
+使用训练用户的任务分数优化共享的历史到 Harness 生成器，再冻结生成器，一次性为未见用户生成个性化检索与回答指导代码。回答模型不变，部署时不进行逐用户任务评分搜索。
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `paper` · `verified` · `personalization`, `harness-generation`, `retrieval-code`
+- 核对日期: 2026-12-12 · [Abstract](https://arxiv.org/abs/2611.29062)
+- 收录日期: 2026-12-12
+
+</details>
+
 [术语与收录方法](curation.md) · [参与贡献](../../CONTRIBUTING.zh-CN.md)

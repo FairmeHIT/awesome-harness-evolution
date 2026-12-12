@@ -14,8 +14,14 @@
 | [Agentic Context Engineering (ACE)](https://arxiv.org/abs/2510.04618) | 上下文手册与 Agent 记忆 | 轨迹反思加可用任务反馈：执行信号，以及部分实验中的真值标签 | 离线提示优化或在线记忆更新 | Agent 与领域基准研究，并非通用验证器 |
 | [GEPA](https://arxiv.org/abs/2507.19457) | 提示词；实现亦支持文本资产 | 执行轨迹、评估分数与语言反思 | 评估器指导的迭代搜索 | 候选评估与帕累托选择 |
 | [Darwin Gödel Machine](https://arxiv.org/abs/2505.22954) | 编程 Agent 源码与能力 | 编程基准结果与 Agent 档案 | 跨代开放式搜索 | 实证编程评估，并非逐项改动的形式化证明 |
+| [PenguinHarness](https://github.com/Prism-Shadow/penguin-harness) | 提示词、技能、工具、Hook | 基准评估器分数 | 工作台优化轮次 | README 描述保留更高分版本；本次未确认留出评估协议 |
+| [Harness Evolver](https://github.com/raphaelchristi/harness-evolver) | 提示词、路由、工具、编排代码 | LangSmith 数据集、轨迹与模型裁判 | 开发期外循环 | 文档描述留出、约束、回归与效率门禁 |
+| [Continual Harness](https://arxiv.org/abs/2605.09998) | 提示词、子 Agent、技能、记忆 | 已有交互轨迹 | 单次运行内在线更新，无需重置 episode | Pokémon 实验；权重共同学习为另一个设置 |
+| [Hermes Agent Self-Evolution](https://github.com/NousResearch/hermes-agent-self-evolution) | 已实现技能文件；其他改动面仍在规划 | 合成样例或会话历史、执行轨迹 | 显式离线优化运行 | 文档描述测试、大小与缓存约束、人工 PR 审查 |
 | [Test-Time Harness Evolution (TTHE)](https://arxiv.org/abs/2607.08124) | 可执行 Harness 种群 | 无标签轨迹与执行代理信号，包括可用的公开测试通过率 | 评估期间，逐批延续 | 代理信号选择；适配不读取最终答案标签 |
 | [VERSE](https://arxiv.org/abs/2610.02616) | 执行者 Harness 与优化器流程 | 草案执行、回放、扰动与修复/回归跟踪 | 跨优化轮次 | 训练/验证/测试任务隔离；验证既选择最终 Harness，也以有限摘要指导后续编辑，不暴露任务内容或轨迹 |
+| [HarnessEvolve](https://arxiv.org/abs/2609.00829) | 提示词、技能、工具、执行逻辑 | 失败轨迹与带答案条件的参考轨迹对齐 | 分批演化，轮末选择版本 | 质量门禁、当前及近期批次性能门禁、留出验证 |
+| [StarHarness](https://arxiv.org/abs/2608.24804) | 企业提示词、工具、技能、服务与 Agent 循环配置 | 基线失败分层与执行轨迹 | 面向环境演化，再冻结迁移 | 提案可见搜索、不可见选择、留出评估 |
 
 ## [Harness²](https://arxiv.org/abs/2610.14224)
 
@@ -94,6 +100,60 @@
 </details>
 
 
+## [PenguinHarness](https://github.com/Prism-Shadow/penguin-harness)
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `framework` · `verified` · `integrated-platform`, `benchmark-selection`, `fixed-model`
+- 核对日期: 2026-12-12 · [Why PenguinHarness?; Features: Self-Evolution Workbench, RSI algorithms](https://raw.githubusercontent.com/Prism-Shadow/penguin-harness/main/README.md)
+- 收录日期: 2026-12-12
+- README identity and mechanism checked; algorithms, isolation, claimed savings, and generalization not independently tested.
+- 对照来源：Why PenguinHarness?; Features: Self-Evolution Workbench, RSI algorithms
+
+</details>
+
+
+## [Harness Evolver](https://github.com/raphaelchristi/harness-evolver)
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `tool` · `verified` · `plugin`, `worktree-isolation`, `langsmith`
+- 核对日期: 2026-12-12 · [How It Works; Evolution Loop](https://raw.githubusercontent.com/raphaelchristi/harness-evolver/main/README.md)
+- 收录日期: 2026-12-12
+- Independent implementation inspired by Meta-Harness, not the paper authors' official optimizer; README features not execution-tested.
+- 对照来源：How It Works; Evolution Loop
+
+</details>
+
+
+## [Continual Harness](https://arxiv.org/abs/2605.09998)
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `paper` · `verified` · `online-adaptation`, `reset-free`, `embodied-agents`
+- 核对日期: 2026-12-12 · [Abstract](https://arxiv.org/abs/2605.09998)
+- 收录日期: 2026-12-12
+- 对照来源：Abstract
+
+</details>
+
+
+## [Hermes Agent Self-Evolution](https://github.com/NousResearch/hermes-agent-self-evolution)
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `tool` · `verified` · `skills`, `gepa`, `implementation-status`
+- 核对日期: 2026-12-12 · [How It Works; What It Optimizes; Guardrails](https://raw.githubusercontent.com/NousResearch/hermes-agent-self-evolution/main/README.md)
+- 收录日期: 2026-12-12
+- 对照来源：How It Works; What It Optimizes; Guardrails
+
+</details>
+
+
 ## [Test-Time Harness Evolution (TTHE)](https://arxiv.org/abs/2607.08124)
 
 <details>
@@ -116,6 +176,32 @@
 - 核对日期: 2026-12-11 · [§3.1; §2.2](https://arxiv.org/html/2610.02616)
 - 收录日期: 2026-12-11
 - 对照来源：§3.1; §2.2
+
+</details>
+
+
+## [HarnessEvolve](https://arxiv.org/abs/2609.00829)
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `paper` · `verified` · `reference-trajectories`, `ground-truth`, `gating`
+- 核对日期: 2026-12-12 · [Abstract](https://arxiv.org/abs/2609.00829)
+- 收录日期: 2026-12-12
+- 对照来源：Abstract
+
+</details>
+
+
+## [StarHarness](https://arxiv.org/abs/2608.24804)
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `paper` · `verified` · `enterprise`, `stratified-search`, `split-isolation`
+- 核对日期: 2026-12-12 · [Abstract](https://arxiv.org/abs/2608.24804)
+- 收录日期: 2026-12-12
+- 对照来源：Abstract
 
 </details>
 

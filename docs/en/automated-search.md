@@ -45,4 +45,44 @@ Treats workflow optimization as search over code-represented LLM workflows. Mont
 
 </details>
 
+## 🧩 [EvoAgentX](https://arxiv.org/abs/2507.03616) (2025)
+
+An implementation framework integrating workflow construction, execution, evaluation, and evolutionary optimization. Its evolving layer combines TextGrad, AFlow, and MIPRO to revise prompts, tool configurations, and workflow topology. · [code](https://github.com/EvoAgentX/EvoAgentX)
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `framework` · `verified` · `workflow-framework`, `modular-optimization`, `topology`
+- Checked: 2026-12-12 · [Abstract](https://arxiv.org/abs/2507.03616)
+- Added: 2026-12-12
+
+</details>
+
+## 📄 [GPTSwarm](https://arxiv.org/abs/2402.16823) (2024)
+
+Represents agents and their collaboration as composable computation graphs. Node optimization revises prompts, while edge optimization changes information flow and orchestration structure. · [code](https://github.com/metauto-ai/gptswarm)
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `paper` · `verified` · `graph-search`, `node-optimization`, `edge-optimization`
+- Checked: 2026-12-12 · [Abstract](https://arxiv.org/abs/2402.16823)
+- Added: 2026-12-12
+
+</details>
+
+## 🧩 [SIA (Self-Improving AI)](https://github.com/hexo-ai/sia)
+
+Coordinates meta, target, and feedback agents to generate, execute, and revise task-specific agents. It explicitly combines harness and model-weight updates, providing a boundary case for co-optimization rather than evidence for a fixed-model harness-only method.
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `framework` · `verified` · `joint-weight-harness`, `co-optimization`, `boundary-case`
+- Checked: 2026-12-12 · [Introduction; Architecture; Glossary](https://raw.githubusercontent.com/hexo-ai/sia/main/README.md)
+- Added: 2026-12-12
+- Joint harness/weight framework; no harness-only effectiveness or unchanged weights are inferred.
+
+</details>
+
 [Glossary and selection](curation.md) · [Contribute](../../CONTRIBUTING.md)

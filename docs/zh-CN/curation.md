@@ -26,6 +26,20 @@ Agent 的 **Harness** 是模型周围的执行系统：指令、工具、技能�
 
 这些是编辑选择的阅读路线，不是性能排名。[方法对照](comparison.md)进一步区分优化对象、反馈来源、发生时机与验证方式。
 
+## 寻找可运行实现
+
+| 想尝试什么 | 可以检查哪些资源 |
+|---|---|
+| 集成式演化工作台 | [PenguinHarness](https://github.com/Prism-Shadow/penguin-harness) |
+| 接到现有 Agent 上的优化器 | [Harness Evolver](https://github.com/raphaelchristi/harness-evolver)、[EvoSkill](https://github.com/sentient-agi/EvoSkill) |
+| 工作流构建与优化框架 | [EvoAgentX](https://arxiv.org/abs/2507.03616) |
+| 在同一次持续运行中适配 | [Continual Harness](https://arxiv.org/abs/2605.09998)、[dsh-auto-evolve](https://github.com/lispking/dsh-auto-evolve) |
+| 可撤销的运行组件组合 | [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) |
+| 实现范围明确的技能优化 | [Hermes Agent Self-Evolution](https://github.com/NousResearch/hermes-agent-self-evolution) |
+| 明确的评估与晋级边界 | [harness-evolve](https://github.com/oyekamal/harness-evolve)、[Harbor Self-Evolving](https://github.com/istarwyh/harbor-self-evolving) |
+
+这些是经来源核对的实现入口，尚未经本目录维护者安装实测；功能状态与证据边界见分类页。在解释优化分数前，比较[等预算评测](https://arxiv.org/abs/2607.12227)以及[更新质量与实际收益的区别](https://arxiv.org/abs/2605.30621)。
+
 ## 几个不能混淆的概念
 
 **离线搜索与运行时适配。** 有的方法在开发任务上搜索后冻结结果，有的方法在当前任务内改动，也有的方法跨任务流持续更新。三者预算、泄露风险与部署含义不同，不能凭孤立分数排序。
@@ -43,6 +57,8 @@ Agent 的 **Harness** 是模型周围的执行系统：指令、工具、技能�
 通用 Agent 应用、泛模型训练论文、重复链接、身份未经核验的项目和无依据效果声明不在范围内。解释技术脉络时保留成熟先驱；不默认新论文优于旧论文，也不把 GitHub 星数当研究质量分。
 
 首页有意精选，分类页展示完整收录集；底层[资源数据](../../data/entries.json)保存来源定位和核对日期。这是一张精选地图，不是系统性或穷尽式文献综述。
+
+覆盖维护应主动发现相关研究与实现，不等待逐项推荐。[覆盖审查](../coverage.md)记录本轮扩充与边界，[发现账本](../../data/discovery.json)区分已采纳决定与待核线索。新示例应触发同机制类别审查，流程见[贡献指南](../../CONTRIBUTING.zh-CN.md)。
 
 ## 来源核对意味着什么
 

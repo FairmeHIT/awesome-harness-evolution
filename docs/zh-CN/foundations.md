@@ -32,4 +32,30 @@ Harness 包含什么，哪些部分值得优先改进？
 
 </details>
 
+## 📘 [Harness engineering: leveraging Codex in an agent-first world](https://openai.com/index/harness-engineering/) (2026)
+
+介绍如何让代码仓库、文档、架构约束和反馈闭环可被编程 Agent 理解，并在生成代码与文档不断积累时维护执行环境。
+
+<details>
+<summary>来源与核对</summary>
+
+- `manual-practice` · `guide` · `verified` · `repository-design`, `architectural-constraints`, `feedback-loops`
+- 核对日期: 2026-12-12 · [Redefining the role of the engineer; repository knowledge; architecture; entropy and garbage collection](https://openai.com/index/harness-engineering/)
+- 收录日期: 2026-12-12
+
+</details>
+
+## 📘 [Harness Engineering for Self-Improvement](https://lilianweng.github.io/posts/2026-07-04-harness/) (2026)
+
+串联工作流自动化、文件系统记忆、子 Agent、上下文工程与演化搜索的研究综述，为 Harness 设计到自改进提供概念地图，并区分相邻的模型权重联合优化路线。
+
+<details>
+<summary>来源与核对</summary>
+
+- `manual-practice` · `guide` · `verified` · `research-map`, `design-patterns`, `rsi`
+- 核对日期: 2026-12-12 · [Introduction; Harness Design Patterns; Harness Optimization; Future Challenges](https://lilianweng.github.io/posts/2026-07-04-harness/)
+- 收录日期: 2026-12-12
+
+</details>
+
 [术语与收录方法](curation.md) · [参与贡献](../../CONTRIBUTING.zh-CN.md)

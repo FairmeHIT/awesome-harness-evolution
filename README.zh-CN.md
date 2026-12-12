@@ -45,7 +45,7 @@
 - 📄 [GEPA](https://arxiv.org/abs/2507.19457) (2025) — 从执行轨迹反思，并以帕累托选择演化提示词。 · [代码](https://github.com/gepa-ai/gepa)
 - 📄 [Darwin Gödel Machine](https://arxiv.org/abs/2505.22954) (2025) — 以实证评估探索自修改编程 Agent 的演化档案。 · [代码](https://github.com/jennyzzt/dgm)
 - 📄 [VeRO](https://arxiv.org/abs/2602.22480) (2026) — 在受控预算下记录、评估与观测 Agent 优化 Agent。 · [代码](https://github.com/scaleapi/vero)
-- 📘 [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) (2024) — 从简单模式出发，理解工作流何时需要成为 Agent。
+- 🧩 [PenguinHarness](https://github.com/Prism-Shadow/penguin-harness) — 通过集成工作台按基准反馈演化提示词、技能、工具与 Hook。
 <!-- featured:end -->
 
 <a id="compare"></a>
@@ -68,6 +68,8 @@
 
 - 📘 [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) (2024) — 从简单模式出发，理解工作流何时需要成为 Agent。
 - 📘 [Writing effective tools for AI agents](https://www.anthropic.com/engineering/writing-tools-for-agents) (2025) — 通过 Agent 评测改进工具边界、描述与输出。
+- 📘 [Harness engineering: leveraging Codex in an agent-first world](https://openai.com/index/harness-engineering/) (2026) — 让编程 Agent 可读取仓库知识、约束与反馈。
+- 📘 [Harness Engineering for Self-Improvement](https://lilianweng.github.io/posts/2026-07-04-harness/) (2026) — 梳理 Harness 设计、优化与递归改进的概念地图。
 
 [浏览全部 →](docs/zh-CN/foundations.md)
 
@@ -76,15 +78,32 @@
 - 📄 [Harness²](https://arxiv.org/abs/2610.14224) (2026) — 两层递归：改进当前 Harness，再把编辑经验用于后续任务。 · [代码](https://github.com/google-research/harness2)
 - 📄 [Meta-Harness](https://arxiv.org/abs/2603.28052) (2026) — 选择性检索历史候选、分数与轨迹，搜索 Harness 代码。 · [代码](https://github.com/stanford-iris-lab/meta-harness-tbench2-artifact)
 - 📄 [Agentic Harness Engineering (AHE)](https://arxiv.org/abs/2604.25850) (2026) — 让组件可编辑、经验可检索、编辑预测可证伪。 · [代码](https://github.com/china-qijizhifeng/agentic-harness-engineering)
-- 📄 [Adaptive Auto-Harness](https://arxiv.org/abs/2606.01770) (2026) — 分离演化与部署，并随任务流变化修订积累的知识。 · [代码](https://github.com/A-EVO-Lab/a-evolve)
-- 📄 [Retrospective Harness Optimization (RHO)](https://arxiv.org/abs/2606.05922) (2026) — 利用历史轨迹、自验证与成对自偏好优化 Harness。 · [代码](https://github.com/wbopan/retro-harness)
+- 🧩 [PenguinHarness](https://github.com/Prism-Shadow/penguin-harness) — 通过集成工作台按基准反馈演化提示词、技能、工具与 Hook。
+- 🛠️ [Harness Evolver](https://github.com/raphaelchristi/harness-evolver) — 在 worktree 中改进 Agent 代码，以 LangSmith 评测和回归门禁选择候选。
 
 <details>
-<summary>展开其余 3 项资源</summary>
+<summary>展开其余 20 项资源</summary>
 
+- 📄 [Continual Harness](https://arxiv.org/abs/2605.09998) (2026) — 在同一次持续运行中改进提示词、技能、记忆与子 Agent。 · [代码](https://github.com/sethkarten/continual-harness)
+- 📄 [Adaptive Auto-Harness](https://arxiv.org/abs/2606.01770) (2026) — 分离演化与部署，并随任务流变化修订积累的知识。 · [代码](https://github.com/A-EVO-Lab/a-evolve)
+- 📄 [Retrospective Harness Optimization (RHO)](https://arxiv.org/abs/2606.05922) (2026) — 利用历史轨迹、自验证与成对自偏好优化 Harness。 · [代码](https://github.com/wbopan/retro-harness)
 - 📄 [Test-Time Harness Evolution (TTHE)](https://arxiv.org/abs/2607.08124) (2026) — 评估时依据执行轨迹而非最终答案标签持续适配 Harness。 · [代码](https://github.com/junnie00/TTHE)
 - 📄 [VERSE](https://arxiv.org/abs/2610.02616) (2026) — 不只演化执行者，也用执行验证支撑优化器自身演化。 · [代码](https://github.com/wzekai/VERSE)
 - 📄 [Live-SWE-agent](https://arxiv.org/abs/2511.13646) (2025) — 运行时创建并使用自定义可执行工具，不修改 Agent 循环。 · [代码](https://github.com/OpenAutoCoder/live-swe-agent)
+- 🛠️ [dsh-auto-evolve](https://github.com/lispking/dsh-auto-evolve) — 对比候选回放后应用运行资产改动，并记录可回滚账本。
+- 🛠️ [dsh-self-evolving](https://github.com/timwhitez/dsh-self-evolving) — 生成受限 Cordis 插件候选，检查真实 Loader 准入，通过 Harbor 评估并保留可恢复谱系。README 将已展示结果限定为固定回放工程效果，明确未报告 Terminal-Bench 提升或封存晋级。
+- 🛠️ [Epic Harness](https://github.com/epicsagas/epic-harness) — 将工作流技能、Hook、持久记忆与会话后演化闭环结合的编程 Agent 插件。README 描述分析失败、生成针对性技能并在后续会话加载；本次来源核对不证明跨任务性能提升。
+- 📄 [Self-Taught Optimizer (STOP)](https://arxiv.org/abs/2310.02304) (2023) — 用程序优化器改进负责后续优化的代码。 · [代码](https://github.com/microsoft/stop)
+- 📄 [Self-Improving Coding Agent (SICA)](https://arxiv.org/abs/2504.15228) (2025) — 评估、归档并修改编程 Agent 自身实现。 · [代码](https://github.com/MaximeRobeyns/self_improving_coding_agent)
+- 📄 [AutoHarness](https://arxiv.org/abs/2603.03329) (2026) — 根据环境反馈合成检查动作合法性的 Harness 代码。
+- 📄 [Self-Harness](https://arxiv.org/abs/2606.09498) (2026) — 挖掘弱点、提出小幅 Harness 改动，并通过回归测试验证。 · [代码](https://github.com/qzzqzzb/Self-Harness)
+- 📄 [HarnessEvolve](https://arxiv.org/abs/2609.00829) (2026) — 利用带答案条件的参考轨迹与回归门禁指导编辑。
+- 📄 [HarnessCompass](https://arxiv.org/abs/2608.01918) (2026) — 结合泛化约束、Agent 反馈与分组件演化。
+- 📄 [StarHarness](https://arxiv.org/abs/2608.24804) (2026) — 按基线失败分层，并隔离提案、选择与泛化任务。
+- 📄 [AutoSaddler](https://arxiv.org/abs/2608.23041) (2026) — 诊断失败小批次，并通过验证选择结构化 Harness 补丁。
+- 📄 [Ecdysis](https://arxiv.org/abs/2609.11677) (2026) — 先聚合跨任务失败，再提出持久 Harness 修复。
+- 📄 [TransHarness](https://arxiv.org/abs/2611.33757) (2026) — 从成功与失败轨迹对比学习按条件触发的干预。
+- 📄 [ActiveSaddler](https://arxiv.org/abs/2610.00906) (2026) — 将重复失败模式作为动态非平稳多臂，与 Harness 一起调整训练课程；依据预估学习进展，在重访已知弱点和发现新场景之间分配优化机会。
 
 </details>
 
@@ -95,6 +114,15 @@
 - 📄 [Darwin Gödel Machine](https://arxiv.org/abs/2505.22954) (2025) — 以实证评估探索自修改编程 Agent 的演化档案。 · [代码](https://github.com/jennyzzt/dgm)
 - 📄 [Automated Design of Agentic Systems (ADAS)](https://arxiv.org/abs/2408.08435) (2024) — 借助发现档案搜索代码定义的 Agent 架构。
 - 📄 [AFlow](https://arxiv.org/abs/2410.10762) (2024) — 用蒙特卡洛树搜索发现并迭代代码表示的工作流。 · [代码](https://github.com/FoundationAgents/AFlow)
+- 🧩 [EvoAgentX](https://arxiv.org/abs/2507.03616) (2025) — 将工作流构建与多种优化器集成到可运行框架。 · [代码](https://github.com/EvoAgentX/EvoAgentX)
+- 📄 [GPTSwarm](https://arxiv.org/abs/2402.16823) (2024) — 同时优化节点提示词和协调 Agent 计算的连接边。 · [代码](https://github.com/metauto-ai/gptswarm)
+
+<details>
+<summary>展开其余 1 项资源</summary>
+
+- 🧩 [SIA (Self-Improving AI)](https://github.com/hexo-ai/sia) — 协调元 Agent、目标 Agent 与反馈 Agent，生成、执行并修订任务特定 Agent。明确结合 Harness 与模型权重更新，作为联合优化的边界案例收录，不能当成固定模型、仅改 Harness 的证据。
+
+</details>
 
 [浏览全部 →](docs/zh-CN/automated-search.md)
 
@@ -105,6 +133,15 @@
 - 📄 [Reflexion](https://arxiv.org/abs/2303.11366) (2023) — 把语言反馈存为情景记忆，指导后续尝试。
 - 📄 [Voyager](https://arxiv.org/abs/2305.16291) (2023) — 通过探索、环境反馈与自验证积累可执行技能。
 - 📄 [Self-Refine](https://arxiv.org/abs/2303.17651) (2023) — 生成—批评—改进的先驱模式，不等于持久 Harness 演化。
+
+<details>
+<summary>展开其余 3 项资源</summary>
+
+- 📄 [Meta Context Engineering (MCE)](https://arxiv.org/abs/2601.21557) (2026) — 同时演化构建上下文的技能与上下文资产本身。
+- 📄 [Evo-Harness](https://arxiv.org/abs/2608.15071) (2026) — 将带噪的一次性执行上下文编译成可复用技能 Harness，让冻结模型的 Agent 跨连续任务积累知识；研究跨任务在线学习，而非重复求解同一个 episode。
+- 📄 [HyperHarness](https://arxiv.org/abs/2611.29062) (2026) — 使用训练用户的任务分数优化共享的历史到 Harness 生成器，再冻结生成器，一次性为未见用户生成个性化检索与回答指导代码。回答模型不变，部署时不进行逐用户任务评分搜索。
+
+</details>
 
 [浏览全部 →](docs/zh-CN/trajectory-reflection.md)
 
@@ -117,10 +154,19 @@
 - 📄 [Automatic Prompt Optimization (APO)](https://arxiv.org/abs/2305.03495) (2023) — 结合文本梯度、束搜索与多臂选择改写提示词。
 
 <details>
-<summary>展开其余 2 项资源</summary>
+<summary>展开其余 11 项资源</summary>
 
 - 📄 [MIPRO](https://arxiv.org/abs/2406.11695) (2024) — 联合优化多阶段 LM 程序的指令与示例。
 - 📄 [TextGrad](https://arxiv.org/abs/2406.07496) (2024) — 在复合系统计算图中反向传播文本反馈。
+- 🛠️ [Hermes Agent Self-Evolution](https://github.com/NousResearch/hermes-agent-self-evolution) — 基于 GEPA 优化技能；更广的演化流水线仍在规划。
+- 📄 [Optimization by PROmpting (OPRO)](https://arxiv.org/abs/2309.03409) (2023) — 根据历史候选与分数生成下一轮提示词。 · [代码](https://github.com/google-deepmind/opro)
+- 📄 [Automatic Prompt Engineer (APE)](https://arxiv.org/abs/2211.01910) (2022) — 生成并评分候选指令，搜索有效提示词。
+- 📄 [AgentOptimizer](https://arxiv.org/abs/2402.11359) (2024) — 把可调用函数作为 Agent 参数优化，并使用回滚和早停。
+- 🧩 [EvoSkill](https://github.com/sentient-agi/EvoSkill) — 发现可复用技能，并跨运行时评估技能与提示词的联合变体。
+- 📄 [SkillAdam](https://arxiv.org/abs/2609.08944) (2026) — 通过优化记忆与自适应编辑预算稳定技能修改。
+- 📄 [SkillGrad](https://arxiv.org/abs/2605.27760) (2026) — 把轨迹证据转成分层技能补丁，并保留诊断动量。
+- 📄 [COBRA-Skills](https://arxiv.org/abs/2609.11682) (2026) — 通过上下文多臂选择，在变化的技能种群间分配有限评估预算；利用执行证据生成变体，在有潜力的候选与信息量较高的评估之间权衡。
+- 📄 [SkillPlumber](https://arxiv.org/abs/2611.25429) (2026) — 利用指令级覆盖区分技能指令错误与 Agent 未遵循指令，由持久根因分析 Agent 对照后续执行检查修订，再由维护者将跨任务发现提炼为共享策略库。
 
 </details>
 
@@ -130,6 +176,7 @@
 
 - 📘 [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) (2025) — 通过压缩、笔记与子 Agent 隔离管理长程上下文。
 - 📘 [Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) (2025) — 用初始化、进度资产与增量验证连接多个上下文窗口。
+- 🧩 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) — 通过可替换运行组件与可撤销插件效果支撑 Harness 实验。
 
 [浏览全部 →](docs/zh-CN/runtime-efficiency.md)
 
@@ -139,6 +186,16 @@
 - 📘 [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) (2026) — 设计能提前暴露行为变化与回归的 Agent 评测。
 - 🧩 [Inspect AI](https://github.com/UKGovernmentBEIS/inspect_ai) — 组合工具、多轮对话与模型判分，构建可重复评估。
 - 🛠️ [promptfoo](https://github.com/promptfoo/promptfoo) — 把提示词/应用比较与回归检查纳入可重复 CLI 流程。
+- 📄 [Rethinking the Evaluation of Harness Evolution for Agents](https://arxiv.org/abs/2607.12227) (2026) — 检验演化能否优于等预算搜索，并泛化到留出任务。
+
+<details>
+<summary>展开其余 3 项资源</summary>
+
+- 📄 [Harness Updating Is Not Harness Benefit](https://arxiv.org/abs/2605.30621) (2026) — 区分编辑质量与解题 Agent 是否加载并遵循改动。
+- 🛠️ [harness-evolve](https://github.com/oyekamal/harness-evolve) — 串联轨迹、漂移检查、重试对照与分级审查的改进技能。
+- 🛠️ [Harbor Self-Evolving](https://github.com/istarwyh/harbor-self-evolving) — 追踪候选与评估器身份、Trial 证据及晋级边界。
+
+</details>
 
 [浏览全部 →](docs/zh-CN/validation-governance.md)
 
@@ -146,6 +203,7 @@
 
 - 🛠️ [Langfuse](https://github.com/langfuse/langfuse) — 把生产轨迹连接到版本化提示词、数据集和评估实验。
 - 🛠️ [Arize Phoenix](https://github.com/Arize-ai/phoenix) — 结合数据集与实验检查轨迹、比较提示词和检索改动。
+- 📘 [The agent improvement loop starts with a trace](https://www.langchain.com/blog/traces-start-agent-improvement-loop) (2026) — 把标注后的执行轨迹转成针对性改动与回归数据集。
 
 [浏览全部 →](docs/zh-CN/production.md)
 

@@ -13,6 +13,14 @@ Prefer a small, well-supported selection over an exhaustive link dump. Primary p
 5. No credentials, internal reports, local paths, private results, hidden evaluation material, or proprietary traces. Linked resources retain their own licenses. Original contributions use this repository's MIT license.
 6. Avoid duplicates: arXiv abs/pdf/version/tracking variants and GitHub case/trailing-slash/`.git` variants identify the same resource. Correct or remove stale claims rather than inventing evidence. An empty category is preferable to a weak fit.
 
+## Maintain coverage proactively
+
+A suggested resource triggers a review of its mechanism family, related implementations, and references. Do not stop after adding the named example. Check the eight-stage map across papers, runnable frameworks, plugins/skills, engineering practice, and evaluation/negative results. Search both `harness` and adjacent terms such as `scaffolding`, `agent optimization`, `workflow search`, and `skill evolution`; follow links back to primary sources.
+
+Use the [coverage review](docs/coverage.md) and [discovery ledger](data/discovery.json) to record actual queries, source paths, accepted IDs, exclusions, and unresolved candidates with a reason and next action. The ledger is maintenance data, not an input to the public catalog generator. Only source-reviewed resources enter `entries.json`. Preserve the distinction between implemented features and roadmaps, author claims and reproduced results, and harness-only and weight-update settings.
+
+Every content pass should leave a usable update: source-reviewed additions, bilingual regeneration, representative reading routes, and explicit remaining gaps. A passing schema check or a full category map does not establish subject coverage. This workflow applies when maintaining the repository; it does not imply an unattended scheduled search.
+
 ## Reader-facing fields
 
 Keep the existing required fields. Optional fields add presentation, not new evidence:

@@ -72,4 +72,43 @@ Uses the same model to generate, critique, and refine an output at test time wit
 
 </details>
 
+## 📄 [Meta Context Engineering (MCE)](https://arxiv.org/abs/2601.21557) (2026)
+
+A bi-level approach that co-evolves context-engineering skills and context artifacts. A meta-agent searches skill histories, executions, and evaluations, while a base agent uses those skills and training rollouts to construct context as files and code.
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `paper` · `verified` · `meta-optimization`, `context-artifacts`, `skill-evolution`
+- Checked: 2026-12-12 · [Abstract](https://arxiv.org/abs/2601.21557)
+- Added: 2026-12-12
+
+</details>
+
+## 📄 [Evo-Harness](https://arxiv.org/abs/2608.15071) (2026)
+
+Compiles noisy, single-shot execution contexts into reusable skill harnesses for a frozen agent across sequential tasks. Studies online harness learning as cross-task knowledge retention rather than repeatedly solving the same episode.
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `paper` · `verified` · `context-compilation`, `online-learning`, `reusable-skills`
+- Checked: 2026-12-12 · [Abstract](https://arxiv.org/abs/2608.15071)
+- Added: 2026-12-12
+
+</details>
+
+## 📄 [HyperHarness](https://arxiv.org/abs/2611.29062) (2026)
+
+Optimizes a shared history-to-harness generator using training-user task scores, then freezes it to emit personalized retrieval and answer-guidance code for unseen users in one pass. The answering model is unchanged, and deployment avoids per-user task-scored search.
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `paper` · `verified` · `personalization`, `harness-generation`, `retrieval-code`
+- Checked: 2026-12-12 · [Abstract](https://arxiv.org/abs/2611.29062)
+- Added: 2026-12-12
+
+</details>
+
 [Glossary and selection](curation.md) · [Contribute](../../CONTRIBUTING.md)

@@ -58,4 +58,58 @@
 
 </details>
 
+## 📄 [Rethinking the Evaluation of Harness Evolution for Agents](https://arxiv.org/abs/2607.12227) (2026)
+
+在匹配反馈与推理预算下，将 Harness 演化与任务级搜索对照，并评估留出泛化；在所研究终端任务中收益有限，长程游戏更有潜力，为阅读路线补入适用边界与负结果。
+
+<details>
+<summary>来源与核对</summary>
+
+- `manual-practice` · `paper` · `verified` · `matched-budget`, `held-out-evaluation`, `negative-results`
+- 核对日期: 2026-12-12 · [Abstract](https://arxiv.org/abs/2607.12227)
+- 收录日期: 2026-12-12
+
+</details>
+
+## 📄 [Harness Updating Is Not Harness Benefit](https://arxiv.org/abs/2605.30621) (2026)
+
+区分产生有效 Harness 更新与实际从更新获益的能力，识别未激活外部资产或激活后未遵循的失败，提示需单独验证加载和遵循，不能仅按提案者能力归因。
+
+<details>
+<summary>来源与核对</summary>
+
+- `manual-practice` · `paper` · `verified` · `artifact-loading`, `adherence`, `attribution`
+- 核对日期: 2026-12-12 · [Abstract](https://arxiv.org/abs/2605.30621)
+- 收录日期: 2026-12-12
+
+</details>
+
+## 🛠️ [harness-evolve](https://github.com/oyekamal/harness-evolve)
+
+以技能和标准库 CLI 收集轨迹、检测指令漂移、提出改动并在临时 worktree 中评估。文档中的门禁包含 best-of-K 重试对照；仅低风险手册改动可自动应用，其他改动须审查或仅记录发现。
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `tool` · `verified` · `skill`, `evaluation-gates`, `retry-baseline`
+- 核对日期: 2026-12-12 · [What it does; Known limits](https://raw.githubusercontent.com/oyekamal/harness-evolve/main/README.md)
+- 收录日期: 2026-12-12
+- Mechanism checked in README; gate soundness and claimed self-check results not independently reproduced.
+
+</details>
+
+## 🛠️ [Harbor Self-Evolving](https://github.com/istarwyh/harbor-self-evolving)
+
+社区维护的 DeepSeek Harness 插件与 Harbor 适配器，管理候选版本、评估器身份、Trial 证据及受控晋级。区分历史会话诊断与候选的新执行，并将普通比较与治理晋级门禁分开。
+
+<details>
+<summary>来源与核对</summary>
+
+- `enabling-tool` · `tool` · `verified` · `candidate-evidence`, `evaluator-identity`, `controlled-promotion`
+- 核对日期: 2026-12-12 · [Deliverables table; formal business experiments; evaluator interface; current acceptance limits](https://raw.githubusercontent.com/istarwyh/harbor-self-evolving/main/README.md)
+- 收录日期: 2026-12-12
+- Community project, not DeepSeek or Harbor endorsement. README documents incomplete workbench operations; host execution is not an isolation guarantee.
+
+</details>
+
 [术语与收录方法](curation.md) · [参与贡献](../../CONTRIBUTING.zh-CN.md)

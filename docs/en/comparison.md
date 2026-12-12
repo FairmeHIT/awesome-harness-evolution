@@ -14,8 +14,14 @@ Only source-supported fields are shown; — means not recorded, not a negative r
 | [Agentic Context Engineering (ACE)](https://arxiv.org/abs/2510.04618) | Context playbooks and agent memory | Trajectory reflection plus available task feedback: execution signals and, in some experiments, ground-truth labels | Offline prompts or online memory updates | Agent and domain benchmark studies; not a universal verifier |
 | [GEPA](https://arxiv.org/abs/2507.19457) | Prompts; textual artifacts in the implementation | Execution traces, evaluator scores, natural-language reflection | Iterative evaluator-guided search | Candidate evaluations and Pareto-aware selection |
 | [Darwin Gödel Machine](https://arxiv.org/abs/2505.22954) | Coding-agent source and capabilities | Coding benchmark outcomes; agent archive | Open-ended search across generations | Empirical coding evaluations, not a proof of every change |
+| [PenguinHarness](https://github.com/Prism-Shadow/penguin-harness) | Prompts, skills, tools, hooks | Benchmark evaluator scores | Workbench optimization rounds | README: retain higher-scoring versions; held-out protocol not established by this check |
+| [Harness Evolver](https://github.com/raphaelchristi/harness-evolver) | Prompts, routing, tools, orchestration code | LangSmith datasets, traces, model judges | Development-time outer loop | Documented holdout, constraint, regression, and efficiency gates |
+| [Continual Harness](https://arxiv.org/abs/2605.09998) | Prompt, sub-agents, skills, memory | Past interaction trajectories | Online, within a run without episode resets | Pokémon studies; weight co-learning reported as a separate setting |
+| [Hermes Agent Self-Evolution](https://github.com/NousResearch/hermes-agent-self-evolution) | Skill files implemented; other surfaces planned | Synthetic examples or session history; execution traces | Explicit offline optimization runs | Documented tests, size and caching constraints, human PR review |
 | [Test-Time Harness Evolution (TTHE)](https://arxiv.org/abs/2607.08124) | Executable harness population | Unlabeled traces and execution proxies, including public-test pass rates where available | During evaluation, batch to batch | Proxy-based selection; final-answer labels excluded from adaptation |
 | [VERSE](https://arxiv.org/abs/2610.02616) | Executor harness and optimizer procedures | Draft execution, replay, perturbation, fix/regression tracking | Across optimization rounds | Disjoint training/validation/test tasks; validation selects the final harness and supplies limited summaries guiding later edits, not task contents or trajectories |
+| [HarnessEvolve](https://arxiv.org/abs/2609.00829) | Prompts, skills, tools, execution logic | Failures aligned with answer-conditioned reference trajectories | Batched evolution with epoch-end selection | Quality gate, current/recent-batch performance gates, held-out validation |
+| [StarHarness](https://arxiv.org/abs/2608.24804) | Enterprise prompts, tools, skills, providers, agent-loop configuration | Baseline failure strata and execution traces | Environment-specific evolution, then frozen transfer | Proposer-visible search, hidden selection, held-out evaluation |
 
 ## [Harness²](https://arxiv.org/abs/2610.14224)
 
@@ -94,6 +100,60 @@ Only source-supported fields are shown; — means not recorded, not a negative r
 </details>
 
 
+## [PenguinHarness](https://github.com/Prism-Shadow/penguin-harness)
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `framework` · `verified` · `integrated-platform`, `benchmark-selection`, `fixed-model`
+- Checked: 2026-12-12 · [Why PenguinHarness?; Features: Self-Evolution Workbench, RSI algorithms](https://raw.githubusercontent.com/Prism-Shadow/penguin-harness/main/README.md)
+- Added: 2026-12-12
+- README identity and mechanism checked; algorithms, isolation, claimed savings, and generalization not independently tested.
+- Comparison source: Why PenguinHarness?; Features: Self-Evolution Workbench, RSI algorithms
+
+</details>
+
+
+## [Harness Evolver](https://github.com/raphaelchristi/harness-evolver)
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `tool` · `verified` · `plugin`, `worktree-isolation`, `langsmith`
+- Checked: 2026-12-12 · [How It Works; Evolution Loop](https://raw.githubusercontent.com/raphaelchristi/harness-evolver/main/README.md)
+- Added: 2026-12-12
+- Independent implementation inspired by Meta-Harness, not the paper authors' official optimizer; README features not execution-tested.
+- Comparison source: How It Works; Evolution Loop
+
+</details>
+
+
+## [Continual Harness](https://arxiv.org/abs/2605.09998)
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `paper` · `verified` · `online-adaptation`, `reset-free`, `embodied-agents`
+- Checked: 2026-12-12 · [Abstract](https://arxiv.org/abs/2605.09998)
+- Added: 2026-12-12
+- Comparison source: Abstract
+
+</details>
+
+
+## [Hermes Agent Self-Evolution](https://github.com/NousResearch/hermes-agent-self-evolution)
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `tool` · `verified` · `skills`, `gepa`, `implementation-status`
+- Checked: 2026-12-12 · [How It Works; What It Optimizes; Guardrails](https://raw.githubusercontent.com/NousResearch/hermes-agent-self-evolution/main/README.md)
+- Added: 2026-12-12
+- Comparison source: How It Works; What It Optimizes; Guardrails
+
+</details>
+
+
 ## [Test-Time Harness Evolution (TTHE)](https://arxiv.org/abs/2607.08124)
 
 <details>
@@ -116,6 +176,32 @@ Only source-supported fields are shown; — means not recorded, not a negative r
 - Checked: 2026-12-11 · [§3.1; §2.2](https://arxiv.org/html/2610.02616)
 - Added: 2026-12-11
 - Comparison source: §3.1; §2.2
+
+</details>
+
+
+## [HarnessEvolve](https://arxiv.org/abs/2609.00829)
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `paper` · `verified` · `reference-trajectories`, `ground-truth`, `gating`
+- Checked: 2026-12-12 · [Abstract](https://arxiv.org/abs/2609.00829)
+- Added: 2026-12-12
+- Comparison source: Abstract
+
+</details>
+
+
+## [StarHarness](https://arxiv.org/abs/2608.24804)
+
+<details>
+<summary>Sources and verification</summary>
+
+- `automated-evolution` · `paper` · `verified` · `enterprise`, `stratified-search`, `split-isolation`
+- Checked: 2026-12-12 · [Abstract](https://arxiv.org/abs/2608.24804)
+- Added: 2026-12-12
+- Comparison source: Abstract
 
 </details>
 

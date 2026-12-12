@@ -98,4 +98,122 @@
 
 </details>
 
+## 🛠️ [Hermes Agent Self-Evolution](https://github.com/NousResearch/hermes-agent-self-evolution)
+
+使用 DSPy 与 GEPA，从合成样例或会话历史提出并评估 Hermes 技能文件改动，配合约束检查与 PR 审查。README 仅把技能优化标为已实现，工具描述、系统提示、代码演化与持续运行仍属规划。
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `tool` · `verified` · `skills`, `gepa`, `implementation-status`
+- 核对日期: 2026-12-12 · [How It Works; What It Optimizes; Guardrails](https://raw.githubusercontent.com/NousResearch/hermes-agent-self-evolution/main/README.md)
+- 收录日期: 2026-12-12
+- 对照来源：How It Works; What It Optimizes; Guardrails
+
+</details>
+
+## 📄 [Optimization by PROmpting (OPRO)](https://arxiv.org/abs/2309.03409) (2023)
+
+语言模型读取既有候选及其分数后提出新方案，经评估再加入下一轮上下文；提示词优化是这一黑盒搜索模式的主要应用。 · [代码](https://github.com/google-deepmind/opro)
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `paper` · `verified` · `prompt-optimization`, `score-history`, `black-box-search`
+- 核对日期: 2026-12-12 · [Abstract](https://arxiv.org/abs/2309.03409)
+- 收录日期: 2026-12-12
+
+</details>
+
+## 📄 [Automatic Prompt Engineer (APE)](https://arxiv.org/abs/2211.01910) (2022)
+
+将指令视为程序：由语言模型生成候选指令池，使用选定评分函数评估，再搜索用于驱动下游模型的指令，是更广泛 Harness 搜索的组件级前驱。
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `paper` · `verified` · `instruction-generation`, `prompt-search`, `precursor`
+- 核对日期: 2026-12-12 · [Abstract](https://arxiv.org/abs/2211.01910)
+- 收录日期: 2026-12-12
+
+</details>
+
+## 📄 [AgentOptimizer](https://arxiv.org/abs/2402.11359) (2024)
+
+将 Agent 可调用函数视为可学习参数，利用语言模型从离线任务经验更新函数，并通过回滚与早停指导优化，不修改模型权重。
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `paper` · `verified` · `function-optimization`, `offline-learning`, `rollback`
+- 核对日期: 2026-12-12 · [Abstract](https://arxiv.org/abs/2402.11359)
+- 收录日期: 2026-12-12
+
+</details>
+
+## 🧩 [EvoSkill](https://github.com/sentient-agi/EvoSkill)
+
+联合修改可复用技能与提示词、在留出数据上评估 Agent 变体，并对接多种编程 Agent 运行时的工具包；每轮构建新的 Agent 程序，而非仅优化单个提示词文件。
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `framework` · `verified` · `skill-discovery`, `multi-runtime`, `held-out-selection`
+- 核对日期: 2026-12-12 · [Introduction; Supported agents; Features](https://raw.githubusercontent.com/sentient-agi/EvoSkill/main/README.md)
+- 收录日期: 2026-12-12
+
+</details>
+
+## 📄 [SkillAdam](https://arxiv.org/abs/2609.08944) (2026)
+
+面向离散技能文档的 Adam 启发式优化器：用优化记忆稳定修正方向，以波动驱动的编辑预算调整修改幅度，是对优化器矩的功能类比，不是对模型权重求梯度。
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `paper` · `verified` · `skill-documents`, `optimization-memory`, `adaptive-budget`
+- 核对日期: 2026-12-12 · [Abstract](https://arxiv.org/abs/2609.08944)
+- 收录日期: 2026-12-12
+
+</details>
+
+## 📄 [SkillGrad](https://arxiv.org/abs/2605.27760) (2026)
+
+将技能包作为结构化优化对象，从轨迹级损失证据提炼文本修正方向，再应用分层补丁；动量 Agent 将重复诊断模式累积到持久记忆层。
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `paper` · `verified` · `skill-packages`, `textual-gradients`, `momentum`
+- 核对日期: 2026-12-12 · [Abstract](https://arxiv.org/abs/2605.27760)
+- 收录日期: 2026-12-12
+
+</details>
+
+## 📄 [COBRA-Skills](https://arxiv.org/abs/2609.11682) (2026)
+
+通过上下文多臂选择，在变化的技能种群间分配有限评估预算；利用执行证据生成变体，在有潜力的候选与信息量较高的评估之间权衡。
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `paper` · `verified` · `contextual-bandits`, `evaluation-budget`, `skill-population`
+- 核对日期: 2026-12-12 · [Abstract](https://arxiv.org/abs/2609.11682)
+- 收录日期: 2026-12-12
+
+</details>
+
+## 📄 [SkillPlumber](https://arxiv.org/abs/2611.25429) (2026)
+
+利用指令级覆盖区分技能指令错误与 Agent 未遵循指令，由持久根因分析 Agent 对照后续执行检查修订，再由维护者将跨任务发现提炼为共享策略库。
+
+<details>
+<summary>来源与核对</summary>
+
+- `automated-evolution` · `paper` · `verified` · `instruction-coverage`, `root-cause-analysis`, `skill-evolution`
+- 核对日期: 2026-12-12 · [Abstract](https://arxiv.org/abs/2611.25429)
+- 收录日期: 2026-12-12
+
+</details>
+
 [术语与收录方法](curation.md) · [参与贡献](../../CONTRIBUTING.zh-CN.md)

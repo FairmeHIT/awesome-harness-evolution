@@ -32,4 +32,17 @@
 
 </details>
 
+## 🧩 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
+
+基于插件的运行时，模型适配器、工具、会话日志与 Agent 循环均为可替换组件，插件卸载时撤销所注册的效果。可支撑可撤销的 Harness 实验，本身不等于优化算法。
+
+<details>
+<summary>来源与核对</summary>
+
+- `enabling-tool` · `framework` · `verified` · `plugin-runtime`, `reversible-effects`, `composability`
+- 核对日期: 2026-12-12 · [Cordis; Profiles and bundles](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/master/docs/architecture.md)
+- 收录日期: 2026-12-12
+
+</details>
+
 [术语与收录方法](curation.md) · [参与贡献](../../CONTRIBUTING.zh-CN.md)

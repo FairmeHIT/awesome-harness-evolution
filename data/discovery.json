@@ -1,0 +1,227 @@
+{
+  "reviewed": "2026-12-12",
+  "purpose": "Maintenance ledger; not consumed by scripts/build.py. Discovery-only leads are not verified catalog entries.",
+  "before": 33,
+  "after": 73,
+  "queries": [
+    "\"harness evolution\" \"github\" \"AutoHarness\"",
+    "\"self improving\" \"harness\" github SICA STOP",
+    "\"harness\" \"self-evolving\" github plugin",
+    "\"Continual Harness\" github",
+    "\"Harness Evolver\" github",
+    "\"AutoHarness: improving LLM agents\" github",
+    "\"Self-Improving Coding Agent\" SICA github",
+    "\"STOP\" \"Self-Taught Optimizer\" github",
+    "\"HarnessCompass\" arxiv",
+    "\"StarHarness\" arxiv",
+    "\"AutoSaddler\" arxiv",
+    "\"Ecdysis\" \"harness\" arxiv",
+    "\"agent harness\" \"memory\" \"optimization\" runtime framework github",
+    "\"harness evolution\" \"evaluation\" \"benchmark\" 2026",
+    "\"agent skills\" \"evolution\" \"framework\" github optimizer"
+  ],
+  "source_paths": [
+    {
+      "family": "integrated-platform",
+      "path": "PenguinHarness official README -> Self-Evolution Workbench and algorithm references -> OPRO, APE, ACE",
+      "stages": [
+        "harness-evolution",
+        "component-optimization"
+      ]
+    },
+    {
+      "family": "plugin-optimizers",
+      "path": "Harness Evolver official README -> References -> Hermes Agent Self-Evolution, EvoAgentX, MCE; DSH plugin search -> individual official READMEs",
+      "stages": [
+        "harness-evolution",
+        "automated-search",
+        "trajectory-reflection",
+        "validation-governance"
+      ]
+    },
+    {
+      "family": "self-modifying-code",
+      "path": "SICA and STOP title searches -> primary arXiv records -> author or institution README",
+      "stages": [
+        "harness-evolution"
+      ]
+    },
+    {
+      "family": "runtime-adaptation",
+      "path": "Continual Harness primary abstract and author repository; DeepSeek Harness official architecture -> Cordis, profiles, reversible registrations",
+      "stages": [
+        "harness-evolution",
+        "runtime-efficiency"
+      ]
+    },
+    {
+      "family": "workflow-and-components",
+      "path": "EvoAgentX primary paper and README; GPTSwarm and AgentOptimizer primary abstracts; skill-evolution search -> EvoSkill, SkillAdam, SkillGrad",
+      "stages": [
+        "automated-search",
+        "component-optimization"
+      ]
+    },
+    {
+      "family": "generalization-and-counterevidence",
+      "path": "HarnessCompass, StarHarness, AutoSaddler and Ecdysis searches -> primary abstracts; harness-evolve research references -> Rethinking Evaluation and Harness Updating vs Benefit; transfer search lead -> TransHarness primary abstract",
+      "stages": [
+        "harness-evolution",
+        "validation-governance"
+      ]
+    },
+    {
+      "family": "engineering-and-observability",
+      "path": "Direct visits to OpenAI engineering, Lilian Weng, and LangChain official guide; LangChain legacy URL redirects to current blog URL",
+      "stages": [
+        "foundations",
+        "production"
+      ]
+    },
+    {
+      "family": "closed-discovery-leads",
+      "path": "Read all eight initially deferred primary sources; admit distinct curriculum, skill-budget, instruction-coverage, personalization, co-optimization, and plugin mechanisms with explicit limits.",
+      "stages": [
+        "harness-evolution",
+        "component-optimization",
+        "trajectory-reflection",
+        "automated-search"
+      ]
+    }
+  ],
+  "accepted_ids": [
+    "penguin-harness",
+    "harness-evolver",
+    "continual-harness",
+    "hermes-agent-self-evolution",
+    "dsh-auto-evolve",
+    "harness-evolve-skill",
+    "deepseek-harness",
+    "harbor-self-evolving",
+    "evoagentx",
+    "stop",
+    "sica",
+    "autoharness",
+    "self-harness",
+    "harnessevolve",
+    "meta-context-engineering",
+    "opro",
+    "ape",
+    "gptswarm",
+    "agentoptimizer",
+    "rethinking-harness-evaluation",
+    "harness-updating-vs-benefit",
+    "harnesscompass",
+    "starharness",
+    "autosaddler",
+    "ecdysis",
+    "openai-harness-engineering",
+    "weng-harness-self-improvement",
+    "trace-improvement-loop",
+    "evoskill",
+    "skilladam",
+    "skillgrad",
+    "transharness",
+    "evo-harness",
+    "cobra-skills",
+    "skillplumber",
+    "active-saddler",
+    "hyperharness",
+    "sia",
+    "dsh-self-evolving",
+    "epic-harness"
+  ],
+  "not_selected": [
+    {
+      "name": "Generic static agent frameworks",
+      "reason": "General agent capability or a harness label alone does not establish an improvement mechanism or a distinctive enabling experiment interface.",
+      "reconsider_when": "A primary source demonstrates a concrete evolution or reversible experiment mechanism."
+    },
+    {
+      "name": "Pure model-weight training or arbitrary algorithm evolution",
+      "reason": "Outside the catalog's main external-agent-system focus unless a distinct harness optimization component is supported by primary evidence.",
+      "reconsider_when": "The relevant harness component can be separated and described accurately."
+    }
+  ],
+  "access_notes": [
+    "Web service intermittently returned HTTP 429; no resource was marked verified from an error page.",
+    "Penguin workbench/self-improvement documentation returned no readable body; the accepted entry uses the readable official README.",
+    "Primary abstract checks support mechanism summaries, not full implementation audits or independent reproduction.",
+    "Original 33 entries were preserved rather than fully reverified. No claim of exhaustive coverage or a numerical field recall is made."
+  ],
+  "resolved_candidates": [
+    {
+      "name": "Evo-Harness",
+      "url": "https://arxiv.org/abs/2608.15071",
+      "previous_reason": "Discovered via indexed secondary content; primary mechanism not yet read.",
+      "decision": "accepted",
+      "accepted_id": "evo-harness",
+      "checked": "2026-12-12",
+      "source_url": "https://arxiv.org/abs/2608.15071"
+    },
+    {
+      "name": "COBRA-Skills",
+      "url": "https://arxiv.org/abs/2609.11682",
+      "previous_reason": "Search lead only; not source-reviewed in this pass.",
+      "decision": "accepted",
+      "accepted_id": "cobra-skills",
+      "checked": "2026-12-12",
+      "source_url": "https://arxiv.org/abs/2609.11682"
+    },
+    {
+      "name": "Evolve Where It Matters / SkillPlumber",
+      "url": "https://arxiv.org/abs/2611.25429",
+      "previous_reason": "Recent coverage-guided skill-evolution lead; primary source not read.",
+      "decision": "accepted",
+      "accepted_id": "skillplumber",
+      "checked": "2026-12-12",
+      "source_url": "https://arxiv.org/abs/2611.25429"
+    },
+    {
+      "name": "ActiveSaddler",
+      "url": "https://arxiv.org/abs/2610.00906",
+      "previous_reason": "Curriculum-search lead found while checking AutoSaddler; secondary description is insufficient.",
+      "decision": "accepted",
+      "accepted_id": "active-saddler",
+      "checked": "2026-12-12",
+      "source_url": "https://arxiv.org/abs/2610.00906"
+    },
+    {
+      "name": "HyperHarness",
+      "url": "https://arxiv.org/abs/2611.29062",
+      "previous_reason": "Discovered a learned harness-generator lead; harness and model-training roles unresolved.",
+      "decision": "accepted",
+      "accepted_id": "hyperharness",
+      "checked": "2026-12-12",
+      "source_url": "https://arxiv.org/abs/2611.29062"
+    },
+    {
+      "name": "SIA",
+      "url": "https://github.com/hexo-ai/sia",
+      "previous_reason": "Joint harness/weight-update framework found; primary implementation not reviewed.",
+      "decision": "accepted",
+      "accepted_id": "sia",
+      "checked": "2026-12-12",
+      "source_url": "https://raw.githubusercontent.com/hexo-ai/sia/main/README.md"
+    },
+    {
+      "name": "dsh-self-evolving",
+      "url": "https://github.com/timwhitez/dsh-self-evolving",
+      "previous_reason": "Community implementation discovered; repository content not read.",
+      "decision": "accepted",
+      "accepted_id": "dsh-self-evolving",
+      "checked": "2026-12-12",
+      "source_url": "https://raw.githubusercontent.com/timwhitez/dsh-self-evolving/main/README.md"
+    },
+    {
+      "name": "Epic Harness",
+      "url": "https://github.com/epicsagas/epic-harness",
+      "previous_reason": "Plugin discovered with broad self-evolution claims; implementation scope unverified.",
+      "decision": "accepted",
+      "accepted_id": "epic-harness",
+      "checked": "2026-12-12",
+      "source_url": "https://raw.githubusercontent.com/epicsagas/epic-harness/main/README.md"
+    }
+  ],
+  "deferred": []
+}
