@@ -22,7 +22,7 @@
 
 Explore automatic search and recursive improvement alongside the engineering and evaluation practices that make changes testable. [Scope, reading routes & RSI](docs/en/curation.md)
 
-[![Interactive guide preview](docs/guide-preview.png)](docs/en/algorithms.md)
+[![How feedback improves agent instructions, skills, memory and workflows](docs/guide-preview.en.svg)](docs/en/algorithms.md)
 
 ## One missed refund, four ways to improve
 

@@ -167,7 +167,7 @@ def render(entries, taxonomy, reports=()):
                   f'[Scope, reading routes & RSI]({curation})') if en else
                  ('从自动搜索与递归改进，到让改动可验证的工程和评测实践。'
                   f'[范围、阅读路线与 RSI]({curation})'), '',
-                 *(['[![Interactive guide preview](docs/guide-preview.png)](docs/en/algorithms.md)' if en else
+                 *(['[![How feedback improves agent instructions, skills, memory and workflows](docs/guide-preview.en.svg)](docs/en/algorithms.md)' if en else
                     '[![交互图解预览](docs/guide-preview.png)](docs/zh-CN/algorithms.md)', '',
                     *introduction(lang, len(reports))] if reports else []),
                  '<a id="map"></a>', '## Reader map' if en else '## 阅读地图', '',

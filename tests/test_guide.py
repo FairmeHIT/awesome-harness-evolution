@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import re
 import unittest
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('guide', ROOT / 'scripts/guide.py')
@@ -18,6 +19,15 @@ class GuideTests(unittest.TestCase):
         cls.site, cls.ids = guide.render(ROOT, cls.entries)
         page = cls.site['guide/index.html']
         cls.rows = json.loads(re.search(r'<script id="dataset"[^>]*>(.*?)</script>', page, re.S)[1])
+
+    def test_localized_readme_previews(self):
+        en = (ROOT / 'README.md').read_text(encoding='utf-8')
+        zh = (ROOT / 'README.zh-CN.md').read_text(encoding='utf-8')
+        self.assertIn('](docs/guide-preview.en.svg)](docs/en/algorithms.md)', en)
+        self.assertNotIn('docs/guide-preview.png', en)
+        self.assertIn('](docs/guide-preview.png)](docs/zh-CN/algorithms.md)', zh)
+        svg = ElementTree.parse(ROOT / 'docs/guide-preview.en.svg')
+        self.assertNotRegex(''.join(svg.getroot().itertext()), r'[\u3400-\u9fff]')
 
     def test_catalog_and_supplements(self):
         urls = {e['id']: e['url'] for e in self.entries}

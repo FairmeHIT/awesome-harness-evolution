@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="640" viewBox="0 0 1240 640" role="img" aria-labelledby="title description" lang="en" font-family="Arial, Helvetica, sans-serif" fill="#10213d">
+  <title id="title">How do agents improve?</title>
+  <desc id="description">Feedback from a run can change an agent’s instructions, skills, memory and workflow while the model weights stay fixed.</desc>
+  <rect width="1240" height="640" rx="14" fill="#f8f9f7"/>
+  <g transform="translate(54 27)">
+    <path fill="#1b50e4" d="M20 1 39 12 20 23 1 12zM1 20l6-3.5 13 7.6 13-7.6 6 3.5-19 11zM1 28l6-3.5 13 7.6 13-7.6 6 3.5-19 11z"/>
+    <text x="54" y="29" font-size="26" font-weight="700">Harness</text>
+    <path d="M179 7v26" stroke="#afbdcf"/>
+    <text x="198" y="27" font-size="20" font-weight="600">Visual guide</text>
+  </g>
+  <text x="1185" y="53" text-anchor="end" font-size="16" font-weight="700" letter-spacing="2" fill="#526783">AWESOME HARNESS EVOLUTION</text>
+  <path d="M54 91H1186M54 552H1186" stroke="#ccd5e2"/>
+  <g transform="translate(54 0)">
+    <rect y="157" width="79" height="29" rx="3" fill="#10213d"/>
+    <text x="39" y="177" text-anchor="middle" font-size="15" font-family="monospace" font-weight="700" fill="#fff">VOL. 01</text>
+    <text x="96" y="177" font-size="16" font-weight="700" fill="#184fdb" letter-spacing="1.4">AGENT SELF-IMPROVEMENT</text>
+    <g font-size="69" font-weight="700" letter-spacing="-3">
+      <text y="272">How do agents</text>
+      <text y="347" fill="#184fdb">improve?</text>
+    </g>
+    <g font-size="23" fill="#3b506d">
+      <text y="410">What can an agent learn from a mistake?</text>
+      <text y="445">Follow the feedback loop from a revised</text>
+      <text y="480">prompt to a better workflow.</text>
+    </g>
+  </g>
+  <g transform="translate(561 110)">
+    <defs>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.1" fill="#ced6e3"/></pattern>
+    <pattern id="stripe" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V7" stroke="white" stroke-width="2" opacity=".28"/></pattern>
+    <path id="surf" d="M0 0 158 -76 316 0 158 76Z"/>
+    <path id="side" d="M0 0v15l158 76 158-76V0L158 76Z"/>
+    <marker id="arr" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 6 3 0 6Z" fill="#ed622f"/></marker>
+    </defs>
+    <rect width="636" height="432" fill="url(#dots)"/>
+    <g fill="none" stroke="#a6b5d6" stroke-dasharray="4 5"><path d="M93 109V318M251 34V242M409 109V318M251 185V394"/><path d="M59 334 251 426 443 334M59 92 251 0 443 92"/></g>
+    <g transform="translate(93 309)" stroke="#172849" stroke-linejoin="round" stroke-width="1.7">
+    <use href="#side" fill="#14264a"/><use href="#side" fill="url(#stripe)"/><use href="#surf" fill="#33466c"/>
+    <g stroke="#a8bde2"><path d="M16 5 92-31M34 14 110-22M52 23 128-13M70 32 146-4M88 41 164 5M106 50 182 14M124 59 200 23M142 68 218 32"/></g>
+    </g>
+    <g transform="translate(93 242)" stroke="#1746c4" stroke-width="1.7" stroke-linejoin="round">
+    <use href="#side" fill="#8faafa"/><use href="#side" fill="url(#stripe)"/><use href="#surf" fill="#d2dfff"/>
+    <g fill="none" stroke-width="3"><path d="M29 0 84 27 148-4 209 25 283-10M149-5 192-25"/></g>
+    <g fill="white"><ellipse cx="84" cy="27" rx="11" ry="6"/><ellipse cx="149" cy="-5" rx="11" ry="6"/><ellipse cx="209" cy="25" rx="11" ry="6"/></g></g>
+    <g transform="translate(93 175)" stroke="#1746c4" stroke-width="1.7" stroke-linejoin="round">
+    <use href="#side" fill="#376ae4"/><use href="#side" fill="url(#stripe)"/><use href="#surf" fill="#f7faff"/>
+    <path d="m34 1 85-41 31 15-85 41zM79 23l85-41 31 15-85 41zM124 45l85-41 31 15-85 41z" fill="#b9ceff"/>
+    <path d="M50 1 87-17M95 23 146-2M140 45 198 17" stroke-width="4"/></g>
+    <g transform="translate(93 108)" stroke="#123aa9" stroke-linejoin="round" stroke-width="1.6">
+    <use href="#side" fill="#113fb9"/><use href="#side" fill="url(#stripe)"/><use href="#surf" fill="#2055e6"/>
+    <g transform="matrix(1 .48 -1 .48 158 -76)" fill="none" stroke="#f5f8ff" stroke-width="5">
+    <path d="M37 52 54 69 37 86M65 86h30M38 105h74M38 121h47"/>
+    <path d="M90 72 116 46 128 58 102 84 86 88Z" fill="#ff9560" stroke-width="3"/></g></g>
+    <g fill="none" stroke="#ed622f" stroke-width="3" marker-end="url(#arr)"><path d="M93 318H65Q33 318 33 286V141Q33 115 63 115H84"/></g>
+    <g transform="translate(33 212) rotate(-90)">
+      <rect x="-55" y="-16" width="110" height="32" rx="16" fill="#ffebde"/>
+      <text y="6" font-size="18" font-weight="700" text-anchor="middle" fill="#b74416">Feedback</text>
+    </g>
+    <g transform="translate(409 108)">
+      <path d="M0 0H22L37-17H63" stroke="#2055e6" fill="none" stroke-width="1.7"/>
+      <circle r="4" fill="#fff" stroke="#2055e6" stroke-width="2"/>
+      <text x="43" y="-26" font-size="21" font-weight="700">Instructions</text>
+      <text x="43" y="4" fill="#425a78" font-size="17">What to do</text>
+    </g>
+    <g transform="translate(409 175)">
+      <path d="M0 0H22L37-17H63" stroke="#2055e6" fill="none" stroke-width="1.7"/>
+      <circle r="4" fill="#fff" stroke="#2055e6" stroke-width="2"/>
+      <text x="43" y="-26" font-size="21" font-weight="700">Skills &amp; memory</text>
+      <text x="43" y="4" fill="#425a78" font-size="17">What to reuse</text>
+    </g>
+    <g transform="translate(409 242)">
+      <path d="M0 0H22L37-17H63" stroke="#2055e6" fill="none" stroke-width="1.7"/>
+      <circle r="4" fill="#fff" stroke="#2055e6" stroke-width="2"/>
+      <text x="43" y="-26" font-size="21" font-weight="700">Workflow</text>
+      <text x="43" y="4" fill="#425a78" font-size="17">How to act</text>
+    </g>
+    <g transform="translate(409 309)">
+      <path d="M0 0H22L37-17H63" stroke="#2055e6" fill="none" stroke-width="1.7"/>
+      <circle r="4" fill="#fff" stroke="#2055e6" stroke-width="2"/>
+      <text x="43" y="-26" font-size="21" font-weight="700">Base model</text>
+      <text x="43" y="4" fill="#425a78" font-size="17">Weights stay fixed</text>
+    </g>
+  </g>
+  <g font-size="20" font-weight="700" fill="#174ed7">
+    <text x="54" y="605">Explore the methods</text>
+    <path d="M270 598H301m-10-10 10 10-10 10" fill="none" stroke="#174ed7" stroke-width="2.5"/>
+    <g font-weight="400" fill="#314863" text-anchor="end">
+      <text x="566" y="605">Compare algorithms</text>
+      <text x="891" y="605">Check the evidence</text>
+      <text x="1186" y="605">Estimate training costs</text>
+    </g>
+  </g>
+</svg>
