@@ -10,6 +10,8 @@ How do we improve individual executable and textual components?
 
 Reflects on reasoning and tool trajectories to diagnose failures, propose prompt mutations, and combine complementary lessons through Pareto-aware search. The official implementation also supports optimizing textual artifacts beyond prompts. · [code](https://github.com/gepa-ai/gepa)
 
+[Chinese report](../../guide/algorithms/gepa.html) · [Algorithm guide](algorithms.md)
+
 <details>
 <summary>Sources and verification</summary>
 
@@ -24,6 +26,8 @@ Reflects on reasoning and tool trajectories to diagnose failures, propose prompt
 
 Expresses LM pipelines as declarative modules and compiles their parameters against a metric. Relevant for program and prompt optimization; the broader framework can also incorporate weight fine-tuning. · [code](https://github.com/stanfordnlp/dspy)
 
+[Chinese report](../../guide/algorithms/dspy.html) · [Algorithm guide](algorithms.md)
+
 <details>
 <summary>Sources and verification</summary>
 
@@ -36,6 +40,8 @@ Expresses LM pipelines as declarative modules and compiles their parameters agai
 ## 📄 [SkillSmith](https://arxiv.org/abs/2606.01314) (2026)
 
 Co-evolves skills and tools under context and iteration budgets. Estimates skill effects, moves reusable logic across the skill–tool boundary, and records failed proposals to avoid repeated mistakes.
+
+[Chinese report](../../guide/algorithms/skillsmith.html) · [Algorithm guide](algorithms.md)
 
 <details>
 <summary>Sources and verification</summary>
@@ -50,6 +56,8 @@ Co-evolves skills and tools under context and iteration budgets. Estimates skill
 
 Evolves a population of task prompts and the mutation prompts that generate their changes. Fitness is evaluated on a training set, making this a self-referential prompt optimization method rather than a universal agent harness.
 
+[Chinese report](../../guide/algorithms/promptbreeder.html) · [Algorithm guide](algorithms.md)
+
 <details>
 <summary>Sources and verification</summary>
 
@@ -62,6 +70,8 @@ Evolves a population of task prompts and the mutation prompts that generate thei
 ## 📄 [Automatic Prompt Optimization (APO)](https://arxiv.org/abs/2305.03495) (2023)
 
 Forms natural-language critiques of a prompt from training minibatches and edits in the opposite semantic direction. Beam search and bandit selection guide this textual-gradient optimization.
+
+[Chinese report](../../guide/algorithms/apo.html) · [Algorithm guide](algorithms.md)
 
 <details>
 <summary>Sources and verification</summary>
@@ -76,6 +86,8 @@ Forms natural-language critiques of a prompt from training minibatches and edits
 
 Jointly optimizes instructions and few-shot demonstrations across multi-stage LM programs using task-grounded proposals and a minibatch surrogate objective. Addresses credit assignment without module-level labels.
 
+[Chinese report](../../guide/algorithms/mipro.html) · [Algorithm guide](algorithms.md)
+
 <details>
 <summary>Sources and verification</summary>
 
@@ -88,6 +100,8 @@ Jointly optimizes instructions and few-shot demonstrations across multi-stage LM
 ## 📄 [TextGrad](https://arxiv.org/abs/2406.07496) (2024)
 
 Propagates textual feedback through computation graphs to optimize components such as prompts and code. A general compound-system optimization abstraction; not every application is an autonomous agent.
+
+[Chinese report](../../guide/algorithms/textgrad.html) · [Algorithm guide](algorithms.md)
 
 <details>
 <summary>Sources and verification</summary>
@@ -116,6 +130,8 @@ Uses DSPy and GEPA to propose and evaluate changes to Hermes skill files from sy
 
 An LLM proposes solutions after reading previous candidates and their scores, then evaluated proposals become context for the next round. Prompt optimization is a principal application of this black-box search pattern. · [code](https://github.com/google-deepmind/opro)
 
+[Chinese report](../../guide/algorithms/opro.html) · [Algorithm guide](algorithms.md)
+
 <details>
 <summary>Sources and verification</summary>
 
@@ -129,6 +145,8 @@ An LLM proposes solutions after reading previous candidates and their scores, th
 
 Treats instructions as programs: an LLM generates an instruction pool, a chosen score function evaluates candidates, and search selects instructions to steer a downstream model. A component-level precursor to broader harness search.
 
+[Chinese report](../../guide/algorithms/ape.html) · [Algorithm guide](algorithms.md)
+
 <details>
 <summary>Sources and verification</summary>
 
@@ -141,6 +159,8 @@ Treats instructions as programs: an LLM generates an instruction pool, a chosen 
 ## 📄 [AgentOptimizer](https://arxiv.org/abs/2402.11359) (2024)
 
 Treats an agent's callable functions as learnable parameters and uses an LLM to update them from offline task experience. Rollback and early stopping guide function optimization without modifying model weights.
+
+[Chinese report](../../guide/algorithms/agentoptimizer.html) · [Algorithm guide](algorithms.md)
 
 <details>
 <summary>Sources and verification</summary>
@@ -168,6 +188,8 @@ A toolkit that jointly mutates reusable skills and prompts, evaluates agent vari
 
 An Adam-inspired optimizer for discrete skill documents: optimization memory stabilizes correction directions, while a volatility-driven edit budget adjusts revision size. These are functional analogues of optimizer moments rather than gradients through model weights.
 
+[Chinese report](../../guide/algorithms/skilladam.html) · [Algorithm guide](algorithms.md)
+
 <details>
 <summary>Sources and verification</summary>
 
@@ -180,6 +202,8 @@ An Adam-inspired optimizer for discrete skill documents: optimization memory sta
 ## 📄 [SkillGrad](https://arxiv.org/abs/2605.27760) (2026)
 
 Treats skill packages as structured optimization targets, derives textual correction directions from trajectory-level loss evidence, and applies layer-aware patches. A momentum agent accumulates recurring diagnostic patterns in a persistent memory overlay.
+
+[Chinese report](../../guide/algorithms/skillgrad.html) · [Algorithm guide](algorithms.md)
 
 <details>
 <summary>Sources and verification</summary>
@@ -194,6 +218,8 @@ Treats skill packages as structured optimization targets, derives textual correc
 
 Uses contextual-bandit prioritization to allocate a limited evaluation budget across a changing skill population. Execution evidence drives new skill variants while the controller balances promising candidates and informative evaluations.
 
+[Chinese report](../../guide/algorithms/cobra-skills.html) · [Algorithm guide](algorithms.md)
+
 <details>
 <summary>Sources and verification</summary>
 
@@ -206,6 +232,8 @@ Uses contextual-bandit prioritization to allocate a limited evaluation budget ac
 ## 📄 [SkillPlumber](https://arxiv.org/abs/2611.25429) (2026)
 
 Uses instruction-level coverage to distinguish incorrect skill instructions from instructions an agent did not follow. A persistent root-cause agent checks revisions against subsequent runs, while a maintainer consolidates cross-task findings into a shared strategy library.
+
+[Chinese report](../../guide/algorithms/skillplumber.html) · [Algorithm guide](algorithms.md)
 
 <details>
 <summary>Sources and verification</summary>

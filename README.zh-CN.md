@@ -4,21 +4,44 @@
 
 # Awesome Harness Evolution
 
-**智能体执行系统优化与自进化的论文、工具和工程实践。**
+**智能体 Harness 优化、演化与递归自我改进的精选资源与可视化指南。**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.zh-CN.md)
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
+[算法图解](docs/zh-CN/algorithms.md)
+
 [阅读地图](#map) · [精选](#featured) · [方法对比](#compare) · [浏览](#browse)
 
 </div>
 
-**Harness 演化**改进模型周围的系统，而不只是改进一次回答：提示词、工具、技能、记忆、工作流代码与运行策略。
+**Harness 演化**关注如何改进模型周围的提示词、工具、技能、记忆、工作流和运行策略。
 
 `Observe → Diagnose → Propose → Evaluate → Retain / Roll back`
 
 从自动搜索与递归改进，到让改动可验证的工程和评测实践。[范围、阅读路线与 RSI](docs/zh-CN/curation.md)
+
+[![交互图解预览](docs/guide-preview.png)](docs/zh-CN/algorithms.md)
+
+## 月报漏扣一笔退款，应该改哪里？
+
+智能体读到两笔收款，合计 160 元，却漏掉了 20 元退款。正确净额是 **140 元**。下个月换一批订单，怎样让它少犯同样的错？
+
+| 改动范围 | 可以怎么改 | 相关方法 |
+| --- | --- | --- |
+| 本次回答 | 把这份月报里的 160 改成 140。 | Self-Refine |
+| 跨任务经验 | 记住一条规则，算净额前先核对收款表和退款表。 | ACE · AWM |
+| 执行流程 | 计算前检查两张表是否齐全，缺表就暂停并说明。 | AFlow · AHE |
+| 优化器 | 让优化器提案前先查读取记录，分清漏读和算错。 | Harness² · VERSE |
+
+**反馈能告诉我们什么？** 看到「60 分」可以比较版本。看到净额等于收款总额，可以怀疑漏扣。只有读取记录完整，才能据此判断智能体没有打开退款表。
+
+这个虚构案例展示了四种改动范围。要验证递归自我改进，还需换一批任务，检验系统提出和筛选改动的能力是否提高。
+
+**[浏览 52 篇算法详解](docs/zh-CN/algorithms.md)** · [交互图解](guide/index.html) · [评测与回归](docs/zh-CN/validation-governance.md)
+
+下载仓库后用浏览器打开 `guide/index.html`，即可并排比较算法、试算训练开销。GitHub 文件页显示 HTML 源码。
 
 <a id="map"></a>
 ## 阅读地图

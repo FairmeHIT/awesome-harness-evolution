@@ -10,6 +10,8 @@
 
 把上下文视作不断演化的策略手册，以生成、反思、策展及结构化增量更新，缓解反复摘要与重写造成的细节丢失。 · [代码](https://github.com/ace-agent/ace)
 
+[算法详解](../../guide/algorithms/ace.html) · [全部图解](algorithms.md)
+
 <details>
 <summary>来源与核对</summary>
 
@@ -24,6 +26,8 @@
 
 从自评成功与失败经验中提炼可泛化推理策略，在新任务检索并回写经验；记忆感知测试时扩展进一步丰富蒸馏所用经验。 · [代码](https://github.com/google-research/reasoning-bank)
 
+[算法详解](../../guide/algorithms/reasoningbank.html) · [全部图解](algorithms.md)
+
 <details>
 <summary>来源与核对</summary>
 
@@ -36,6 +40,8 @@
 ## 📄 [Reflexion](https://arxiv.org/abs/2303.11366) (2023)
 
 把任务反馈的语言反思保存在情景记忆中，用于后续尝试，是不更新权重的经验反馈模式，但本身不证明优化器层面的 RSI。
+
+[算法详解](../../guide/algorithms/reflexion.html) · [全部图解](algorithms.md)
 
 <details>
 <summary>来源与核对</summary>
@@ -50,6 +56,8 @@
 
 结合自动课程、可执行技能库与环境反馈/自验证驱动的代码迭代，展示 Minecraft 中的技能积累，并非通用部署方案。
 
+[算法详解](../../guide/algorithms/voyager.html) · [全部图解](algorithms.md)
+
 <details>
 <summary>来源与核对</summary>
 
@@ -62,6 +70,8 @@
 ## 📄 [Self-Refine](https://arxiv.org/abs/2303.17651) (2023)
 
 同一模型在测试时生成、批评并迭代输出，无需额外训练。作为反馈模式的先驱收录：改进一个答案不等于持久修改 Harness。
+
+[算法详解](../../guide/algorithms/self-refine.html) · [全部图解](algorithms.md)
 
 <details>
 <summary>来源与核对</summary>
@@ -76,6 +86,8 @@
 
 共同演化上下文工程技能与上下文资产的双层方法：元 Agent 搜索技能历史、执行与评估，基础 Agent 则利用技能和训练轨迹，以文件与代码构建上下文。
 
+[算法详解](../../guide/algorithms/meta-context-engineering.html) · [全部图解](algorithms.md)
+
 <details>
 <summary>来源与核对</summary>
 
@@ -89,6 +101,8 @@
 
 将带噪的一次性执行上下文编译成可复用技能 Harness，让冻结模型的 Agent 跨连续任务积累知识；研究跨任务在线学习，而非重复求解同一个 episode。
 
+[算法详解](../../guide/algorithms/evo-harness.html) · [全部图解](algorithms.md)
+
 <details>
 <summary>来源与核对</summary>
 
@@ -101,6 +115,8 @@
 ## 📄 [HyperHarness](https://arxiv.org/abs/2611.29062) (2026)
 
 使用训练用户的任务分数优化共享的历史到 Harness 生成器，再冻结生成器，一次性为未见用户生成个性化检索与回答指导代码。回答模型不变，部署时不进行逐用户任务评分搜索。
+
+[算法详解](../../guide/algorithms/hyperharness.html) · [全部图解](algorithms.md)
 
 <details>
 <summary>来源与核对</summary>

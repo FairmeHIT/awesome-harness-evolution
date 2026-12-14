@@ -28,7 +28,7 @@ def check_markdown(root):
     root = root.resolve()
     errors = []
     for path in sorted(root.rglob('*.md')):
-        if any(p in {'.git', '__pycache__', '.venv'} for p in path.relative_to(root).parts):
+        if any(p in {'.git', '__pycache__', '.venv', '.tmp'} for p in path.relative_to(root).parts):
             continue
         text = path.read_text(encoding='utf-8')
         label = path.relative_to(root).as_posix()
@@ -60,8 +60,11 @@ def load_builder():
 def check_catalog(root):
     builder = load_builder()
     entries, taxonomy = builder.validator.load(root)
-    outputs = builder.render(entries, taxonomy)
+    outputs = builder.publication(root)
     errors = []
+    for path in (root / 'guide').rglob('*'):
+        if path.is_file() and path.relative_to(root).as_posix() not in outputs:
+            errors.append(f'Unexpected file in Pages directory: {path.name}')
     for name, content in outputs.items():
         path = root / name
         if not path.is_file() or path.read_bytes() != content.encode('utf-8'):
@@ -74,7 +77,7 @@ def check_catalog(root):
             page = outputs[f'docs/{lang}/{entry["stage"]}.md']
             if entry['url'] not in page:
                 errors.append(f'{lang}: resource missing from category: {entry["id"]}')
-    for required in ('LICENSE', 'CONTRIBUTING.md', 'CONTRIBUTING.zh-CN.md',
+    for required in ('LICENSE', 'CONTRIBUTING.md', 'CONTRIBUTING.zh-CN.md', 'data/guide/map.json', 'guide/index.html',
                      '.github/workflows/ci.yml', 'docs/en/curation.md', 'docs/zh-CN/curation.md'):
         if not (root / required).is_file():
             errors.append(f'Missing publication file: {required}')

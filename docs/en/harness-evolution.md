@@ -10,6 +10,8 @@ How can agents revise their execution system and its optimizer?
 
 Combines task-level Propose–Probe–Compose edits with a second recursion that turns editing experience into a harness for future tasks. Targets open-world adaptation without ground-truth verifiers for online edits. · [code](https://github.com/google-research/harness2)
 
+[Chinese report](../../guide/algorithms/harness2.html) · [Algorithm guide](algorithms.md)
+
 <details>
 <summary>Sources and verification</summary>
 
@@ -24,6 +26,8 @@ Combines task-level Propose–Probe–Compose edits with a second recursion that
 
 An outer-loop agent searches executable harness code by selectively retrieving prior candidates, scores, and execution traces from a filesystem. Linked artifact contains optimized Terminal-Bench harnesses, not necessarily complete optimizer. · [code](https://github.com/stanford-iris-lab/meta-harness-tbench2-artifact)
 
+[Chinese report](../../guide/algorithms/meta-harness.html) · [Algorithm guide](algorithms.md)
+
 <details>
 <summary>Sources and verification</summary>
 
@@ -37,6 +41,8 @@ An outer-loop agent searches executable harness code by selectively retrieving p
 ## 📄 [Agentic Harness Engineering (AHE)](https://arxiv.org/abs/2604.25850) (2026)
 
 Organizes harness evolution around component, experience, and decision observability. File-level components make edits reversible; layered trajectory evidence and explicit predictions make edit outcomes inspectable. · [code](https://github.com/china-qijizhifeng/agentic-harness-engineering)
+
+[Chinese report](../../guide/algorithms/ahe.html) · [Algorithm guide](algorithms.md)
 
 <details>
 <summary>Sources and verification</summary>
@@ -82,6 +88,8 @@ A Claude Code plugin that proposes changes to prompts and agent code in isolated
 
 A reset-free harness that alternates environment actions with online refinement of its prompt, sub-agents, skills, and memory from past trajectories. The paper also studies a separate model co-learning loop; that weight-update experiment is distinct from harness-only adaptation. · [code](https://github.com/sethkarten/continual-harness)
 
+[Chinese report](../../guide/algorithms/continual-harness.html) · [Algorithm guide](algorithms.md)
+
 <details>
 <summary>Sources and verification</summary>
 
@@ -96,6 +104,8 @@ A reset-free harness that alternates environment actions with online refinement 
 
 Separates persistent evolution workspaces from deployable harnesses and compares evolution procedures on recorded task streams. Examines why accumulating artifacts alone does not guarantee gains under distribution shift. · [code](https://github.com/A-EVO-Lab/a-evolve)
 
+[Chinese report](../../guide/algorithms/adaptive-auto-harness.html) · [Algorithm guide](algorithms.md)
+
 <details>
 <summary>Sources and verification</summary>
 
@@ -109,6 +119,8 @@ Separates persistent evolution workspaces from deployable harnesses and compares
 
 Selects challenging and diverse tasks from past trajectories, re-solves them, and uses self-validation, self-consistency, and pairwise self-preference to choose harness updates without external grading during optimization. · [code](https://github.com/wbopan/retro-harness)
 
+[Chinese report](../../guide/algorithms/rho.html) · [Algorithm guide](algorithms.md)
+
 <details>
 <summary>Sources and verification</summary>
 
@@ -121,6 +133,8 @@ Selects challenging and diverse tasks from past trajectories, re-solves them, an
 ## 📄 [Test-Time Harness Evolution (TTHE)](https://arxiv.org/abs/2607.08124) (2026)
 
 Evolves executable harness populations on unlabeled test batches. A judge selects candidates from traces and execution-derived proxies, and the selected harness carries into the next batch; proxy reliability remains a central limitation. · [code](https://github.com/junnie00/TTHE)
+
+[Chinese report](../../guide/algorithms/tthe.html) · [Algorithm guide](algorithms.md)
 
 <details>
 <summary>Sources and verification</summary>
@@ -136,6 +150,8 @@ Evolves executable harness populations on unlabeled test batches. A judge select
 
 Lets an optimizer revise both the executor harness and its own prompts, skills, tools, hooks, and notes. Execution-based checks, failure replay, and regression tracking support this optimizer-level self-evolution. · [code](https://github.com/wzekai/VERSE)
 
+[Chinese report](../../guide/algorithms/verse.html) · [Algorithm guide](algorithms.md)
+
 <details>
 <summary>Sources and verification</summary>
 
@@ -149,6 +165,8 @@ Lets an optimizer revise both the executor harness and its own prompts, skills, 
 ## 📄 [Live-SWE-agent](https://arxiv.org/abs/2511.13646) (2025)
 
 Extends a minimal bash-based runtime scaffold by creating and using custom executable tools while solving the issue. Does not modify the agentic loop or establish persistent cross-task evolution. · [code](https://github.com/OpenAutoCoder/live-swe-agent)
+
+[Chinese report](../../guide/algorithms/live-swe-agent.html) · [Algorithm guide](algorithms.md)
 
 <details>
 <summary>Sources and verification</summary>
@@ -203,6 +221,8 @@ A coding-agent plugin combining workflow skills, hooks, and persistent memory wi
 
 Starts with a program improver that queries a language model and selects code using a utility function, then applies that improver to itself. An early example of optimizing the scaffold responsible for later improvements while leaving model weights unchanged. · [code](https://github.com/microsoft/stop)
 
+[Chinese report](../../guide/algorithms/stop.html) · [Algorithm guide](algorithms.md)
+
 <details>
 <summary>Sources and verification</summary>
 
@@ -215,6 +235,8 @@ Starts with a program improver that queries a language model and selects code us
 ## 📄 [Self-Improving Coding Agent (SICA)](https://arxiv.org/abs/2504.15228) (2025)
 
 A coding agent edits its own implementation rather than only task solutions. Its repository alternates benchmark evaluation, archiving results, self-modification, and reevaluation, making agent source code a persistent optimization target. · [code](https://github.com/MaximeRobeyns/self_improving_coding_agent)
+
+[Chinese report](../../guide/algorithms/sica.html) · [Algorithm guide](algorithms.md)
 
 <details>
 <summary>Sources and verification</summary>
@@ -229,6 +251,8 @@ A coding agent edits its own implementation rather than only task solutions. Its
 
 Synthesizes executable harness code through iterative refinement using game-environment feedback, especially to prevent illegal actions. Also explores synthesizing an entire policy in code, distinguishing runtime scaffolding from a complete code policy.
 
+[Chinese report](../../guide/algorithms/autoharness.html) · [Algorithm guide](algorithms.md)
+
 <details>
 <summary>Sources and verification</summary>
 
@@ -242,6 +266,8 @@ Synthesizes executable harness code through iterative refinement using game-envi
 
 Organizes self-improvement into weakness mining from execution traces, diverse minimal harness proposals, and regression-tested validation. Studies model-specific harness changes without requiring human harness engineers or a stronger external proposer. · [code](https://github.com/qzzqzzb/Self-Harness)
 
+[Chinese report](../../guide/algorithms/self-harness.html) · [Algorithm guide](algorithms.md)
+
 <details>
 <summary>Sources and verification</summary>
 
@@ -254,6 +280,8 @@ Organizes self-improvement into weakness mining from execution traces, diverse m
 ## 📄 [HarnessEvolve](https://arxiv.org/abs/2609.00829) (2026)
 
 Aligns failed executions with reference trajectories generated using ground-truth answers, clusters errors, and proposes harness updates through separate execution, evaluation, optimization, and gating modules. Quality and performance gates plus epoch-end held-out validation select updates; this is not label-free evolution.
+
+[Chinese report](../../guide/algorithms/harnessevolve.html) · [Algorithm guide](algorithms.md)
 
 <details>
 <summary>Sources and verification</summary>
@@ -269,6 +297,8 @@ Aligns failed executions with reference trajectories generated using ground-trut
 
 Constrains edits toward task-agnostic changes, supplements trajectories with proactive first-person agent feedback, and optimizes components separately before consolidation. Targets overfitting and interference between harness components.
 
+[Chinese report](../../guide/algorithms/harnesscompass.html) · [Algorithm guide](algorithms.md)
+
 <details>
 <summary>Sources and verification</summary>
 
@@ -281,6 +311,8 @@ Constrains edits toward task-agnostic changes, supplements trajectories with pro
 ## 📄 [StarHarness](https://arxiv.org/abs/2608.24804) (2026)
 
 Evolves enterprise-environment harnesses with fixed model weights and stratifies evolution tasks by baseline failures. Separates proposer-visible search tasks, proposer-hidden selection tasks, and held-out evaluation tasks.
+
+[Chinese report](../../guide/algorithms/starharness.html) · [Algorithm guide](algorithms.md)
 
 <details>
 <summary>Sources and verification</summary>
@@ -296,6 +328,8 @@ Evolves enterprise-environment harnesses with fixed model weights and stratifies
 
 Treats harness optimization as offline learning from minibatches of failed executions. Combines trace diagnosis, structured code patches, and validation-based selection to produce durable changes rather than repairing only the motivating trajectory.
 
+[Chinese report](../../guide/algorithms/autosaddler.html) · [Algorithm guide](algorithms.md)
+
 <details>
 <summary>Sources and verification</summary>
 
@@ -308,6 +342,8 @@ Treats harness optimization as offline learning from minibatches of failed execu
 ## 📄 [Ecdysis](https://arxiv.org/abs/2609.11677) (2026)
 
 Aggregates recurring failures across task instances before proposing persistent harness changes. Collaborative failure analysis refines edit specifications to distinguish systematic harness deficiencies from model-specific mistakes.
+
+[Chinese report](../../guide/algorithms/ecdysis.html) · [Algorithm guide](algorithms.md)
 
 <details>
 <summary>Sources and verification</summary>
@@ -322,6 +358,8 @@ Aggregates recurring failures across task instances before proposing persistent 
 
 Derives harness intervention policies from same-task success/failure contrasts, coupling execution-context triggers to diagnostic guidance. Cross-task replay and independent semantic selection aim to retain transferable interventions rather than source-task solutions.
 
+[Chinese report](../../guide/algorithms/transharness.html) · [Algorithm guide](algorithms.md)
+
 <details>
 <summary>Sources and verification</summary>
 
@@ -334,6 +372,8 @@ Derives harness intervention policies from same-task success/failure contrasts, 
 ## 📄 [ActiveSaddler](https://arxiv.org/abs/2610.00906) (2026)
 
 Co-evolves the training curriculum with the harness by treating recurring failure patterns as dynamic, non-stationary bandit arms. Uses estimated learning progress to balance revisiting known weaknesses with discovering new scenarios.
+
+[Chinese report](../../guide/algorithms/active-saddler.html) · [Algorithm guide](algorithms.md)
 
 <details>
 <summary>Sources and verification</summary>

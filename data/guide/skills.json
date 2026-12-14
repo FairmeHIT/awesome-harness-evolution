@@ -1,0 +1,635 @@
+[
+  {
+    "id": "ace",
+    "technical": {
+      "summary": "ACE 让执行者做题、反思者提炼经验、整理者增量更新条目手册，使固定模型在后续任务中持续利用具体规则。",
+      "architecture": "<figure class=\"architecture\"><div class=\"arch-layer\"><strong>任务与证据</strong><div class=\"arch-node\"><b>获准任务</b><p>题目、工具环境与当前手册提供给执行者。</p></div><div class=\"arch-node\"><b>评价反馈</b><p>按实验条件提供标签或自然执行反馈。</p></div></div><div class=\"arch-arrow\" aria-hidden=\"true\">↓</div><div class=\"arch-layer\"><strong>学习模块</strong><div class=\"arch-node\"><b>Generator</b><p>产生答案与执行轨迹。</p></div><div class=\"arch-node\"><b>Reflector</b><p>读取过程，判断条目作用并提炼教训。</p></div><div class=\"arch-node\"><b>Curator</b><p>把新教训整理为局部条目增量。</p></div></div><div class=\"arch-arrow\" aria-hidden=\"true\">↓</div><div class=\"arch-layer\"><strong>持久对象</strong><div class=\"arch-node\"><b>规则手册 P</b><p>保存条目ID、内容、有用/有害计数，合并后反馈给下一题。</p></div><div class=\"arch-node\"><b>训练记录</b><p>保留轨迹、反馈和改动依据，供审查。</p></div></div><div class=\"arch-arrow\" aria-hidden=\"true\">↓</div><div class=\"arch-layer\"><strong>部署边界</strong><div class=\"arch-node\"><b>离线使用</b><p>冻结手册，只把手册交给新任务执行者。</p></div><div class=\"arch-node\"><b>在线使用</b><p>按声明策略继续更新，因此题序和曝光都影响状态。</p></div></div><figcaption>架构总览　按论文§3重绘。箭头概括信息流，手册会回送Generator。三个模块是职责划分，不代表必须使用三个不同模型。</figcaption></figure><p>整理器负责语义更新，合并器负责把更新落到稳定条目上。Penguin 的顺序离线变体限制新增条目和计数更新，不能把原论文更广的编辑能力直接套到该版本。<a class=\"cite\" href=\"#s-paper\">[1]</a><a class=\"cite\" href=\"#s-toolkit\">[2]</a></p>",
+      "formulas": "<p>ACE 主要通过角色调用与条目合并定义方法，没有依靠对模型参数求导。下面以教学形式化写出论文§3的状态关系，符号与式号由本文定义。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><h3>规则一　从执行证据形成局部增量</h3><div class=\"equation\">(τ<sub>t</sub>, y<sub>t</sub>) = Generator(q<sub>t</sub>, P<sub>t</sub>)<br>e<sub>t</sub> = Reflector(τ<sub>t</sub>, y<sub>t</sub>, f<sub>t</sub>, P<sub>t</sub>)<br>ΔP<sub>t</sub> = Curator(P<sub>t</sub>, e<sub>t</sub>)</div><p>先得到可供反思的过程，再整理经验。f可以是不同反馈设置，不能默认所有实验都给了标准答案。</p><h3>规则二　只合并需要变化的条目</h3><div class=\"equation\">P<sub>t+1</sub> = Merge(P<sub>t</sub>, ΔP<sub>t</sub>)</div><p>这是按算法机制改写的状态更新。Merge按稳定条目标识处理增量，不表示把两段文字机械拼接，也没有额外增加逐轮严格提分门槛。</p><h3>规则三　反馈计数与任务收益分开</h3><div class=\"equation\">h<sub>j,t+1</sub> = h<sub>j,t</sub> + 𝟙[条目j被标为有用]<br>b<sub>j,t+1</sub> = b<sub>j,t</sub> + 𝟙[条目j被标为有害]</div><p>这是对条目元数据的教学记账式。计数是反思反馈，不是条目的独立因果贡献，也不能把有用次数除以总次数就当作论文的接纳概率。</p><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>q、τ、y、f</td><td>当前任务、执行轨迹、输出及允许反馈。</td></tr><tr><td>P、ΔP、e</td><td>当前手册、局部改动、反思得到的经验。</td></tr><tr><td>t、j</td><td>任务更新序号和稳定的手册条目标识。</td></tr><tr><td>h、b、𝟙[·]</td><td>条目有用/有害计数，条件成立时指示函数取1。</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>R01的有用计数原为3，本次被标有用后变4。退款检查形成新条目R03，合并后保留R01原文。新手册是否提高交付质量，仍要另外执行测试。</p></div>",
+      "conclusions": "<ul><li><b>机制结论</b>条目增量能让新增内容和旧知识的保留分别可查，减少整本重写时丢细节的机会。<a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>作者实测</b>AppWorld指定离线设置下，无标签ACE也高于原版ReAct，但这比较的是整套适应方案。</li><li><b>边界</b>ACE不保证每次更新都会提分，错误经验、长上下文和顺序敏感性仍可能累积。</li><li><b>本文判断</b>最值得先验证的是一条规则是否被加载、触发并改善新任务，而不是手册最终有多少条。</li></ul>"
+    },
+    "title": "ACE",
+    "subtitle": "把一次次执行变成一本能持续增补的规则手册",
+    "year": 2025,
+    "category": "经验与记忆",
+    "lead": "一句“以后仔细核对”很容易写，难的是积累几十条经验后，旧的正确做法仍然留着，新的例外也能被找到。ACE 用分工和条目式更新，研究如何让执行经验成为长期可读的上下文。",
+    "selection": "代表条目化上下文学习的路线，适合与只看分数搜索指令的 OPRO 对照。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "为什么经验越总结，反而可能越少",
+        "html": "<p>设想一个对账助手已经学会币种转换、重复订单去重和跨月退款。新失败出现后，让它重写整本手册，可能把先前的细节压成“注意数据质量”。规则看着更精炼，真正需要的条件却消失了。</p><p>ACE 把上下文当成可演化的手册，核心是生成、反思、整理三个角色，以及局部增量更新。模型参数保持固定，改变的是后续执行时读到的材料。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><p>这条路线适合经常出现相似结构、但含许多例外的工作。若问题来自无法访问文件或缺少必要权限，增加规则只能说明边界，无法补出执行能力。</p>"
+      },
+      {
+        "id": "mechanism",
+        "title": "三个角色怎样接力",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>Generator 做题</b><p>带着当前手册完成任务，留下执行轨迹。</p></div><div class=\"step\"><b>Reflector 反思</b><p>结合允许的反馈，提炼具体教训。</p></div><div class=\"step\"><b>Curator 整理</b><p>形成条目级改动，合入已有手册。</p></div><div class=\"step\"><b>下一题读取</b><p>执行者使用更新后的手册。</p></div></div><figcaption>图 1　ACE 的角色循环。角色表示职责，可以由同一或不同模型承担，角色数量不等于模型数量。</figcaption></figure><p>手册条目有稳定标识、内容以及有用或有害的记录。增量先形成小改动，再通过确定性的合并逻辑写入。去重用于控制重复知识，避免每次把全文交给模型重新概括。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><p>理解这个设计，可以问两件事。新教训进入了哪一个条目，哪些旧条目得到保留？只保存一段全新的长提示，很难回答这两个问题。</p>"
+      },
+      {
+        "id": "example",
+        "title": "月报漏扣退款，手册会怎么变",
+        "html": "<p>以下为虚构教学例子。原手册已有两条规则，R01 说明统一币种，R02 说明重复订单去重。助手读了收款表，没打开退款表，报告把 160 元毛额写成净额。</p><figure><div class=\"comparison\"><div><h3>全本重写的风险</h3><p>统一币种，去重，确保报表准确。</p><p>跨月边界和具体核对方式可能被压掉。</p></div><div><h3>条目更新的做法</h3><p>保留 R01、R02。</p><p>新增 R03，净额计算前确认是否存在退款输入，并按订单号核实冲销口径。</p></div></div><figcaption>图 2　虚构示意。条目式修改能让读者核对新增与保留的内容，但规则是否有效仍要实测。</figcaption></figure><p>反思者先把“没有读表”与“读过但算错”分清，再给整理者证据和规则草案。下个月换了商家与订单，只带走检查办法，不把本月的 20 元退款写进手册。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "局部更新怎样减少遗忘",
+        "html": "<p>可以把手册理解为有编号的小知识单元。一次更新只需要说明新增、修改和删除哪些单元。局部更新把“从失败里学什么”与“如何合入旧知识”分开，降低一次语言改写破坏无关内容的机会。原作者仓库把相关职责放在独立组件中。<a class=\"cite\" href=\"#s-code\">[3]</a></p><pre><code>手册 = 初始条目\n对预先安排的每一道训练题\n  过程与反馈 = 用当前手册做题\n  教训 = 反思允许看到的过程与反馈\n  条目增量 = 整理教训与当前手册\n  手册 = 合并条目增量\n  按既定策略去重并记录版本\n冻结手册，进入独立评估</code></pre><p>这是机制级简化，省略再生成、反思轮次、批次和条目分析器。它没有加上“每次平均分必须上涨”的门槛，ACE 的积累过程与逐版择优搜索不能混为一套规则。</p>"
+      },
+      {
+        "id": "results",
+        "title": "论文里的提升意味着什么",
+        "html": "<p>论文 v1 在 AppWorld、DeepSeek-V3.1、官方 ReAct 执行设置中给出离线对照。表 1 的综合平均值如下。标签表示反思者能否接触真值信息。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><div class=\"table-wrap\"><table><thead><tr><th>方法</th><th>真值标签</th><th>综合均值</th></tr></thead><tbody><tr><td>ReAct 原版</td><td>—</td><td>42.4</td></tr><tr><td>ACE 离线</td><td>可见</td><td>59.4</td></tr><tr><td>ACE 离线</td><td>不可见</td><td>57.2</td></tr></tbody></table></div><p>无标签条件仍有提升，支持执行反馈可以成为学习材料。表里的差距同时包含手册结构、反思方式和训练过程的变化，无法单独证明“只多看轨迹”贡献了多少。本文未独立复现实验。</p>"
+      },
+      {
+        "id": "penguin",
+        "title": "Penguin 选择了哪一种 ACE",
+        "html": "<p>RSI Platform v0.2.0 的工具包采用顺序离线训练。逐题执行、反思、整理，最终冻结最后一份手册。当前工具包的整理操作仅允许 ADD，已有条目只更新有用或有害计数，不能直接改写或删除。默认训练一轮、每个不正确样本最多三次反思，嵌入式去重默认关闭。它支持另设留出基准，留出内容不交给反思者与整理者。<a class=\"cite\" href=\"#s-toolkit\">[2]</a></p><p>默认数值是这个工具包的实验配置。论文支持更广的在线与离线场景。把它搬到新系统时，要重新确认手册是否真正进入请求，按需读取是否发生，以及多次尝试增加了多少费用。</p>"
+      },
+      {
+        "id": "limits",
+        "title": "最容易误判的三个地方",
+        "html": "<p>第一，规则变多与能力变强之间没有必然关系。错误诊断也能被写得很清楚。第二，训练题序可能改变手册，较早出现的例外会影响后续判断。第三，一条规则被标成有用只是执行者的反馈，不能替代在未见题上的贡献检验。</p><p>长手册还会占用上下文。即使缓存降低计费，模型仍要在许多互相重叠的条目中找出适用条件。应同时观察错用率、未使用率、输入长度和用户最终收到的结果。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "在实验中怎样做一项小验证",
+        "html": "<p>建议从一个可反复观察的故障入手，给 OPRO 与 ACE 同样的授权开发材料和提案预算，只让 ACE 多看经审查的过程。把输出都限制成相同大小的规则，先隔离反馈信息的差异。第二步再放开条目式手册，单独比较载体价值。</p><p>每次保存手册摘要、具体条目改动与实际加载证据，冻结后在未见题族重新执行。原本做对的任务要单列回归。</p>"
+      },
+      {
+        "id": "future",
+        "title": "值得继续追问什么",
+        "html": "<p>可以分别关闭反思者、去重与跨轮回访，观察哪些故障最依赖哪一环。也可以给每条经验增加适用条件、反例和过期信息，检验删掉旧规则是否优于只追加。</p><p>更基础的问题是怎样衡量一条规则的实际作用。保持其他条目不变，移除或替换这一条，在新任务上做对照，比统计它被提到了多少次更接近因果解释。</p>"
+      }
+    ],
+    "sources": [
+      {
+        "id": "paper",
+        "title": "ACE 论文 v1",
+        "url": "https://arxiv.org/html/2510.04618v1",
+        "locator": "§3、§4.3，表 1"
+      },
+      {
+        "id": "toolkit",
+        "title": "Penguin ACE 工具包 v0.2.0",
+        "url": "https://raw.githubusercontent.com/Prism-Shadow/penguin-harness-rsi-platform/v0.2.0/plugins/ace-rsi-toolkit/skills/ace-rsi-toolkit/SKILL.md",
+        "locator": "算法说明、默认配置与训练流程"
+      },
+      {
+        "id": "code",
+        "title": "ACE 官方实现",
+        "url": "https://github.com/ace-agent/ace",
+        "locator": "README 与 Generator、Reflector、Curator 组件"
+      }
+    ],
+    "related": [
+      "opro",
+      "awm",
+      "trace"
+    ]
+  },
+  {
+    "id": "awm",
+    "technical": {
+      "summary": "AWM 从经判断成功的执行经历归纳可复用工作流，并将流程记忆提供给固定模型，指导之后的任务操作。",
+      "architecture": "<figure class=\"architecture\"><div class=\"arch-layer\"><strong>经验来源</strong><div class=\"arch-node\"><b>离线经验池</b><p>已提供的成功示范，在测试前统一归纳。</p></div><div class=\"arch-node\"><b>在线任务流</b><p>执行者依当前记忆行动，成功判定器筛选新经历。</p></div></div><div class=\"arch-arrow\" aria-hidden=\"true\">↓</div><div class=\"arch-layer\"><strong>记忆构建</strong><div class=\"arch-node\"><b>Inducer</b><p>抽去具体实体与页面值，保留目标和可复用动作。</p></div><div class=\"arch-node\"><b>工作流记忆 W</b><p>存放流程说明与步骤，供执行提示读取。</p></div></div><div class=\"arch-arrow\" aria-hidden=\"true\">↓</div><div class=\"arch-layer\"><strong>运行模块</strong><div class=\"arch-node\"><b>执行模型</b><p>接收题意、当前观察和记忆，预测下一动作。</p></div><div class=\"arch-node\"><b>环境与成功判定</b><p>返回页面/工具反馈，判断在线经历能否进入归纳。</p></div></div><div class=\"arch-arrow\" aria-hidden=\"true\">↓</div><div class=\"arch-layer\"><strong>冻结与更新</strong><div class=\"arch-node\"><b>离线部署</b><p>同一份W用于所有测试题。</p></div><div class=\"arch-node\"><b>在线模式</b><p>成功经历更新W，下一题继承新状态。</p></div></div><figcaption>架构总览　概括原文§2.1–2.3。在线执行、成功筛选、归纳与记忆构成回路，离线流程在评估前已结束。</figcaption></figure><p>成功判定器与流程归纳器承担不同责任。前者决定某条经历是否可信，后者决定哪些细节可抽象。Penguin 先在训练流积累，再冻结用于最终评估。<a class=\"cite\" href=\"#s-paper\">[1]</a><a class=\"cite\" href=\"#s-toolkit\">[2]</a></p>",
+      "formulas": "<p>原文§2以符号关系描述诱导与记忆使用。以下统一记号重写这些关系，集合合并表示流程被纳入可读记忆，不强制某种检索或去重实现。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><h3>关系一　离线先归纳，再执行</h3><div class=\"equation\">W<sub>off</sub> = I(E<sub>train</sub>)<br>a<sub>i</sub> = L(q, M ⊕ W<sub>off</sub>, o<sub>i</sub>)</div><p>按原文§2.2改写。测试时不再从目标结果更新这份离线记忆。⊕表示把流程组织进模型上下文，不表示向量相加。</p><h3>关系二　在线只从获准经历写回</h3><div class=\"equation\">W<sub>t+1</sub> = W<sub>t</sub> ∪ I(e<sub>t</sub>)，若 J(e<sub>t</sub>) = 1<br>W<sub>t+1</sub> = W<sub>t</sub>，若 J(e<sub>t</sub>) = 0</div><p>按原文§2.3的成功准入与记忆更新关系改写。J可以误判，因此这套规则依赖成功信号质量。论文具体WebArena实现与工具包的归纳组织方式另有差别，式子只表达准入和继承。</p><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>I、E、e</td><td>归纳器、经验集合和单次任务经历。</td></tr><tr><td>L、q、o、a</td><td>执行模型、任务、当前环境观察和预测动作。</td></tr><tr><td>M、W、J</td><td>基础记忆、归纳出的工作流、成功判定器。</td></tr><tr><td>t、i、⊕</td><td>任务序号、任务内动作序号和上下文组合。</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>三次查询分别为成功、失败、成功。在线准入只将第1和第3次交给归纳器。它们可形成一套带变量的查询流程，失败次数仍计入执行成本。若判断器错把第2次当成功，错误流程也可能入库。</p></div>",
+      "conclusions": "<ul><li><b>机制结论</b>保存抽象步骤能减少重复探索，但原文操作指导不等于已验证的通用可执行函数。<a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>作者实测</b>WebArena的GPT-4设置中AWM优于论文列出的相关BrowserGym对照，输入表示差异需一起读。</li><li><b>边界</b>在线记忆会沿测试流变化，不能用冻结模型权重来推定任务之间没有学习。</li><li><b>本文判断</b>先明确成功准入、流程适用条件和冻结位置，比直接扩大记忆库更有助于解释收益。</li></ul>"
+    },
+    "title": "AWM",
+    "subtitle": "从成功经历里抽出下次还能用的一套步骤",
+    "year": 2024,
+    "category": "经验与记忆",
+    "lead": "一次成功操作通常夹杂着页面位置、订单号和试错。AWM 要保存的是其中可重复使用的小流程，让智能体遇到新目标时，能利用先前验证过的操作顺序。",
+    "selection": "工作流记忆的代表方法，把抽象经验落实为“目标加步骤”，可与 Reflexion 的文字反思、ACE 的条目手册直接比较。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "为什么只存聊天记录还不够",
+        "html": "<p>上个月查到一笔退款，本月又要查另一笔。如果把上次整段对话搬来，执行者必须重新辨认哪些动作有用。若只留下“多检查”，又不知道具体从哪里开始。</p><p>AWM 从成功经历归纳较小的子流程，再把它们放入模型记忆。每个流程包含高层目标与一串步骤，具体值替换为变量。原论文在网页导航中研究这种做法。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><p>这种方法把学习重点放在重复动作。它适合不同任务共享查询、筛选、编辑或确认环节的环境。任务之间若完全没有操作结构重合，记忆的复用价值会很有限。</p>"
+      },
+      {
+        "id": "mechanism",
+        "title": "经历怎样变成工作流",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>完成任务</b><p>留下指令、观察和动作。</p></div><div class=\"step\"><b>判断成功</b><p>只有获准的成功经历进入归纳。</p></div><div class=\"step\"><b>抽象小流程</b><p>给子目标命名，去掉实例专名。</p></div><div class=\"step\"><b>加入记忆</b><p>下一题连同工具说明一起读取。</p></div></div><figcaption>图 1　AWM 在线学习的主要环节。成功判断的依据必须记录，自动判断也可能出错。</figcaption></figure><p>原作者实现分别提供 Mind2Web 与 WebArena 的归纳和记忆入口，便于区分先有经验池与边执行边学习两种使用方式。<a class=\"cite\" href=\"#s-code\">[3]</a></p><p>这里的工作流既提供该做什么，也保留观察到什么状态时选择下一步的依据。它不等于无条件复放旧命令，执行者仍要根据新页面决定具体参数。</p>"
+      },
+      {
+        "id": "example",
+        "title": "把退款查询做成可复用步骤",
+        "html": "<p>以下是虚构教学例子。一次任务要求查订单 A17 的退款，成功轨迹经过打开订单页、按编号搜索、打开记录、读取退款状态四步。记忆里不应永远保留 A17。</p><figure><div class=\"comparison\"><div><h3>原始经历</h3><p>订单 A17 已显示 → 打开详情 → 找到退款 20 元 → 返回结果。</p><p>实例数据与有效动作混在一起。</p></div><div><h3>抽象后的流程</h3><p>目标，查询订单退款。</p><p>用订单编号定位 → 核对匹配记录 → 查看退款字段 → 引用状态与金额。</p></div></div><figcaption>图 2　虚构的抽象过程。编号和金额属于实例，查找与确认的顺序可以复用。</figcaption></figure><p>下一个任务改查 B08，模型把新编号填入流程。若查询结果包含多个记录，就不能照搬“打开第一项”，而应检查商家或日期。这个例外说明抽象过头也会丢失关键条件。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "离线和在线的状态有什么不同",
+        "html": "<p>离线模式从一池既有成功记录归纳一次，随后用固定记忆做新题。在线模式完成一题后可能增添流程，下一题会继承之前的经验。论文用目标与步骤的组合表达工作流，并将其加入原有记忆。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><pre><code>记忆 = 工具说明与初始流程\n对按计划到来的训练任务\n  轨迹与产物 = 用当前记忆执行\n  若成功判断器允许该经历\n    新流程 = 归纳子目标与步骤\n    新流程 = 抽象实例值\n    记忆 = 记忆 + 新流程\n训练流结束后冻结记忆\n用新会话评估冻结版本</code></pre><p>这是在线训练的简化示意，省略具体归纳提示和环境接口。AWM 没有在这一步引入“整库得分必须严格上涨”的选版规则。若增加该门槛，应作为新的组合方案报告。</p>"
+      },
+      {
+        "id": "results",
+        "title": "WebArena 的对照该怎样读",
+        "html": "<p>论文 v1 表 1，GPT-4-0613、温度为 0 的在线 WebArena 设置，任务成功率如下。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><div class=\"table-wrap\"><table><thead><tr><th>方法</th><th>网页输入特点</th><th>成功率</th></tr></thead><tbody><tr><td>BrowserGym</td><td>HTML 与无障碍树</td><td>23.5%</td></tr><tr><td>BrowserGym ax-tree</td><td>只用无障碍树</td><td>15.0%</td></tr><tr><td>AWM</td><td>无障碍树加流程记忆</td><td>35.5%</td></tr></tbody></table></div><p>AWM 与输入更接近的 ax-tree 对照相差 20.5 个百分点，与另一 BrowserGym 行相差 12.0 个百分点。两者必须说清。在线结果还包含按任务顺序积累经验，不能直接视作从空记忆独立做每题的成绩。</p>"
+      },
+      {
+        "id": "penguin",
+        "title": "Penguin 怎样训练和导出",
+        "html": "<p>v0.2.0 工具包默认使用 online_train，在固定题流中每题做一次，以自动成功判定筛经历。判定者看公开任务、轨迹和输出。也可预先选择真值模式，此时只有满分才能入库。另有 offline 模式从指定经验池归纳。<a class=\"cite\" href=\"#s-toolkit\">[2]</a></p><p>工具包逐次从当前成功经历归纳并累加。原发布版 WebArena 流程则从累计成功集合重新归纳，且用到模板身份，两种流程需要分报。训练结束后导出最终记忆，再独立测量。自动判定模式里，任务分数只保留作报告，不用来调成功门槛。测试期间冻结记忆，才能看清训练后留下了什么。</p>"
+      },
+      {
+        "id": "limits",
+        "title": "成功记录也可能教错",
+        "html": "<p>一次任务成功，可能只是页面恰好简单、错误动作没有影响结果。把整段轨迹里的所有动作都当成必要步骤，会把无关操作永久带走。另一个风险是页面更新，旧的观察和动作不再匹配。</p><p>记忆越来越长时，先前流程还可能抢占当前任务需要的上下文。应检验没有匹配流程时能否退回原有能力，以及找到相似流程却不适用时，执行者是否愿意偏离它。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "怎样做一个可解释的小实验",
+        "html": "<p>先选一种重复子操作，例如从两张表定位同一订单。用授权成功记录分别制成原轨迹、简短反思、抽象工作流三种材料，固定输入长度和读取方式，再测未见模板。这样能判断收益来自何种表达。</p><p>保存成功判定证据、流程来源、抽象掉的字段和真实调用记录。把“记忆是否读到”“步骤是否照做”“最终交付是否改善”分开记录。已有成功任务应检查多余步骤是否让它更慢。</p>"
+      },
+      {
+        "id": "future",
+        "title": "从会记步骤走向会判断适用性",
+        "html": "<p>值得给流程补充前置条件、退出条件和例外，再比较只写线性步骤的版本。也可以让执行者说明哪一步不适用于当前页面，记录这些偏离是否真的有帮助。</p><p>另一个方向是过期处理。按版本、工具接口或任务时间删除失效流程，可能优于无限追加。应在时间留出任务上检验更新后的记忆能否持续有效。</p>"
+      }
+    ],
+    "sources": [
+      {
+        "id": "paper",
+        "title": "AWM 论文 v1",
+        "url": "https://arxiv.org/html/2409.07429v1",
+        "locator": "§2.1–2.3，§3.1，表 1"
+      },
+      {
+        "id": "toolkit",
+        "title": "Penguin AWM 工具包 v0.2.0",
+        "url": "https://raw.githubusercontent.com/Prism-Shadow/penguin-harness-rsi-platform/v0.2.0/plugins/awm-rsi-toolkit/skills/awm-rsi-toolkit/SKILL.md",
+        "locator": "在线与离线模式、成功准入、冻结评估"
+      },
+      {
+        "id": "code",
+        "title": "AWM 官方代码",
+        "url": "https://github.com/zorazrw/agent-workflow-memory",
+        "locator": "README，Mind2Web 与 WebArena 实现"
+      }
+    ],
+    "related": [
+      "reflexion",
+      "ace",
+      "voyager"
+    ]
+  },
+  {
+    "id": "skillopt",
+    "technical": {
+      "summary": "SkillOpt 用成败轨迹提出限量技能补丁，只有固定选择集严格提分才接纳，并把拒绝经验与跨轮教训反馈给后续优化。",
+      "architecture": "<figure class=\"architecture\"><div class=\"arch-layer\"><strong>学习材料</strong><div class=\"arch-node\"><b>训练集</b><p>当前技能执行，提供成败轨迹。</p></div><div class=\"arch-node\"><b>固定选择集</b><p>候选重新执行，为接纳与最佳版提供分数。</p></div></div><div class=\"arch-arrow\" aria-hidden=\"true\">↓</div><div class=\"arch-layer\"><strong>优化模块</strong><div class=\"arch-node\"><b>分析与合并</b><p>成功、失败分组反思，去重并排序补丁。</p></div><div class=\"arch-node\"><b>文本预算</b><p>限制本步增删改操作数量。</p></div><div class=\"arch-node\"><b>接纳门槛</b><p>比较选择分，拒绝时保留旧技能。</p></div></div><div class=\"arch-arrow\" aria-hidden=\"true\">↓</div><div class=\"arch-layer\"><strong>持久状态</strong><div class=\"arch-node\"><b>技能及最佳快照</b><p>部署侧保留获准文档与慢更新内容。</p></div><div class=\"arch-node\"><b>拒绝缓冲与元指导</b><p>只服务后续提案，不随技能部署。</p></div></div><div class=\"arch-arrow\" aria-hidden=\"true\">↓</div><div class=\"arch-layer\"><strong>最终使用</strong><div class=\"arch-node\"><b>封存测试</b><p>只测冻结后的技能，不反馈回搜索。</p></div><div class=\"arch-node\"><b>执行模型与工具</b><p>学习及部署期间保持预先指定配置。</p></div></div><figcaption>架构总览　依论文§3和工具包训练说明整理。快补丁、选择集与跨轮慢更新构成不同反馈支路。</figcaption></figure><p>慢更新会改执行者读到的受保护区域，元指导则只影响优化器。两者不能合并成一段部署提示。<a class=\"cite\" href=\"#s-paper\">[1]</a><a class=\"cite\" href=\"#s-training\">[3]</a></p>",
+      "formulas": "<p>原论文把训练、选版与最终测试明确分开。以下保留原文目标，并为工具包预算给出单独标记。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><h3>原文式2–3　选版目标与最终评估</h3><div class=\"equation\">s* = arg max<sub>s∈C(D<sub>tr</sub>)</sub> [ (1/|D<sub>sel</sub>|) Σ<sub>x∈D<sub>sel</sub></sub> r(s,x) ]<br>Test(s*) = (1/|D<sub>test</sub>|) Σ<sub>x∈D<sub>test</sub></sub> r(s*,x)</div><p>训练集生成候选，选择集决定哪版最好，测试集只在冻结后报告。高选择分不能自动当成泛化结果。</p><h3>按§3.5改写　严格接纳</h3><div class=\"equation\">s<sub>t+1</sub> = s′，若 V(s′) &gt; V(s<sub>t</sub>)<br>s<sub>t+1</sub> = s<sub>t</sub>，否则</div><p>V是固定选择集的聚合分数。它比较新候选与已存的当前分数，不额外要求对旧版再测一次。拒绝记录写入缓冲，技能保持不变。</p><h3>Penguin训练规则　余弦编辑预算</h3><div class=\"equation\">L<sub>t</sub> = max(L<sub>min</sub>, round[L<sub>min</sub> + (L<sub>max</sub>−L<sub>min</sub>)(1+cos(πt/T))/2])</div><p>这是固定标签训练说明的精确计划，t从1开始。只运行一步时特别使用Lmax，默认Lmax=4、Lmin=2，round取最近整数、半值到偶数。慢更新不计入这批快速步数。<a class=\"cite\" href=\"#s-training\">[3]</a></p><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>s、s′、s*、C</td><td>当前技能、候选技能、选择集获选技能、训练产生的候选集合。</td></tr><tr><td>x、arg max</td><td>任务样本，以及返回令目标值最高的候选这一取优操作。</td></tr><tr><td>Dtr、Dsel、Dtest</td><td>训练、选择和封存测试任务。</td></tr><tr><td>r、V</td><td>归一化任务奖励及选择集聚合分数。</td></tr><tr><td>L、T、t</td><td>每步最多编辑操作数、计划总快步数及当前步序，Lmin与Lmax为最小和最大计划额度。</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>快更新共4步时，默认额度为4、3、2、2。某步选择分从0.80变成0.79，哪怕训练题改善也拒绝。0.82则可接纳。这里的分数是虚构的，额度序列来自工具包。</p></div><p>没有独立选择集时，工具包允许用固定训练子集或训练全集作选择，但必须标成重叠选版，不能声称它给出独立验证估计。</p>",
+      "conclusions": "<ul><li><b>机制结论</b>主要改进对象是一份技能，关键控制包括证据批次、编辑额度、严格选版和跨轮经验。</li><li><b>作者实测</b>论文覆盖多种模型、基准与执行器，展示相对无技能及多种生成方法的增益，部署时无需另做优化调用。<a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>边界</b>选择集被反复使用仍可能过拟合，训练成本也不会因部署便宜而消失。</li><li><b>本文判断</b>移植时应优先保住切分与接纳规则，再比较补丁预算，避免悄悄混入其他方法的配对重测。</li></ul>"
+    },
+    "title": "SkillOpt",
+    "subtitle": "给技能文档设置改动额度，再用另一批题决定是否留下",
+    "year": 2026,
+    "category": "技能优化",
+    "lead": "智能体提出的修改即使听起来很合理，也可能破坏已会的步骤。SkillOpt 把一份技能当成有版本的学习对象，限制每次怎么改，并要求候选在固定选择题上真正提分。",
+    "selection": "代表受控文本优化路线。它把执行反馈、局部补丁、独立选版和长期编辑经验放进一个闭环，是理解 SkillAdam、COBRA-Skills 等后续方法的起点。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "为什么需要约束自我改写",
+        "html": "<p>对账技能漏了退款检查，优化器可能顺手重写全部流程，又删掉重复订单处理。单个错误被修复，另一批任务却退步。限制每次改动范围，可以让新旧版本的关系更容易检查。</p><p>SkillOpt 训练的是外部自然语言技能，执行模型与工具保持固定。原论文分开训练、选择和最终测试三类数据。训练反馈负责生成候选，选择成绩决定留用，最终测试才回答迁移效果。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><p>这适合已经知道任务类型、也有可重复评分条件的场景。没有任何可验证反馈时，“严格提分”就缺少判断基础。</p>"
+      },
+      {
+        "id": "mechanism",
+        "title": "先执行，再小改，再检验",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>看一批执行</b><p>汇集成功与失败，冻结本批所用技能。</p></div><div class=\"step\"><b>提出局部补丁</b><p>分析不同小组，合并重复或冲突意见。</p></div><div class=\"step\"><b>限制修改数</b><p>按既定日程只应用有限增删改。</p></div><div class=\"step\"><b>在选择集重做</b><p>严格提分才替换，失败修改记入历史。</p></div></div><figcaption>图 1　SkillOpt 的快速更新。选择集执行是新尝试，重新给旧答案打分不能测量新技能。</figcaption></figure><p>Penguin 的训练说明把失败与成功分开反思，前者找缺口，后者保护有效动作。合并后按预期收益排序，再截取允许的编辑操作。额度限制操作数，不代表限制新增 token，也不代表实际只改变同样多的语义。<a class=\"cite\" href=\"#s-training\">[3]</a></p>"
+      },
+      {
+        "id": "example",
+        "title": "退款规则写对了，为什么还被拒",
+        "html": "<p>以下数据均为虚构。旧技能在四道选择题上得分 1、1、0、0，均分 0.50。新规则要求“遇到退款全部扣减”，救回一题，但把已经净额入账的另一题重复扣减，均分仍为 0.50。</p><figure><div class=\"comparison\"><div><h3>看起来合理的补丁</h3><p>所有退款都从入账额中扣除。</p><p>能修一题，却会对已冲销记录重复计算。</p></div><div><h3>有证据的下一次提案</h3><p>先核实入账是否已经扣除退款，再选口径。</p><p>引用被拒补丁及受损题的记录，重新验证。</p></div></div><figcaption>图 2　虚构示意。被拒编辑也能提供信息，提案历史应保留失败原因。</figcaption></figure><p>第一次修改没有严格超过 0.50，就不进入当前技能。优化器下一次看到失败记录，能避免重复尝试同一条过宽规则。最终留出测试尚未开始，不能用它来帮忙修改。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "快速补丁和跨轮经验如何分开",
+        "html": "<p>每步只处理当前批次，很容易追逐最近的错例。跨完整训练轮次时，方法再比较相邻轮次的表现，提炼较长期的指导。作者实现把导出的技能文件与优化器记录分开保存，部署端只需读取最终技能。<a class=\"cite\" href=\"#s-code\">[4]</a></p><pre><code>当前技能 = 初始技能\n当前选择分 = 测量初始技能\n对预定训练轮次与批次\n  证据 = 用当前技能执行训练批次\n  补丁池 = 分析成败并合并建议\n  候选 = 只应用额度内的补丁\n  新分 = 在固定选择集重新执行\n  若新分严格更高，接受候选\n  否则保留当前技能并记录被拒修改\n  轮次结束，提炼长期指导并同样验证\n导出已通过选择的最佳技能</code></pre><p>这段代码省略排序、缓存、编辑解析和具体慢更新流程。学习额度控制“改多少”，选择规则控制“留不留”，两个旋钮应分开研究。</p>"
+      },
+      {
+        "id": "results",
+        "title": "一组原始数据与适用范围",
+        "html": "<p>论文 v2 表 1 的 GPT-5.5 直接对话设置，Spreadsheet 得分如下。结果来自最终留出测试，和训练期间挑选候选的分数不同。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><div class=\"table-wrap\"><table><thead><tr><th>技能来源</th><th>得分</th></tr></thead><tbody><tr><td>无技能</td><td>41.8%</td></tr><tr><td>人工技能</td><td>72.9%</td></tr><tr><td>GEPA 优化</td><td>73.6%</td></tr><tr><td>SkillOpt 优化</td><td>80.7%</td></tr></tbody></table></div><p>SkillOpt 相对无技能高 38.9 个百分点，相对人工技能高 7.8 个百分点。这个单元不能代表全部任务，也不能说明这些增益都来自编辑额度。论文的组件消融用于进一步追问哪些设计有用。</p>"
+      },
+      {
+        "id": "penguin",
+        "title": "Penguin 版最需注意的数据切分",
+        "html": "<p>v0.2.0 优先使用单独验证集。若基准没有提供，默认可用全部训练题或预先固定的训练子集来选版，且这些题仍参与学习。此时只能称为训练选版，不能称为独立验证。最终 Test 始终留到冻结后。<a class=\"cite\" href=\"#s-toolkit\">[2]</a></p><p>工具包的默认训练预算是四轮，单批最多 40 题，反思小批最多 8 条，编辑额度从 4 衰减到 2。慢更新会进入导出技能，优化器的长期笔记与训练答案留在学习记录中。</p>"
+      },
+      {
+        "id": "limits",
+        "title": "严格提分也挡不住所有过拟合",
+        "html": "<p>反复在同一选择集挑版本，会逐渐针对它的特点优化。即使没有直接复制答案，也可能学到只适用于这些题的结构。还要看题族、模板和共享输入是否跨分区重叠。</p><p>每次选择都要重新执行任务，费用可能比写补丁高得多。历史最佳分还可能因一次运气好而成为难以超过的门槛。需要保存全部尝试与缺分，避免只展示一条单调上升的已接纳曲线。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "怎样做一次最小移植",
+        "html": "<p>先固定一份可读取的技能与一批存在改善空间的开发题。只允许改这份文件，记录每个补丁、理由、证据和摘要。先验证修改确实进入请求，再讨论内容优劣。</p><p>用独立题族作选择集和封存确认。预算有限时，先比较一次性生成技能与一两步受控修改，并给直接多试几次留等预算对照。提案、筛选和实际部署开销分别计算。</p>"
+      },
+      {
+        "id": "future",
+        "title": "还可以把哪个旋钮测清楚",
+        "html": "<p>固定所有其他设置，只改变每次允许的编辑数量，检验小补丁能否降低原成功题的退步。再单独开关被拒记录，观察是否减少重复无效尝试。</p><p>跨模型复用也是关键问题。同一技能换底模后，哪些规则仍有帮助，哪些需要更明确的步骤？这能帮助判断学到的是通用程序知识，还是只适合某个执行模型的提示。</p>"
+      }
+    ],
+    "sources": [
+      {
+        "id": "paper",
+        "title": "SkillOpt 论文 v2",
+        "url": "https://arxiv.org/html/2605.23904v2",
+        "locator": "§3，表 1，§4.2 与附录 C"
+      },
+      {
+        "id": "toolkit",
+        "title": "Penguin SkillOpt 工具包 v0.2.0",
+        "url": "https://raw.githubusercontent.com/Prism-Shadow/penguin-harness-rsi-platform/v0.2.0/plugins/skillopt-rsi-toolkit/skills/skillopt-rsi-toolkit/SKILL.md",
+        "locator": "数据切分兼容规则与默认预算"
+      },
+      {
+        "id": "training",
+        "title": "Penguin SkillOpt 训练说明",
+        "url": "https://raw.githubusercontent.com/Prism-Shadow/penguin-harness-rsi-platform/v0.2.0/plugins/skillopt-rsi-toolkit/skills/skillopt-rsi-toolkit/references/training.md",
+        "locator": "补丁预算、拒绝记录、跨轮慢更新"
+      },
+      {
+        "id": "code",
+        "title": "SkillOpt 官方实现",
+        "url": "https://github.com/microsoft/SkillOpt",
+        "locator": "README，best_skill.md 与优化记录"
+      }
+    ],
+    "related": [
+      "skilladam",
+      "gepa",
+      "textgrad"
+    ]
+  },
+  {
+    "id": "skilladam",
+    "technical": {
+      "summary": "SkillAdam 用问题记录稳定技能修改方向，并由配对逐题分差的历史方差调节下一步编辑额度。",
+      "architecture": "<figure class=\"architecture\"><div class=\"arch-layer\"><strong>同批任务</strong><div class=\"arch-node\"><b>当前技能执行</b><p>在Bt上取得逐题旧反馈。</p></div><div class=\"arch-node\"><b>候选技能执行</b><p>同一批题、同一模型工具下取得新反馈。</p></div></div><div class=\"arch-arrow\" aria-hidden=\"true\">↓</div><div class=\"arch-layer\"><strong>提案与判断</strong><div class=\"arch-node\"><b>补丁生成器</b><p>读技能、当批轨迹、旧问题簿和本步额度。</p></div><div class=\"arch-node\"><b>基准接纳器</b><p>按指定改进指标和保护指标决定是否留用。</p></div></div><div class=\"arch-arrow\" aria-hidden=\"true\">↓</div><div class=\"arch-layer\"><strong>双持久状态</strong><div class=\"arch-node\"><b>问题记录 M</b><p>保存问题、状态与每次修复结果，指导改哪里。</p></div><div class=\"arch-node\"><b>波动 V及额度σ</b><p>累计逐题分差方差，决定下一轮改多少。</p></div></div><div class=\"arch-arrow\" aria-hidden=\"true\">↓</div><div class=\"arch-layer\"><strong>冻结导出</strong><div class=\"arch-node\"><b>最后获准技能</b><p>供新任务执行，不携带训练答案。</p></div><div class=\"arch-node\"><b>优化历史</b><p>留在学习侧，包含被拒但已测的候选。</p></div></div><figcaption>架构总览　问题记录和额度使用上一轮状态生成当前补丁，本轮新反馈更新的状态到下一轮才生效。</figcaption></figure><p>无效或未变候选消耗一次提案机会，但算法空候选分支不更新技能、问题簿和波动。已测但被拒候选仍可更新优化状态。<a class=\"cite\" href=\"#s-paper\">[1]</a><a class=\"cite\" href=\"#s-training\">[3]</a></p>",
+      "formulas": "<p>原文§4.1式14–18定义配对波动和额度，下面只重排符号。所有分数必须使用一致的归一化尺度。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><h3>原文式14–16　从逐题分差计算样本方差</h3><div class=\"equation\">δ<sub>t,i</sub> = s<sub>t,i</sub><sup>new</sup> − s<sub>t,i</sub><sup>old</sup><br>δ̄<sub>t</sub> = (1/n) Σ<sub>i=1…n</sub> δ<sub>t,i</sub><br>V̂<sub>t</sub> = [1/(n−1)] Σ<sub>i=1…n</sub>(δ<sub>t,i</sub>−δ̄<sub>t</sub>)²</div><p>分差方向不一致时方差更大。有效配对少于2条时原文设本批估计为0，这只是算法约定，不能据此断言真实行为没有波动。</p><h3>原文式17–18　历史平滑，再换成编辑额度</h3><div class=\"equation\">V<sub>t</sub> = β₂V<sub>t−1</sub> + (1−β₂)V̂<sub>t</sub><br>σ<sub>t+1</sub> = max(b<sub>min</sub>, round[b<sub>base</sub>(1−clip(V<sub>t</sub>/V<sub>max</sub>,0,1))])</div><p>clip将比例限在0与1之间，round取最近整数。方差大则压小下轮额度，最低保留bmin。它没有直接对技能文本求导，也没有把Adam的数值二阶矩公式原样用于权重。</p><h3>按原文式23–24改写　收益与波动分开</h3><div class=\"equation\">a<sub>t</sub> = G<sub>θ</sub>(旧反馈, 新反馈)<br>S<sub>t</sub> = S′<sub>t</sub> 若 a<sub>t</sub>=1，否则 S<sub>t</sub>=S<sub>t−1</sub></div><p>G是基准声明的接纳规则。Penguin默认要求平均归一化奖励严格提高，问题记录与波动的更新不能替代这道判断。<a class=\"cite\" href=\"#s-training\">[3]</a></p><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>t、i、Bt、S、S′</td><td>优化轮序、题目序号、当前批次、当前技能和候选技能，old/new表示旧版与新版反馈。</td></tr><tr><td>δ、n、V̂</td><td>逐题分差、有效配对数、本批分差样本方差。</td></tr><tr><td>V、β₂</td><td>历史波动与平滑系数，V0=0。</td></tr><tr><td>σ、bbase、bmin、Vmax</td><td>下一轮补丁块额度、基准额度、最低额度、方差饱和值。</td></tr><tr><td>Gθ、a</td><td>由参数θ规定的基准接纳规则及二元接纳结果，θ在此不表示模型权重。</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>四题分差为0.4、0.4、−0.2、−0.2，均值0.1，样本方差0.12。若此前V=0.04，使用工具包默认β₂=0.9、bbase=4、bmin=1、Vmax=0.1，新V为0.048，下一额度为round(2.08)=2。若每题都退步0.1，方差虽为0，也不能通过严格提分规则。</p></div>",
+      "conclusions": "<ul><li><b>机制结论</b>问题记忆决定方向，波动只调下一次改幅，接纳规则单独决定留用。</li><li><b>作者实测</b>DeepPlanning累积消融支持两项机制在该设置的作用，但无法完全拆开它们的交互贡献。<a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>实现边界</b>Penguin把原训练与选择任务合并学习，与SkillOpt切分不同，不能将总差距全部归因自适应额度。</li><li><b>本文判断</b>应同时检查均值、逐题退步和总费用，低方差本身不是可靠或有效的保证。</li></ul>"
+    },
+    "title": "SkillAdam",
+    "subtitle": "记住哪些修法失败过，再根据逐题波动决定下一次改多少",
+    "year": 2026,
+    "category": "技能优化",
+    "lead": "平均分涨了一点，可能每道题都略有进步，也可能一半大涨、一半大跌。SkillAdam 同时观察改动方向的历史与逐题效果的分歧，让技能更新的范围随证据调整。",
+    "selection": "代表具有优化器状态的技能学习路线。与 Adam 的联系在于积累方向信息和调节步幅，更新对象仍是一份离散文本技能。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "为什么反复改技能会来回摇摆",
+        "html": "<p>今天失败在退款，规则要求优先处理退款。明天失败在重复订单，又把注意力全部改到去重。若每次只看最新一批，先前修过的问题会反复出现。</p><p>SkillAdam 维护两个跨轮状态，持续更新的问题记录和效果波动估计。前者帮助决定修什么，后者帮助决定改多少。它保持模型与工具固定，并在同一批任务上执行当前技能和候选技能来获得逐题分差。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><p>这个设计首先解决更新过程的稳定性。它不保证每次分数必涨，仍需要一条独立的接纳规则。</p>"
+      },
+      {
+        "id": "mechanism",
+        "title": "问题记录和改幅怎样一起工作",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>用旧技能做题</b><p>保留逐题过程与分数。</p></div><div class=\"step\"><b>查历史再提案</b><p>读取问题、尝试过的修法和当前额度。</p></div><div class=\"step\"><b>候选做相同题</b><p>得到逐题可比较的新反馈。</p></div><div class=\"step\"><b>更新两类状态</b><p>决定留用，同时记录问题和分差方差。</p></div></div><figcaption>图 1　SkillAdam 的更新顺序。此次测量的波动影响下一次编辑额度。</figcaption></figure><p>Penguin 的训练说明要求，已执行的有效候选即使被拒，也更新问题记录与波动。无效或没有变化的候选消耗一次提案机会，但不凭空生成分数或更新这些状态。<a class=\"cite\" href=\"#s-training\">[3]</a></p><p>拒绝一条修法后，最有价值的信息往往是它伤害了哪些已有行为。把这个结果留在问题记录里，比单写“此方案不佳”更便于后续提案使用。</p>"
+      },
+      {
+        "id": "example",
+        "title": "平均效果一样，下一步为什么不同",
+        "html": "<p>以下是虚构算例，分数已归一化。补丁 A 对四道题的分差为 0.1、0.1、0.1、0.1。补丁 B 的分差为 0.4、0.4、−0.2、−0.2。两者均值都为 0.1。</p><figure><div class=\"comparison\"><div><h3>补丁 A</h3><p>每题都小幅受益。</p><p>分差方差为 0，效果方向一致。</p></div><div><h3>补丁 B</h3><p>两题进步，两题退步。</p><p>样本方差为 0.12，下次应倾向少改。</p></div></div><figcaption>图 2　虚构逐题分差示例。方差衡量效果是否一致，不判断平均效果是否为正。</figcaption></figure><p>若两条补丁满足同一接纳条件，都可能进入技能。但 B 会给下一次改幅更强的收缩信号。实际额度还取决于过去各轮的平滑状态，不能只从这四个数字直接确定。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "方差怎样变成编辑额度",
+        "html": "<p>先计算候选减旧版的逐题分差，再求样本方差。用指数移动平均把当前方差与历史合在一起。论文据此把下一次编辑额度缩到最小值与基准额度之间。问题记录则积累错误模式、状态和每次修法的结果。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><pre><code>技能 = 初始技能\n问题记录 = 空，波动 = 0\n对预定的提案次数\n  旧反馈 = 当前技能做这一批题\n  候选 = 根据问题记录与额度修改技能\n  新反馈 = 候选做同一批题\n  按预先声明的规则决定是否接纳\n  用成败更新问题记录\n  分差 = 新反馈逐题分数 - 旧反馈逐题分数\n  波动 = 平滑后的分差样本方差\n  下一次额度 = 波动越高，额度越小\n导出最后被接纳的技能</code></pre><p>这是简化原理图，省略公式中的截断、舍入和无效候选分支。这里没有对文本求导，Adam 是功能对应。</p>"
+      },
+      {
+        "id": "results",
+        "title": "效果差距与对照条件要一起看",
+        "html": "<p>论文 v1 表 2，GPT-5.5 直接对话设置中，Spreadsheet 的 SkillOpt 为 80.7%，SkillAdam 为 81.1%，相差 0.4 个百分点。表 3 的 Claude Sonnet 4.5、DeepPlanning 平均准确率分别为 21.7% 与 28.3%。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><p>短任务差距较小，长任务值得进一步研究。但论文也明确，SkillAdam 对六个非 DeepPlanning 基准合并原训练与选择分区，SkillOpt 保持原切分。总成绩差还包含数据使用和接纳规则差异。</p><p>因此，不能把上述全部收益都归因于自适应额度。本文未运行复现，消融或重新对齐配置才有助于单独检验这个机制。</p>"
+      },
+      {
+        "id": "penguin",
+        "title": "工具包的默认规则有什么取舍",
+        "html": "<p>v0.2.0 通过同批次配对来学习，输出最后被接纳的技能。默认按平均归一化奖励严格提分接纳，没有自动附加“每道题都不能退步”的门槛。基准另有约定时应执行其规则。<a class=\"cite\" href=\"#s-toolkit\">[2]</a></p><p>默认历史平滑系数为 0.9，基准额度为 4，最小额度为 1，方差上限参数为 0.1。额度按 diff 补丁块计数，同一块可以写很多字，所以还要检查实际语义范围。<a class=\"cite\" href=\"#s-training\">[3]</a></p>"
+      },
+      {
+        "id": "limits",
+        "title": "低波动也可能稳定地变差",
+        "html": "<p>若每题都退步 0.1，方差仍然为零。因此波动只能调改幅，不能代替收益判断。另一个极端是样本太少，无法稳定估计不同题族的作用。</p><p>问题记录也可能被错误诊断污染。后续提案持续相信同一个根因，改得越来越一致，仍然没有解决真实问题。需要保留反例，并区分题目缺陷、权限故障和技能内容错误。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "怎样只测自适应额度的价值",
+        "html": "<p>建议保持初始技能、题序、问题记录和接纳规则一致，比较固定额度与自适应额度。两组给予相同的总编辑与执行预算，避免一组只因多测了几遍而占优。</p><p>除了均值，还报告逐题胜平负、最差题族、未评分情况和总筛选费用。冻结后到未见题族评估，原先成功的任务单列检查，不能用测试反馈回调方差参数。</p>"
+      },
+      {
+        "id": "future",
+        "title": "更可靠的步幅信号是什么",
+        "html": "<p>可以研究按故障类型估计波动，让格式修复与推理规则使用不同的尺度。也可以把小样本不确定性加入额度判断，避免恰好抽到简单题时过度放宽。</p><p>另一个问题是编辑量怎样计数更合理。同样四个补丁块，语义变化可能相差很大。用修改涉及的规则数和行为范围补充 diff 统计，有助于比较不同方法的实际改幅。</p>"
+      }
+    ],
+    "sources": [
+      {
+        "id": "paper",
+        "title": "SkillAdam 论文 v1",
+        "url": "https://arxiv.org/html/2609.08944v1",
+        "locator": "§4、Algorithm 1，§5.2–5.5，表 2–4"
+      },
+      {
+        "id": "toolkit",
+        "title": "Penguin SkillAdam 工具包 v0.2.0",
+        "url": "https://raw.githubusercontent.com/Prism-Shadow/penguin-harness-rsi-platform/v0.2.0/plugins/skilladam-rsi-toolkit/skills/skilladam-rsi-toolkit/SKILL.md",
+        "locator": "状态、接纳和导出规则"
+      },
+      {
+        "id": "training",
+        "title": "Penguin SkillAdam 训练说明",
+        "url": "https://raw.githubusercontent.com/Prism-Shadow/penguin-harness-rsi-platform/v0.2.0/plugins/skilladam-rsi-toolkit/skills/skilladam-rsi-toolkit/references/training.md",
+        "locator": "配对方差、默认参数和无效候选"
+      },
+      {
+        "id": "code",
+        "title": "SkillAdam 官方实现",
+        "url": "https://github.com/ruc-datalab/SkillAdam",
+        "locator": "方法实现与部署说明"
+      }
+    ],
+    "related": [
+      "skillopt",
+      "textgrad",
+      "rrsi"
+    ]
+  },
+  {
+    "id": "openskill",
+    "technical": {
+      "summary": "OpenSkill 从公开资源分别获取解题知识与独立核验依据，用自建练习反馈修订技能，再把冻结技能交给目标任务评估。",
+      "architecture": "<figure class=\"architecture\"><div class=\"arch-layer\"><strong>可用输入</strong><div class=\"arch-node\"><b>公开要求与环境</b><p>说明要解决什么，允许观察现有输入。</p></div><div class=\"arch-node\"><b>开放知识</b><p>文档、代码等，不含目标隐藏答案与评分反馈。</p></div></div><div class=\"arch-arrow\" aria-hidden=\"true\">↓</div><div class=\"arch-layer\"><strong>两路研究</strong><div class=\"arch-node\"><b>技能研究器</b><p>形成知识ki与技能规划pi。</p></div><div class=\"arch-node\"><b>独立核验研究器</b><p>形成可查证锚点kᵛi，给出检查的依据。</p></div></div><div class=\"arch-arrow\" aria-hidden=\"true\">↓</div><div class=\"arch-layer\"><strong>练习回路</strong><div class=\"arch-node\"><b>持久创建者</b><p>写技能、执行练习、依据诊断继续修订。</p></div><div class=\"arch-node\"><b>独立验证者</b><p>先建立预期，再检查产物并返回具体失败。</p></div><div class=\"arch-node\"><b>诊断检索</b><p>区分知识缺口与实现问题，必要时补查资料。</p></div></div><div class=\"arch-arrow\" aria-hidden=\"true\">↓</div><div class=\"arch-layer\"><strong>监督边界</strong><div class=\"arch-node\"><b>冻结技能集</b><p>只导出可复用说明与必需资源。</p></div><div class=\"arch-node\"><b>正式评估</b><p>目标真值仅在这里使用，结果不回流到构建。</p></div></div><figcaption>架构总览　知识构建与核验依据两路分离，技能与实践输出不等同于目标答案。隐藏监督不得进入上游构建。</figcaption></figure><p>“独立”体现在验证者的材料与上下文，不自动保证两路模型没有共同偏差。部署端可以换成兼容的执行模型，但迁移效果需要另测。<a class=\"cite\" href=\"#s-paper\">[1]</a><a class=\"cite\" href=\"#s-training\">[3]</a></p>",
+      "formulas": "<p>原文用式2–5描述构建与自检，不要求获得目标隐藏分数。这里省略任务下标来方便阅读。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><h3>原文式2–3　技能和检查来自不同依据</h3><div class=\"equation\">Ŝ = f(I,E,K)<br>T̃ = g(I,E,k<sup>v</sup>)</div><p>I、E是可见任务与环境，K是获准开放知识，kᵛ是独立核验锚点。f可以使用g的练习反馈，但不得读取或反推目标隐藏测试。仅把隐藏测试从函数参数中删掉，还不足以证明实际工具访问没有泄露。</p><h3>原文式4　练习得分</h3><div class=\"equation\">x<sup>(j)</sup> = π<sub>θ</sub>(I, Ŝ<sup>(j)</sup>, E)<br>r̃<sup>(j)</sup> = (1/K<sub>v</sub>) Σ<sub>k=1…Kᵥ</sub> t̃<sub>k</sub>(x<sup>(j)</sup>)</div><p>每条已执行断言返回0或1。它衡量独立锚点支持的检查通过率，未覆盖的业务要求仍然未知。</p><h3>按原文式5重排　失败后修改技能</h3><div class=\"equation\">Ŝ<sup>(j+1)</sup> = π<sub>θ</sub>(Ŝ<sup>(j)</sup>, F<sup>(j)</sup> | I,E,p,k)</div><p>F是逐断言失败、根因和修复建议，p与k是规划与构建知识。知识不足会触发针对检索，目标评测结果不参与该更新。</p><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>I、E、θ</td><td>可见要求、运行环境、保持固定的构建模型参数。</td></tr><tr><td>K、k、kᵛ、p</td><td>开放知识、构建知识、独立核验锚点、技能规划。</td></tr><tr><td>Ŝ、x、T̃、Kv</td><td>技能集、执行产物、虚拟检查集合及其检查条数。</td></tr><tr><td>f、g、πθ、t̃k</td><td>完整技能构建过程、虚拟检查构建器、参数固定的代理、单条确定性检查。</td></tr><tr><td>j、r̃、F</td><td>修订序号、虚拟通过率、具体失败诊断。</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>公开接口文档支持4条检查，练习产物通过3条，r̃=0.75。失败项证明某字段未满足要求，可以指导修订，但没有证据说明目标整体得分也是75%。若最后修订没再测，不能给它沿用上一版的0.75。</p></div><p>工具包可能在第三次失败后导出一次未测试修订。公式中的已测版本与最终导出版必须分别记录。<a class=\"cite\" href=\"#s-training\">[3]</a></p>",
+      "conclusions": "<ul><li><b>机制结论</b>核心是同时构建技能与有公开依据的验证信号，隐藏目标答案只用于最终测量。</li><li><b>作者实测</b>SkillsBench的两个目标代理均相对无技能改善，论文还检验了虚拟检查与真值的一致程度。<a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>边界</b>虚拟检查覆盖不足、共同误解或检索泄题都会削弱结论，代理分数不能替代正式结果。</li><li><b>本文判断</b>先记录每条预期从何而来，再衡量覆盖和失败修复，才能判断技能究竟学到了什么。</li></ul>"
+    },
+    "title": "OpenSkill",
+    "subtitle": "没有成功样例和目标分数，先为自己找知识与可验证的练习",
+    "year": 2026,
+    "category": "开放世界技能学习",
+    "lead": "很多新任务只有一段要求，没有示范答案，也没有现成裁判。OpenSkill 从公开资料中分别寻找解题知识和核验依据，用自己搭建的练习环境改进技能，最后才交给目标评估。",
+    "selection": "代表缺少目标监督时的技能构建路线，补足依赖带分轨迹的 SkillOpt 与 TRACE 的使用条件。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "先有题目，却没有学习循环",
+        "html": "<p>接到一份陌生报表格式，模型可以凭已有知识写技能，但它怎么知道自己漏了哪些约束？若生成解法和判断解法都来自同一个猜测，自信会形成循环。</p><p>OpenSkill 把公开知识同时当作学习资源与核验依据。构建技能时只允许公开任务和环境信息，目标答案、隐藏测试与官方评分保留到最后。原论文把流程分为检索、虚拟反馈下的演化和冻结后的目标执行。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><p>这里的关键能力是构造可信练习。没有目标监督，仍然需要可说明来源的正确性标准。</p>"
+      },
+      {
+        "id": "mechanism",
+        "title": "知识与核验依据分两路找",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>研究任务领域</b><p>查官方文档、代码与公开示例。</p></div><div class=\"step\"><b>制定技能计划</b><p>固定每份技能的职责和适用范围。</p></div><div class=\"step\"><b>独立设计核验</b><p>另查格式、已知结果与可计算约束。</p></div><div class=\"step\"><b>试做并修订</b><p>执行练习，把真实失败交回创建者。</p></div></div><figcaption>图 1　OpenSkill 先建立反馈，再用反馈改技能。核验期望值不能直接抄创建者的输出。</figcaption></figure><p>虚拟测试给出的是代理反馈。它能检查公开可证实的要求，却未必覆盖目标测试的每一条隐含条件。不能把自测通过率直接标成目标任务准确率。</p>"
+      },
+      {
+        "id": "example",
+        "title": "怎样练习一项陌生的表格任务",
+        "html": "<p>下面是虚构教学案例。目标要求把订单与退款合成一张净额表。创建者先研究表格库的连接方式，核验者另外查找一对多关系与金额守恒的可计算定义。</p><figure><div class=\"comparison\"><div><h3>创建者掌握的材料</h3><p>如何读取工作簿，按订单号关联，输出新表。</p><p>这些材料用于写技能和执行练习。</p></div><div><h3>核验者独立建立的预期</h3><p>构造两笔入账 100 与 60，一笔退款 20。</p><p>已核实口径下总净额应为 140，行数和订单键应满足明确约束。</p></div></div><figcaption>图 2　虚构练习。独立可算的锚点使测试能够发现错误，而不是只确认输出格式像答案。</figcaption></figure><p>若输出为 160，核验者指出失败项。创建者应该修“先核实冲销再计算”的技能，再生成新产物。手工把这份答案改成 140，不能证明技能已经改善。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "为什么创建者保留历史，核验者保持独立",
+        "html": "<p>Penguin 的训练流程让同一创建者持续修订，避免丢失此前尝试。核验者使用单独上下文，根据公共要求和独立证据预先建立检查，再运行实际断言。失败要区分技能错误、测试程序坏了和预期无依据。<a class=\"cite\" href=\"#s-training\">[3]</a></p><pre><code>领域知识 = 检索公开资源\n核验依据 = 单独检索独立可查的事实\n计划 = 固定技能职责\n技能 = 创建初稿\n在预算内重复\n  练习产物 = 使用当前技能重新执行\n  结果 = 独立核验者检查练习产物\n  若检查通过，停止\n  若缺知识，定向检索\n  创建者依据观测失败修订技能\n导出最后有效版，并记录最后测试状态</code></pre><p>这是流程级简化，未展开搜索过滤和重试边界。持续的创建者上下文是学习状态，不应被原样带到目标执行端。</p>"
+      },
+      {
+        "id": "results",
+        "title": "提升与自建裁判的可靠性",
+        "html": "<p>论文 v1 表 1，SkillsBench 的平均奖励以百分数表示。Opus 4.6 由无技能的 25.5% 提升到 OpenSkill 的 43.6%。GPT-5.2 从 25.0% 到 42.1%。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><p>同文表 3 的虚拟裁判与真值结果总体一致率为 60.7%，精确率为 56.9%，召回率为 80.5%。这些数说明自建反馈有价值，也存在明显误判。该表所测的核验一致性与任务通过率是两种指标。</p><p>这支持继续研究可独立核验的练习，仍不足以假设虚拟裁判可以完全替代最终评估。本文没有运行 OpenSkill。</p>"
+      },
+      {
+        "id": "penguin",
+        "title": "最后有效版可能还没测过",
+        "html": "<p>v0.2.0 每个构建任务默认规划 1–4 份技能，并限制修订、检索与虚拟检查的预算。输出保留最后有效的技能，不按历史最高虚拟分数挑版本。正式目标评分发生在冻结之后。<a class=\"cite\" href=\"#s-toolkit\">[2]</a></p><p>训练说明特别指出，默认第三次失败后可能触发一次最终修订，然后不再进行第四次核验就导出。因此必须同时记录最终版本与最后测试版本，不能把上一版的测试通过情况写到新版本上。<a class=\"cite\" href=\"#s-training\">[3]</a></p>"
+      },
+      {
+        "id": "limits",
+        "title": "两个模型也可能共享一个错误",
+        "html": "<p>创建者与核验者若都相信错误口径，分开会话仍不能解决事实来源错误。公开资料还可能与目标环境版本不同，或者检索无意命中题目答案。</p><p>另一类问题是自测覆盖太窄。只检查总额正确，无法发现重复订单被删除、日期格式混乱或部分退款配错。应标明检查真正覆盖了什么，未得到支持的业务规则保留为未知。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "怎样在真实工作中做小规模验证",
+        "html": "<p>建议先选有明确格式或守恒关系的任务。记录每条测试预期来自哪个文档或独立计算，核验前锁定标准，避免看到答案后再改断言。测试程序失败与技能失败分开报告。</p><p>正式实验应把公开构建材料与隐藏答案进行目录和工具隔离，保存每次检索、修订与练习结果。目标测试结束后不再回流学习。若虚拟测试覆盖不足，先补测量依据，再加优化轮数。</p>"
+      },
+      {
+        "id": "future",
+        "title": "怎样提高练习的可信度",
+        "html": "<p>可以分别比较同源核验、独立检索核验与人工确认的核验，统计误报和漏报。再研究错误集中在哪类任务，决定是否需要不同的测试生成方式。</p><p>技能和核验器同时演化也值得研究，但要保留一组独立不变的检查，防止两者相互迁就。最终检验依旧是没有参与构建的任务，以及公开报告的失败情况。</p>"
+      }
+    ],
+    "sources": [
+      {
+        "id": "paper",
+        "title": "OpenSkill 论文 v1",
+        "url": "https://arxiv.org/html/2606.06741v1",
+        "locator": "§2.2，表 1、3，附录 B、C、F"
+      },
+      {
+        "id": "toolkit",
+        "title": "Penguin OpenSkill 工具包 v0.2.0",
+        "url": "https://raw.githubusercontent.com/Prism-Shadow/penguin-harness-rsi-platform/v0.2.0/plugins/openskill-rsi-toolkit/skills/openskill-rsi-toolkit/SKILL.md",
+        "locator": "构建、独立核验与最后有效版"
+      },
+      {
+        "id": "training",
+        "title": "Penguin OpenSkill 训练说明",
+        "url": "https://raw.githubusercontent.com/Prism-Shadow/penguin-harness-rsi-platform/v0.2.0/plugins/openskill-rsi-toolkit/skills/openskill-rsi-toolkit/references/training.md",
+        "locator": "独立锚点、错误分类与最终未测试修订"
+      }
+    ],
+    "related": [
+      "skillopt",
+      "trace",
+      "awm"
+    ]
+  },
+  {
+    "id": "trace",
+    "technical": {
+      "summary": "TRACE 按实际调用的技能分组成败轨迹来修订技能库，并让执行者根据每轮对话状态重新选择和组合所需技能。",
+      "architecture": "<figure class=\"architecture\"><div class=\"arch-layer\"><strong>学习侧</strong><div class=\"arch-node\"><b>轨迹与调用记录</b><p>记录实际技能、动作、结果及允许的诊断信息。</p></div><div class=\"arch-node\"><b>Curator</b><p>分层归纳初始技能，再按技能对照成败并修订。</p></div></div><div class=\"arch-arrow\" aria-hidden=\"true\">↓</div><div class=\"arch-layer\"><strong>持久技能库</strong><div class=\"arch-node\"><b>技能描述索引</b><p>给出每项能力的适用范围。</p></div><div class=\"arch-node\"><b>技能正文</b><p>保存工具规则、检查步骤与应避免的错误。</p></div></div><div class=\"arch-arrow\" aria-hidden=\"true\">↓</div><div class=\"arch-layer\"><strong>部署侧每轮</strong><div class=\"arch-node\"><b>Actor选择器 σ</b><p>按当前历史选择技能数量、顺序与组合。</p></div><div class=\"arch-node\"><b>上下文构建器</b><p>装入选中正文与当前信息，生成动作。</p></div><div class=\"arch-node\"><b>业务环境</b><p>返回工具结果或用户新话语，推进对话状态。</p></div></div><div class=\"arch-arrow\" aria-hidden=\"true\">↓</div><div class=\"arch-layer\"><strong>刷新边界</strong><div class=\"arch-node\"><b>论文方式</b><p>下一轮重新选，前轮注入正文不直接带入。</p></div><div class=\"arch-node\"><b>Penguin变体</b><p>指令选择，已读正文可能仍留在会话里。</p></div></div><figcaption>架构总览　训练改库与部署调度是两层职责。库内有某条技能，不代表执行者当时选择或遵循了它。</figcaption></figure><p>Penguin额外按完整训练分选择检查点，因此选版方式也需要独立说明。<a class=\"cite\" href=\"#s-paper\">[1]</a><a class=\"cite\" href=\"#s-toolkit\">[2]</a></p>",
+      "formulas": "<p>前两组是论文§2.2–2.3的关系式，后一组保留§3式1–2的任务类型宏平均，避免把所有执行混成一个平均。</p><h3>原文关系　从轨迹修订库</h3><div class=\"equation\">B<sup>(r+1)</sup> = Φ(B<sup>(r)</sup>, T<sup>(r)</sup>)</div><p>Φ先按实际使用的技能归组，再比较成功与失败。它是语言模型整理过程，不是对库的连续梯度更新。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><h3>按原文调度关系改写　按状态选技能</h3><div class=\"equation\">S<sub>t</sub> = σ(h<sub>t</sub>, {d<sub>i</sub>})<br>c<sub>t</sub> = Ground(h<sub>t</sub>, bodies(S<sub>t</sub>))<br>a<sub>t</sub> ∼ π(· | c<sub>t</sub>)</div><p>S是有顺序的技能序列，随下一轮历史重算。Ground是本文对正文检索和上下文组织的统称，并非原文另行定义的学习算法。</p><h3>原文式1–2　可靠性与潜力</h3><div class=\"equation\">Pass<sup>k</sup> = (1/|C|) Σ<sub>c∈C</sub> [ (1/N<sub>c</sub>) Σ<sub>i∈c</sub> 𝟙(Σ<sub>j=1…k</sub> r<sub>i,j</sub> = k) ]<br>Pass@k = (1/|C|) Σ<sub>c∈C</sub> [ (1/N<sub>c</sub>) Σ<sub>i∈c</sub> 𝟙(Σ<sub>j=1…k</sub> r<sub>i,j</sub> ≥ 1) ]</div><p>同一题k次都成功才计入Passᵏ，至少一次成功就计入Pass@k。先在各任务类型内平均，再平均类型。这里依据实际k次结果，不用成功概率p的k次方代替。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>B、T、r</td><td>技能库、轨迹集和演化轮次，轮次r与下行奖励rᵢⱼ含义不同。</td></tr><tr><td>Φ、σ、Ground、π</td><td>轨迹驱动的库更新、技能调度器、本文统称的上下文构建、固定执行策略。</td></tr><tr><td>t、i、j</td><td>对话轮序、技能索引或当前指标中的题目索引、同题重复尝试序号，依所在公式区分。</td></tr><tr><td>h、d、S、c、a</td><td>对话历史、技能描述、已选技能序列、生成上下文和动作。</td></tr><tr><td>C、Nc、k、rᵢⱼ</td><td>任务类型集合、类型c的题数、重复次数、题i第j次的0/1结果。</td></tr><tr><td>𝟙[·]</td><td>条件满足取1，否则取0。</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>同一类型有两题，三次结果分别为(1,1,1)和(1,0,0)。Pass³为50%，Pass@3为100%。技能可能足以偶尔完成第二题，可靠性仍然不足。</p></div>",
+      "conclusions": "<ul><li><b>机制结论</b>按技能诊断与按状态调度共同影响效果，归组本身不能证明某条技能导致成功。</li><li><b>作者实测</b>公开全数据集的三次全成功率明显改善，官方隐藏集也有正收益，同时每次token和估计费用上升。<a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>边界</b>公开全数据集含参与演化的部分，不能当作全体未见测试，隐藏集数据应另列。</li><li><b>本文判断</b>核对内容、路由和遵循三步，并同时量化一致性与费用，才便于判断是否值得部署。</li></ul>"
+    },
+    "title": "TRACE",
+    "subtitle": "把用过同一技能的成功与失败放在一起，修订真正相关的行为",
+    "year": 2026,
+    "category": "技能库演化",
+    "lead": "助手偶尔完成请求，还不足以让人放心。TRACE 关注重复尝试时能否持续做对，以及信息或能力不足时能否说明边界。它把这些行为经验写进可按状态选择的技能库。",
+    "selection": "代表模块化技能库的对照学习路线。它把经验归属到具体技能，适合研究“学到了什么”和“执行时有没有用上”之间的连接。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "做对一次，与每次做对差在哪里",
+        "html": "<p>同一请求“把灯打开”，助手有时直接猜测，有时会先查当前状态。一次通过只能说明它有机会做好。部署中更关心类似条件下能否稳定复现正确行为。</p><p>TRACE 用执行者与整理者分工。执行者按当前对话状态选择技能，整理者在轮间根据成败轨迹修改技能库。模型权重固定，改变的是操作知识和选择方式。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><p>技能粒度放在操作层面，有助于把同一种澄清、检查或工具策略迁移到表面不同的任务。</p>"
+      },
+      {
+        "id": "mechanism",
+        "title": "先归组，才能有针对性地修",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>初建技能库</b><p>由具体任务归纳到任务类型，再抽象为操作技能。</p></div><div class=\"step\"><b>执行并记录选用</b><p>每次动作前记录实际选择的技能。</p></div><div class=\"step\"><b>按技能分组成败</b><p>比较同一条技能下的不同结果。</p></div><div class=\"step\"><b>修订或细分</b><p>保留通用行为，移除实例答案。</p></div></div><figcaption>图 1　TRACE 的演化逻辑。一个轨迹可能涉及多条技能，归组提供诊断入口，仍不能证明每条技能都导致了结果。</figcaption></figure><p>Penguin 的训练说明要求保留未选技能、未知技能和缺失选择记录的区别。没有选择日志，不能把“读过文件”直接当成技能被正确调用。<a class=\"cite\" href=\"#s-training\">[3]</a></p>"
+      },
+      {
+        "id": "example",
+        "title": "都是退款请求，失败点却不同",
+        "html": "<p>以下为虚构教学案例。两份月报都调用“净额核对”技能。一份成功，先确认入账口径再处理退款。另一份失败，看到退款表就直接扣减，造成二次冲销。</p><figure><div class=\"comparison\"><div><h3>成功轨迹</h3><p>选净额核对 → 查看入账定义 → 确认尚未冲销 → 扣除退款。</p></div><div><h3>失败轨迹</h3><p>选净额核对 → 发现退款金额 → 跳过口径确认 → 重复扣减。</p></div></div><figcaption>图 2　虚构的同技能成败对照。对照帮助定位遗漏的决策条件，不能只因为另一份成功就照搬其数字。</figcaption></figure><p>整理者补充“先判断是否已冲销”。若技能里混着查询、计算和解释三类职责，可以拆成更小的条目，让下一次只加载需要的部分。规则不得依赖只有训练裁判才知道的信息。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "学习证据和执行时能见的信息要区分",
+        "html": "<p>原论文重建轨迹时区分执行者当时可见的信息与整理者后来获得的诊断信息。技能可以利用后一类信息来分析失败，却应表达为部署时能够执行的检查。状态变化时，执行者重新组织相关技能。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><pre><code>空库轨迹 = 收集固定训练批次\n技能库 = 由任务、类型、操作逐层归纳\n对预定演化轮次\n  冻结本轮技能库\n  新轨迹 = 用该库完整执行训练批次\n  分组 = 按实际选过的技能归组\n  对包含失败的技能组\n    对照执行可见信息与后续反馈\n    提出通用修改或技能拆分\n  验证并发布下一版\n训练结束后按既定规则导出</code></pre><p>这是机制示意，省略初建库的细节和选择器实现。部署端只带冻结技能库，训练诊断、旧答案和整理者历史应留在学习端。</p>"
+      },
+      {
+        "id": "results",
+        "title": "稳定性的收益，也有成本",
+        "html": "<p>论文 v2 表 1 的 GPT-5.5、完整 CAR-bench，三次全成功率从 59.9% 到 94.5%。该数据覆盖公开训练与测试部分，不能把它直接称为独立隐藏集成绩。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><div class=\"table-wrap\"><table><thead><tr><th>官方隐藏集指标</th><th>原版</th><th>TRACE</th></tr></thead><tbody><tr><td>三次全成功率</td><td>50.0%</td><td>70.0%</td></tr><tr><td>每次平均 token</td><td>82,179</td><td>141,684</td></tr><tr><td>每次估计费用</td><td>$0.17</td><td>$0.27</td></tr></tbody></table></div><p>表 2 使用 GPT-5.6-Sol、30 道隐藏题，每题三次。可靠性提高，同时模型用量明显增加。表内费用是执行侧估计，不包含建库与筛选成本。<a class=\"cite\" href=\"#s-paper\">[1]</a></p>"
+      },
+      {
+        "id": "penguin",
+        "title": "Penguin 增加了训练选版",
+        "html": "<p>v0.2.0 默认每题每批做两次，演化两轮。空库、初建库和两轮演化共四批，N 道训练题需 8N 次执行者会话，整理技能的调用另计。完成全部训练后，从初建库及后续完整测量版本里按训练分选版。<a class=\"cite\" href=\"#s-toolkit\">[2]</a></p><p>工具包用指令选择技能，读入正文可留在会话中，原论文按每轮状态重新组织上下文。训练过程中某一轮掉分也继续演化，直到预算结束才选检查点。这些差异会影响效果与费用。</p>"
+      },
+      {
+        "id": "limits",
+        "title": "归到某条技能，仍可能归错原因",
+        "html": "<p>成功轨迹选了三条技能，不表示三条都必要。失败也可能来自工具暂时不可用。若整理者据此不断加规则，技能会越来越长，却没有修复外部原因。</p><p>从没有成功样本的组里，只能形成基于失败的诊断，不能编造成功对照。另一个风险是路由错误，真正需要的技能没有被选中。只改正文可能无法解决目录描述或触发条件的问题。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "最小实验应同时查内容与路由",
+        "html": "<p>先选一个反复出现的行为，例如计算前确认金额口径。建立技能选择日志，核对实际请求与动作，再比较无技能、固定技能和对照修订技能三组。</p><p>各组的题、模型、预算和工具一致。测三次全成功等稳定性指标时，保留每道题的完整重复次数。冻结后用未见题检验，另报每次合格交付的成本以及原成功任务的退步。</p><p>初建库和每轮修订都应留存可恢复快照。后续选版依据只能来自预先声明的完整训练测量，缺了某一批不能悄悄从剩余批次中挑最好。</p>"
+      },
+      {
+        "id": "future",
+        "title": "怎样让技能更小，也更容易被调用",
+        "html": "<p>可以在相同内容下比较整库读取与按状态读取，检验节省了多少上下文，以及是否增加漏选。另一个实验是只改路由描述或只改技能正文，分清问题出在发现还是执行。</p><p>还可以让高风险操作使用更明确的前置条件与拒绝条件。重点应是缺少能力时能否如实说明，具备能力时又能否顺畅完成，避免把过度保守也算成可靠。</p>"
+      }
+    ],
+    "sources": [
+      {
+        "id": "paper",
+        "title": "TRACE 技术报告 v2",
+        "url": "https://arxiv.org/html/2608.22793v2",
+        "locator": "§2，Algorithms 1–2，表 1、2"
+      },
+      {
+        "id": "toolkit",
+        "title": "Penguin TRACE 工具包 v0.2.0",
+        "url": "https://raw.githubusercontent.com/Prism-Shadow/penguin-harness-rsi-platform/v0.2.0/plugins/trace-rsi-toolkit/skills/trace-rsi-toolkit/SKILL.md",
+        "locator": "训练批次数、检查点选择与实现差异"
+      },
+      {
+        "id": "training",
+        "title": "Penguin TRACE 训练说明",
+        "url": "https://raw.githubusercontent.com/Prism-Shadow/penguin-harness-rsi-platform/v0.2.0/plugins/trace-rsi-toolkit/skills/trace-rsi-toolkit/references/training.md",
+        "locator": "选择证据、技能归组与角色材料边界"
+      },
+      {
+        "id": "code",
+        "title": "TRACE 官方代码",
+        "url": "https://github.com/Darwin-Agent/Car-bench-TRACE",
+        "locator": "技能库与执行者实现"
+      }
+    ],
+    "related": [
+      "ace",
+      "skillopt",
+      "openskill"
+    ]
+  },
+  {
+    "id": "rrsi",
+    "technical": {
+      "summary": "RRSI 通过收紧编辑数量、筛查题目特化、校准评分波动并约束增量成本，让执行系统演化更倾向保留可迁移的通用改动。",
+      "architecture": "<figure class=\"architecture\"><div class=\"arch-layer\"><strong>冻结测量条件</strong><div class=\"arch-node\"><b>原版重复评估</b><p>估计噪声容忍δ，并记录初始得分与用量。</p></div><div class=\"arch-node\"><b>开发题与固定模型</b><p>仅用于演化，不向提案者开放隐藏评分材料。</p></div></div><div class=\"arch-arrow\" aria-hidden=\"true\">↓</div><div class=\"arch-layer\"><strong>提案侧</strong><div class=\"arch-node\"><b>Analyst与历史</b><p>诊断失败、保存每项编辑与测量结果。</p></div><div class=\"arch-node\"><b>Proposer与额度</b><p>按退火额度、探索与删除目标产生候选。</p></div><div class=\"arch-node\"><b>Critic</b><p>执行前筛掉泄题、退化结构和违规修改。</p></div></div><div class=\"arch-arrow\" aria-hidden=\"true\">↓</div><div class=\"arch-layer\"><strong>选择侧</strong><div class=\"arch-node\"><b>评估器</b><p>获得完整候选分数与策略token。</p></div><div class=\"arch-node\"><b>Selector</b><p>检查全局分数底线、相应费用分支和领域保护条件。</p></div></div><div class=\"arch-arrow\" aria-hidden=\"true\">↓</div><div class=\"arch-layer\"><strong>持久与反馈</strong><div class=\"arch-node\"><b>当前执行系统 H</b><p>每轮保留获准最高分者，无合格候选则不变。</p></div><div class=\"arch-node\"><b>历史与最高分 S*</b><p>驱动后续探索和剪枝目标，剪枝本身仍需评估。</p></div></div><figcaption>架构总览　正则化同时约束提案和选择。Critic先查内容，Selector再看行为结果与成本，二者不可互相补偿。</figcaption></figure><p>优化器与被测执行者的状态分开，最终部署保留当前获准系统。历史最高分用于底线，不另授权最后再挑一个未经当前规则保留的版本。<a class=\"cite\" href=\"#s-paper\">[1]</a><a class=\"cite\" href=\"#s-training\">[3]</a></p>",
+      "formulas": "<p>以下采用论文v2的式4、5、7、8、16–17与算法2。S为0到1分数，C为每次策略token用量，费用在此不指美元。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><h3>原文式4　限制每候选原子改动数</h3><div class=\"equation\">b<sub>t</sub> = ceil[b<sub>min</sub> + (b<sub>max</sub>−b<sub>min</sub>)(1+cos(πt/T))/2]<br>||z<sub>t</sub>||₀ ≤ b<sub>t</sub>，t=0,…,T−1</div><p>z是本轮选了哪些原子编辑的0/1向量，零范数数的是非零项。它限制一次打包多少修改，不限制最终系统只能拥有几个组件。</p><h3>原文式5及算法2　先过全局底线</h3><div class=\"equation\">ΔS = S′−S<sub>t</sub>， ΔC = (C′−C<sub>t</sub>)/C<sub>t</sub><br>S′ ≥ S*−δ</div><p>S*是已接纳路径的历史最好分。它能阻止噪声带内的小退步不断累积。ΔC此式讨论两版用量已知且为正的情形。</p><h3>原文式7、17　按增益选费用分支</h3><div class=\"equation\">ΔS &gt; δ 时，要求 ΔC ≤ β₀ + β₁ΔS<br>ΔS ≤ δ 时，要求 w<sub>s</sub>ΔS − w<sub>c</sub>ΔC + w<sub>n</sub>ν &gt; 0</div><p>明显增益可支持一定额外用量，带内则综合小分差、节省用量和结构新颖性。ν仅计此前未在获胜编辑中出现过的工具、技能、记忆或子代理组件类型。编码实验的ws为0，权重不能跨设置照搬。</p><h3>原文式8与算法2　只在合格者中择优</h3><div class=\"equation\">A<sub>t</sub> = {H′ | 已过内容筛查、分数底线、费用条件和领域保护}<br>H<sub>t+1</sub> = arg max<sub>H′∈Aₜ</sub> S(H′)，若A<sub>t</sub>为空则保留H<sub>t</sub></div><p>新颖性不能抵销泄题，也不能弥补跌破分数底线。仅仅满足带内加权条件，不等于必定成为该轮赢家。</p><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>H、H′、S、C</td><td>当前/候选系统、开发分数和策略token用量。</td></tr><tr><td>t、T、b、z</td><td>轮序、轮数、原子编辑预算和编辑选择向量，bmin与bmax是额度的上下界。</td></tr><tr><td>ceil、||z||₀、At、arg max</td><td>向上取整、z中非零项数量、合格候选集、选出其中最高分版本。</td></tr><tr><td>S*、δ、ΔS、ΔC</td><td>已接纳历史最好分、噪声容忍、相对当前的分数及用量变化。</td></tr><tr><td>β₀、β₁、ws、wc、wn、ν</td><td>费用允许量、收益斜率、三项固定权重和新结构类型数。</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>假定当前与历史最高均为0.80，δ=0.02。候选得0.79、用量少10%，ν=0。使用演示权重ws=100、wc=15时，底线0.78已满足，带内值为−1+1.5=0.5。因此可进入合格集，但仍须过其余条件并和其他合格候选比高低。权重和数字仅用于演示。</p></div><p>δ须来自预先校准。工具包重复估计为0时还会调用重采样回退，不能看三次总分相同就宣布不存在噪声。<a class=\"cite\" href=\"#s-training\">[3]</a></p>",
+      "conclusions": "<ul><li><b>机制结论</b>核心是离散更新与选择的约束组合，L₀、L₁、L₂仅为功能类比，不是在优化传统范数惩罚目标。</li><li><b>作者实测</b>v2部分演化环境的开发收益较小，却有更好跨基准表现，并较未正则化演化减少策略token。<a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>边界</b>校准、筛选和内容审查均有成本，过严约束也可能挡住需要联动的修复。</li><li><b>本文判断</b>逐项验证底线、成本和剪枝的贡献，并单列未见任务及旧成功回归，比只统计获准版本数更有解释力。</li></ul>"
+    },
+    "title": "RRSI",
+    "subtitle": "限制改动、校准波动、筛掉题目特例，让自我改进更能迁移",
+    "year": 2026,
+    "category": "执行系统演化",
+    "lead": "同一批题反复改几十轮，很容易找到高分版本。RRSI 追问的是，这个版本离开练习题后还好不好用，以及它是否为很小的涨分付出了过多运行成本。",
+    "selection": "代表带约束的多组件演化路线。它把限制放在候选生成和版本选择两端，适合与只追逐开发集最高分的方案比较。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "开发集涨分，为什么还可能越改越差",
+        "html": "<p>想象给对账系统增加许多特例。每条特例都修好一份旧报表，但换个商家就失效。再增加多个自检角色，成绩略涨，每次却多花一倍推理。单看开发分数，两种变化都可能获准。</p><p>RRSI 针对候选生成与筛选分别加约束。它限制每次编辑数量，排查题目特化，校准重复运行的波动，并把运行费用纳入接纳判断。剪枝再把缺少收益证据的组件交回提案者尝试删除。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><p>这里的正则化是对离散系统修改的功能类比。它没有对模型参数施加传统的连续范数惩罚。</p>"
+      },
+      {
+        "id": "mechanism",
+        "title": "一次改进需要通过哪些关口",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>校准原版</b><p>重复完整评估，估计自然分差范围。</p></div><div class=\"step\"><b>按额度提案</b><p>早期可联动多处，后期逐渐少改。</p></div><div class=\"step\"><b>先查候选内容</b><p>排除记题值、泄漏与无效结构。</p></div><div class=\"step\"><b>完整执行再筛</b><p>看分数底线、增量费用和领域保护条件。</p></div></div><figcaption>图 1　RRSI 的候选路径。先筛内容再花评估预算，不能只检查最终分数。</figcaption></figure><p>当近期进展没有超过波动范围，会给尚未尝试的组件留探索机会。曾被改过却近期没有正收益的组件会成为候选删除对象。删除也要经过测量，不能在评估后悄悄精简。<a class=\"cite\" href=\"#s-toolkit\">[2]</a></p>"
+      },
+      {
+        "id": "example",
+        "title": "一个提分补丁为什么会被拦下",
+        "html": "<p>以下数字与规则为虚构示意。历史最好开发分为 0.80，估计噪声带为 0.02。候选至少要达到 0.78，防止每轮小幅退步最终累积成明显损失。</p><figure><div class=\"comparison\"><div><h3>候选 A</h3><p>写死“退款表必有 20 元”。</p><p>即使开发题涨到 0.90，也应在执行前被内容审查拒绝。</p></div><div><h3>候选 B</h3><p>通用地检查是否已冲销。</p><p>实测 0.79，需继续按带内分数、费用与新颖性规则判断，不能只因下降较小就自动接纳。</p></div></div><figcaption>图 2　虚构筛选案例。内容限制、噪声底线和成本判断是独立条件，高分无法补偿泄题。</figcaption></figure><p>若候选 B 最终没有过关，保持原版。若通过，也只说明它满足预先声明的开发规则。是否适合下一家公司，仍需独立新任务验证。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "噪声底线与费用规则怎样配合",
+        "html": "<p>Penguin 训练说明先完整测量原版三次，估计分数差的波动。校准方法包含重复均值的样本标准差与零估计时的重采样回退。不能因为三次总分刚好相同就直接宣布无噪声。<a class=\"cite\" href=\"#s-training\">[3]</a></p><pre><code>历史最好 = 原版分数\n对每一轮\n  根据历史计算编辑额度与探索目标\n  提出候选，先审查内容和编辑声明\n  对通过者测量完整开发集\n  若候选分数低于历史最好减噪声带，拒绝\n  若相对当前的提升超过噪声带\n    要求增量费用不超过预定上限\n  否则按分差、相对费用与结构新颖性加权判断\n  再检查不可补偿的领域保护条件\n  在合格候选中选最高分者，否则保留当前版\n  更新历史和下一轮可试删组件</code></pre><p>公式层面，明显增益分支要求 ΔC ≤ β₀ + β₁ΔS。带内分支使用 wₛΔS − w꜀ΔC + wₙν > 0，并先满足全局最好分底线。新颖性只针对规定的结构组件。参数含义与量纲应照选定实现记录。<a class=\"cite\" href=\"#s-training\">[3]</a></p>"
+      },
+      {
+        "id": "results",
+        "title": "最小开发增益，也可能有更好迁移",
+        "html": "<p>论文 v2 表 1，固定 Claude Opus 4.8 和相同候选预算，从同一个原版开始演化。以下是工作区任务的部分成绩。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><div class=\"table-wrap\"><table><thead><tr><th>方法</th><th>Harvey LAB 演化题</th><th>JobBench 未参与演化</th></tr></thead><tbody><tr><td>原版</td><td>89.4</td><td>36.0</td></tr><tr><td>Meta-Harness</td><td>93.0</td><td>37.1</td></tr><tr><td>RRSI</td><td>90.5</td><td>40.7</td></tr></tbody></table></div><p>这里 RRSI 开发集涨得较少，转到 JobBench 增益更大。表 2 中，未正则化演化的每次策略 token 为 3.80 百万，RRSI 为 2.42 百万，原版为 1.56 百万。相对未正则化更省，仍比原版用得多。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><p>这是论文指定版本的表值，不能和摘要里的最高增益拼成统一效果。本文没有独立复现，也没有由这些点值估计置信区间。</p>"
+      },
+      {
+        "id": "penguin",
+        "title": "状态修改与源码修改是两个实验范围",
+        "html": "<p>v0.2.0 区分外部组织者、专门的优化器与执行者。可选择只改 Agent State，或额外使用隔离源码副本。后者还要绑定构建记录、实际执行文件与候选状态，不能只给提示文件记版本。<a class=\"cite\" href=\"#s-toolkit\">[2]</a></p><p>实现说明把未接纳候选也保留在历史中。一个候选若联动三处，各处继承的是同一次整体测量，不能把这当成三个独立因果贡献。编辑逐渐缩到一处，才更容易定位机制。<a class=\"cite\" href=\"#s-training\">[3]</a></p>"
+      },
+      {
+        "id": "limits",
+        "title": "约束太多，也可能挡住有用改动",
+        "html": "<p>有些修复需要同时修改工具接口与调用说明。后期一处编辑的额度可能暂时无法容纳它。内容审查也可能把通用规则误当题目特例，或者没识别更隐蔽的特化。</p><p>校准本身需要预算，少量重测未必覆盖机器负载、模型采样和评分器的全部波动。策略 token 只是部分开销，提案者、裁判、编译与重试都应另外计入总成本。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "怎样把约束拆开验证",
+        "html": "<p>建议先固定单组件载体与同一批开发题，比较只看分数的选版和加入噪声底线的选版。再单独增加成本规则与内容审查，避免一次改很多门槛后无法解释差距。</p><p>冻结全部配置、题族与停止条件，保存每个候选的去向和加载证据。正式评估同时覆盖新题族和原成功任务。高分候选因哪条条件被拒，应记录为可复核的决策。</p>"
+      },
+      {
+        "id": "future",
+        "title": "正则化怎样适应不同任务",
+        "html": "<p>可以研究按组件或故障族校准噪声，比较固定与动态的探索比例。也可以检查被建议删除的组件到底无用，还是早期缺少合适题目测试。</p><p>更有价值的长期问题是，有限筛选预算能否形成可靠的收益与费用前沿。应允许输出多个适用范围明确的版本，供真实交付需求选择，再在未见任务上验证这些取舍。</p>"
+      }
+    ],
+    "sources": [
+      {
+        "id": "paper",
+        "title": "RRSI 论文 v2",
+        "url": "https://arxiv.org/html/2609.24972v2",
+        "locator": "§3，表 1、2，附录 C.3"
+      },
+      {
+        "id": "toolkit",
+        "title": "Penguin RRSI 工具包 v0.2.0",
+        "url": "https://raw.githubusercontent.com/Prism-Shadow/penguin-harness-rsi-platform/v0.2.0/plugins/rrsi-rsi-toolkit/skills/rrsi-rsi-toolkit/SKILL.md",
+        "locator": "角色、可改范围、额度和剪枝"
+      },
+      {
+        "id": "training",
+        "title": "Penguin RRSI 训练说明",
+        "url": "https://raw.githubusercontent.com/Prism-Shadow/penguin-harness-rsi-platform/v0.2.0/plugins/rrsi-rsi-toolkit/skills/rrsi-rsi-toolkit/references/training.md",
+        "locator": "噪声校准、Algorithm 1–2 与精确选择式"
+      },
+      {
+        "id": "code",
+        "title": "RRSI 官方实现",
+        "url": "https://github.com/google-research/rrsi",
+        "locator": "校准、提案、历史与版本选择组件"
+      }
+    ],
+    "related": [
+      "meta-harness",
+      "skilladam",
+      "harness2"
+    ]
+  }
+]

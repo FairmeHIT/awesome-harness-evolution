@@ -1,0 +1,634 @@
+[
+  {
+    "id": "ape",
+    "title": "APE",
+    "subtitle": "从合格范例中反推指令，再让执行结果选优",
+    "year": 2022,
+    "category": "提示与示例",
+    "lead": "给模型几份输入和合格答案，让它猜出任务说明。多猜几条，各自去做另一批题，最后按成绩选一句。APE 把提示工程变成可检验的搜索问题。",
+    "selection": "早期自动提示工程的代表。适合理解候选生成、实际评分与最终选版三个基本环节，本文未核定引用排名。",
+    "sections": [
+      {
+        "id": "problem",
+        "title": "先给范例，再问规则",
+        "html": "<p>“汇总销售情况”可能缺少币种、退款和时间边界。人往往反复试句子，直到模型恰好写得满意。APE 反过来，先展示几份输入与预期输出，请模型生成能解释这些对应关系的指令。模型权重不变，改变的是实际执行时读到的自然语言要求。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><p>这里有两个不同问题。提案者猜一条规则，执行者照规则做新题。前者的文字再像标准答案，也不能替代后者的运行结果。两者可以使用同一模型，也可以使用不同模型。</p>"
+      },
+      {
+        "id": "mechanism",
+        "title": "一批指令怎样产生与筛选",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>准备范例</b><p>提供获准的输入与正确输出。</p></div><div class=\"step\"><b>生成候选</b><p>归纳多种可能的任务说明。</p></div><div class=\"step\"><b>执行与评分</b><p>目标模型依每条指令处理评估输入。</p></div><div class=\"step\"><b>保留高分</b><p>按预先选定的评分函数排序。</p></div></div><figcaption>图 1　APE 主流程，按原文第 3 节简化。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>原文讨论执行准确率和答案对数概率等评分，也研究围绕好指令再生成近义版本。默认方案不依赖持续多轮搜索。论文观察到迭代能改善候选池整体质量，但最佳候选的额外收益可能有限。<a class=\"cite\" href=\"#s-paper\">[1]</a></p>"
+      },
+      {
+        "id": "example",
+        "title": "一句月报要求的三种猜法",
+        "html": "<p>以下候选和分数完全虚构。提案者看到一份收款 160 元、退款 20 元、净额 140 元的教学范例，猜出三种写法。换一批有部分退款与跨月退款的样例再测。金额用于解释过程，不能直接变成长期规则。</p><div class=\"table-wrap\"><table><thead><tr><th>候选</th><th>虚构选择分</th><th>观察</th></tr></thead><tbody><tr><td>分别列毛额和净额</td><td>70</td><td>可能仍忘记打开退款表</td></tr><tr><td>关联订单与退款后计算净额</td><td>90</td><td>明确了数据之间的关系</td></tr><tr><td>逐项核对所有数字</td><td>80</td><td>检查很宽泛，口径仍不清楚</td></tr></tbody></table></div><p>按这张表会选第二条。但如果下一份报表改了列名，它是否还能做对，仍需新执行。若范例根本没有退款，模型也可能完全猜不到退款规则。增加候选数量只能扩大搜索，不能代替补充业务定义。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "指令也是一种可搜索的程序",
+        "html": "<p>指令通过目标模型影响输出，可以看作由模型解释执行的程序。语言模型让候选更可能落在合理区域，评分函数让搜索接受行为约束。候选多样性决定有没有好选项，评分质量决定能不能选中。</p><figure><div class=\"comparison\"><div><p>提案侧<br><b>什么规则能解释这些范例？</b><br>鼓励产生多种有差异的解释。</p></div><div><p>执行侧<br><b>按该规则做新题会怎样？</b><br>观察正确性与代价。</p></div></div><figcaption>图 2　“解释得通”与“实际可用”分别检验。</figcaption></figure><pre><code>examples = authorized_demonstrations\npool = propose_instructions(examples)\nfor p in pool\n    outputs = target(p, selection_inputs)\n    score[p] = declared_metric(outputs)\nchosen = highest_score(pool)\nfreeze(chosen)\nrun_new_tasks(chosen, held_out)</code></pre><p>这是一次生成的简化版本，省略高效估分及迭代采样。官方实现以 find_prompts 接口组合提案、模板与评分配置。<a class=\"cite\" href=\"#s-code\">[2]</a></p>"
+      },
+      {
+        "id": "evidence",
+        "title": "先固定论文版本再读成绩",
+        "html": "<p>arXiv v2 的第 4 节报告，在 24 个 Instruction Induction 任务与经整理的 21 个 BIG-Bench 任务中，分别有 24/24、17/21 项达到或超过所用人工指令。这里包含表现相当，不等于每道题都超过人。早期摘要及仓库简介另有总数，本文固定 v2。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><p>这些结果支撑自动生成指令的可行性，不能直接证明复杂工具型智能体也会同比改善。搜索后的最佳句子经过多次挑选，若与只测一次的人工作品比较，还要讨论调优机会是否对称。</p>"
+      },
+      {
+        "id": "limits",
+        "title": "三种常见误选",
+        "html": "<p>第一，示例有歧义。月报只展示没有退款的订单，完全不同的规则都能解释它。第二，评分遗漏用户关心的部分。数字对了但附件错、格式不可读，单一准确率未必惩罚。第三，选择题太少，偶然正确的句子容易胜出。</p><p>这些问题对应不同修复。歧义需要授权范围内的边界范例，评分遗漏需要在评测仓按其流程改进测量，噪声需要预注册重复测量。不要靠修改题目或增加未声明预算把候选救成高分。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "先做一个可回退的小实验",
+        "html": "<p>只选一项可独立评分的任务，分清诱导范例、候选选择题和封存题。固定执行模型、工具、指令插入位置、候选总数及执行上限。所有候选和缺失都保留。最终版本冻结后，分别新跑未见题族和原先成功任务，报告质量变化与一次性搜索费用。</p><p>Penguin v0.2.0 工具包一次生成整池，按执行评分选优。诊断基线单独测，不进入候选池，不能假设它总会兜底胜出。若把基线也加进竞争，要明确记为实验适配。<a class=\"cite\" href=\"#s-kit\">[3]</a></p>"
+      },
+      {
+        "id": "future",
+        "title": "什么比多生成几十条更值得",
+        "html": "<p>可等预算比较两种投入，多给几类边界范例，或从同一批范例多采样候选。再考察模型是否只产生同义改写，是否需要主动增加行为差异。</p><p>另一方向是低成本初筛。先过滤明显不合要求的句子，再让强候选接受真实执行，但要检查初筛是否误杀罕见却有效的写法。停止条件也应预定，新增候选长期没有改善时，应允许保留原版结束。</p>"
+      }
+    ],
+    "sources": [
+      {
+        "id": "paper",
+        "title": "APE 原论文 v2",
+        "url": "https://arxiv.org/html/2211.01910v2",
+        "locator": "第 3 节、算法 1，第 4 节与图 1，2023-03-10 版本"
+      },
+      {
+        "id": "code",
+        "title": "APE 作者实现",
+        "url": "https://github.com/keirp/automatic_prompt_engineer",
+        "locator": "README 的 Using APE 与 find_prompts 接口"
+      },
+      {
+        "id": "kit",
+        "title": "Penguin APE 工具包 v0.2.0",
+        "url": "https://raw.githubusercontent.com/Prism-Shadow/penguin-harness-rsi-platform/v0.2.0/plugins/ape-rsi-toolkit/skills/ape-rsi-toolkit/SKILL.md",
+        "locator": "候选生成、评分、基线及选择规则"
+      }
+    ],
+    "related": [
+      "opro",
+      "apo",
+      "promptbreeder"
+    ],
+    "technical": {
+      "summary": "APE 从输入输出范例生成候选指令，用目标模型的实际评分挑出用于新输入的指令。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>范例集</b><p>给提案模型看获准的输入和合格输出。</p></div><div class=\"arch-node\"><b>评分样本</b><p>用来比较指令，承担选择职责。</p></div></div><div class=\"arch-arrow\">提案模型输出候选，评分器读取候选与评分样本</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>提案模型</b><p>从范例反推候选指令池 U。</p></div><div class=\"arch-node\"><b>目标模型与评分函数</b><p>对每条指令运行输入，再评估答案。</p></div></div><div class=\"arch-arrow\">排序选择，部署前冻结</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>候选与成绩档案</b><p>保存不同写法、模型及数据身份。</p></div><div class=\"arch-node\"><b>部署状态</b><p>只把已选指令与固定模板交给目标模型。</p></div></div><figcaption>架构图　目标模型可以和提案模型相同，职责仍不同。指令是持久产物，答案与评分样本不随指令部署。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>原论文允许用近义改写继续扩展优质候选。这里的结构把“生成可行指令”和“执行后判断是否更好”分开，虚构范例中的业务数字不能成为部署规则。</p>",
+      "formulas": "<p>APE 原论文有明确的黑盒优化目标。以下沿用它的含义，把原文的指令符号简写为 ρ。选择集上能测到的是有限样本估计，不是总体期望。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><h3>优化目标 · 原文第3节式（1）</h3><div class=\"equation\">ρ* = arg max<sub>ρ</sub> E<sub>(Q,A)</sub>[ f(ρ,Q,A) ]</div><p>希望找到一条指令，使它在未来输入与答案对上的平均得分最高。实际算法只能搜索生成的有限候选，不能保证找到全部自然语言指令中的全局最优。</p><h3>两种评分 · 按原文第3.2节展开</h3><div class=\"equation\"><div class=\"eq-line\">f<sub>exec</sub>(ρ,Q,A) = 𝟙[ M(ρ ⊕ Q) = A ]</div><div class=\"eq-line\">f<sub>logp</sub>(ρ,Q,A) = log P<sub>M</sub>(A | ρ ⊕ Q)</div></div><p>执行评分在答案符合任务判定规则时记1，另一种评分看目标答案在模型下的对数概率。集合无序匹配等任务可以使用自己的等价判定，不能机械地只比较原始字符串。</p><h3>有限数据选版 · 按算法1改写</h3><div class=\"equation\"><div class=\"eq-line\">ŝ(ρ) = (1/n) Σ<sub>i=1…n</sub> f(ρ,Q<sub>i</sub>,A<sub>i</sub>)</div><div class=\"eq-line\">ρ̂ = arg max<sub>ρ∈U</sub> ŝ(ρ)</div></div><p>对每个候选计算同一批选择样本的均分，再挑最高者。这个经验最优仍可能受小样本噪声影响。</p><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>ρ、ρ*、ρ̂、U</td><td>一条指令、总体期望意义下的最优指令、有限候选中最终选中的指令、候选池。</td></tr><tr><td>Q、A、M</td><td>输入问题、参考答案、固定的目标模型。</td></tr><tr><td>f、f<sub>exec</sub>、f<sub>logp</sub>、ŝ</td><td>逐题评分、执行正确性评分、答案对数概率评分、经验均分。</td></tr><tr><td>E<sub>(Q,A)</sub>、n、i</td><td>对任务分布中输入答案对求期望、评分样本数、样本索引。</td></tr><tr><td>P<sub>M</sub>、log、Σ、arg max</td><td>目标模型给答案的条件概率、对数、求和、取使目标值最大的指令。</td></tr><tr><td>⊕、𝟙[·]</td><td>文本拼接、条件成立为1否则为0。</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>三条候选在相同10道题上分别做对7、9、8道，执行评分的经验均分就是0.7、0.9、0.8，选择第二条。该计算没有证明第二条在新模板上仍有0.9的准确率。</p></div>",
+      "conclusions": "<ol><li><b>方法机制</b>把指令当成可生成、可运行、可比较的对象，文字听起来合理只是进入评估的起点。</li><li><b>作者实测</b>本文固定的论文v2在两组任务中报告24/24与17/21达到或超过人工指令，包含表现相当。<a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b>范例中没有的信息未必能被反推出来，增加候选不能替代业务定义，目标模型或模板变化后要重测。</li><li><b>本文判断</b>APE适合作为自动搜索的简单对照，候选生成量、筛选数据和测试预算需要与复杂方法对齐。</li></ol>"
+    }
+  },
+  {
+    "id": "opro",
+    "title": "OPRO",
+    "subtitle": "把旧指令和得分写进提示，让模型继续找更好的方案",
+    "year": 2023,
+    "category": "提示与示例",
+    "lead": "优化器阅读一张不断更新的成绩表，再提一条新指令。目标模型实际做题，新成绩回到历史里，成为下一轮的线索。",
+    "selection": "分数驱动的语言模型优化代表，适合充当复杂轨迹反思方法的简洁对照。",
+    "sections": [
+      {
+        "id": "problem",
+        "title": "没有梯度，也能沿成绩表找方向",
+        "html": "<p>人看过几次试验，常能猜到下一次值得试什么。OPRO 把这种工作交给模型。方案能用文本表示，目标值能测，历史能读，就能建立循环。论文先研究小型数值与路线问题，再重点研究提示优化。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><p>对智能体而言，一条指令是足够窄的起点。若它也能改工具、加重试和换模型，成绩变化就来自整套改动。用 OPRO 作对照时，可以先固定这些条件，单问分数历史是否已足够有用。</p>"
+      },
+      {
+        "id": "mechanism",
+        "title": "一轮新的结果怎样影响下一轮",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>历史表</b><p>列出试过的指令与训练得分。</p></div><div class=\"step\"><b>元提示</b><p>说明目标、格式，必要时给授权示例。</p></div><div class=\"step\"><b>新指令</b><p>优化器据历史提出不同的候选。</p></div><div class=\"step\"><b>实测回填</b><p>目标模型做题，分数写回历史。</p></div></div><figcaption>图 1　OPRO 提示优化循环，按第 4 节示意。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>优化模型和执行模型可以不同。历史截取多少条、是否排序、每轮生成多少句、指令放在题目前后，都影响结果。因此只说“优化十轮”不足以复核预算。官方代码将优化与测试评价分成独立入口。<a class=\"cite\" href=\"#s-code\">[2]</a></p>"
+      },
+      {
+        "id": "example",
+        "title": "得分上涨时，原因仍可能模糊",
+        "html": "<p>以下是虚构教学记录。训练题总分为 100，起点“汇总收款”得 60。“分别计算收入和退款”得 80。优化器猜到明确两类金额可能有帮助，提出“按订单关联退款，再列毛额、退款与净额”，得到 90。</p><div class=\"table-wrap\"><table><thead><tr><th>轮次</th><th>虚构候选</th><th>训练分</th></tr></thead><tbody><tr><td>起点</td><td>汇总收款</td><td>60</td></tr><tr><td>第 1 次</td><td>分别计算收入和退款</td><td>80</td></tr><tr><td>第 2 次</td><td>关联后报告毛额、退款、净额</td><td>90</td></tr></tbody></table></div><p>优化器没有看读取轨迹。它不知道剩下的错误究竟是重复订单、列名歧义还是附件未打开。多个错误都被压成同一个分数时，下一轮主要依赖模型先验与探索。可以通过这个例子理解，分数为何能提供方向，却难以替代过程诊断。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "语义猜测必须接受执行检验",
+        "html": "<p>它没有保证每轮进步的数学梯度。模型从历史推测哪种文字可能更有效，评分负责筛掉错误推测。意思近似的两句话，也可能被目标模型解释成不同动作。</p><figure><div class=\"comparison\"><div><p>提出方向<br><b>这句似乎更精确</b><br>属于优化器的假设。</p></div><div><p>验证方向<br><b>固定任务上的分数提高了</b><br>属于运行观测，泛化另测。</p></div></div><figcaption>图 2　自然语言先验与实测约束共同工作。</figcaption></figure><pre><code>history = evaluate_initial_prompts(train)\nrepeat within frozen_proposal_budget\n    candidates = optimizer(goal, history, allowed_examples)\n    for p in candidates\n        score = run_target_and_score(p, train)\n        append(history, p, score)\nchosen = choose_by_declared_rule(history)\nfreeze(chosen)\nrun_once_on_unseen_tasks(chosen)</code></pre><p>伪代码省略历史窗口、采样与去重。最后的未见题检验属于独立验收，测试反馈不能再用于生成下一版。</p>"
+      },
+      {
+        "id": "evidence",
+        "title": "80.2 应该和谁比较",
+        "html": "<p>原文表 1 在 GSM8K 零样本设置中，以 PaLM 2-L 执行。空指令为 34.0%，常用逐步思考指令为 71.8%，由 PaLM 2-L-IT 优化得到的最佳指令为 80.2%。相较后一个人工对照增加 8.4 个百分点。对象是选后的最佳指令。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><p>论文还分析训练与验证表现，提醒搜索后训练高分可能过拟合。官方仓库提醒 API 优化费用可能较大。应分开看一次性提案及筛选支出，和固定指令上线后的每题费用。<a class=\"cite\" href=\"#s-code\">[2]</a></p>"
+      },
+      {
+        "id": "limits",
+        "title": "历史很长也补不回缺失的信息",
+        "html": "<p>训练分太粗，优化器看不出具体故障。选择题反复用，模型可能逐渐迎合它。采样有波动，试得越多越容易出现偶然冠军。若候选把特定金额或题目路径写进长期指令，训练提升可能来自记题。</p><p>应保存每次真实分数，不能只画累计最高值。超时和工具被拒单列，缺分不当零分。选版规则、平局处理和失败后的去向，都要在开跑前写清。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "把简单对照做扎实",
+        "html": "<p>先确认原版有提升空间，再固定一条可撤回指令、同一执行模型、同一工具及每题预算。冻结候选总数与累计请求上限，记录指令内容摘要和实际加载证据。候选冻结后再跑留出题与原成功回归，比较同题同次分差及不确定性。</p><p>Penguin 工具包按训练分保留最高项，精确同分时保留更早版本，可加入获准示例。增加详细轨迹或修改学习载体都会改变可见信息，应明确称作适配实验。<a class=\"cite\" href=\"#s-kit\">[3]</a></p>"
+      },
+      {
+        "id": "future",
+        "title": "下一步可以优化选题方式",
+        "html": "<p>可以等预算比较完整历史、仅最优历史与带失败摘要的历史，看哪种更快得到可迁移指令。也可固定提案，改变选择集规模和重复次数，研究额外测量是否比额外生成更值得。</p><p>若两个候选只在部分退款上不同，可以优先测能区分它们的案例。这是新的主动选题策略，需要独立对照。最终还要计算每次部署节省多少，以及搜索成本需要多少次复用才能摊平。</p>"
+      }
+    ],
+    "sources": [
+      {
+        "id": "paper",
+        "title": "Large Language Models as Optimizers",
+        "url": "https://arxiv.org/html/2309.03409",
+        "locator": "表 1，第 4 节，第 5.2 节和过拟合分析图 11"
+      },
+      {
+        "id": "code",
+        "title": "Google DeepMind 官方 OPRO 实现",
+        "url": "https://github.com/google-deepmind/opro",
+        "locator": "README，优化与测试评价入口及 API 成本说明"
+      },
+      {
+        "id": "kit",
+        "title": "Penguin OPRO 工具包 v0.2.0",
+        "url": "https://raw.githubusercontent.com/Prism-Shadow/penguin-harness-rsi-platform/v0.2.0/plugins/opro-rsi-toolkit/skills/opro-rsi-toolkit/SKILL.md",
+        "locator": "历史、元提示、最高分与同分选最早规则"
+      }
+    ],
+    "related": [
+      "ape",
+      "apo",
+      "gepa"
+    ],
+    "technical": {
+      "summary": "OPRO 让优化模型读取历史候选及其实测分数，逐轮提出新指令并保留训练评分最好的版本。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>固定任务与目标</b><p>提供任务示例、指令位置和要优化的评分。</p></div><div class=\"arch-node\"><b>历史档案 H</b><p>累计指令与训练分，窗口内展示高分历史。</p></div></div><div class=\"arch-arrow\">读取历史，明确指标与格式</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>元提示构建器</b><p>把历史排序，与任务说明组成优化输入。</p></div><div class=\"arch-node\"><b>优化模型</b><p>生成不同于旧版的新候选指令。</p></div></div><div class=\"arch-arrow\">新指令交给目标模型，训练成绩回到历史</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>目标模型与评分</b><p>新候选实际做训练题，分数回写H。</p></div><div class=\"arch-node\"><b>冻结的部署版</b><p>搜索结束后独立测新题，不再按测试分回写。</p></div></div><figcaption>架构图　优化模型负责提案，原文的scorer LLM是执行优化指令的目标模型。准确率由答案判定得到，不应误解成另一个模型主观打分。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>持久学习状态是候选—分数历史，展示给优化器的只是其中一部分。原文提示优化用训练分作目标，搜索完成后才计算测试分。Penguin 版还明确同分保留更早版本。<a class=\"cite\" href=\"#s-kit\">[3]</a></p>",
+      "formulas": "<p>OPRO 的核心以自然语言优化过程为主，下面是按原文第4节及工具包规则改写的数学记法，原文没有把它定义成梯度更新公式。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><h3>提示优化的目标 · 按第4.1节改写</h3><div class=\"equation\">s(p) = (1/n) Σ<sub>i=1…n</sub> 𝟙[ Correct(M(x<sub>i</sub>,p), y<sub>i</sub>) ]</div><p>对同一个训练子集，用固定目标模型逐题执行候选，汇总任务规定的正确性。Correct包含答案提取与任务判定，提示插入位置保持固定。</p><h3>历史驱动提案 · 教学形式化</h3><div class=\"equation\"><div class=\"eq-line\">C<sub>t</sub> ∼ Optimizer( Format(Top(H<sub>t</sub>)), examples, goal )</div><div class=\"eq-line\">H<sub>t+1</sub> = H<sub>t</sub> ∪ { (p,s(p)) | p ∈ C<sub>t</sub> }</div></div><p>先取适合上下文窗口的高分历史，生成一批新候选。每条都要运行并补上分数。集合表示档案增加，不代表无代价地同时测完。</p><h3>最终选版 · 工具包规则的数学表达</h3><div class=\"equation\">p* = 最早出现于 arg max<sub>p∈Prompts(H<sub>T</sub>)</sub> s(p) 的指令</div><p>Penguin按训练最高分选择，同分留最早者。这里没有把最新版本当成必然更好的版本，也没有按测试成绩重新选版。</p><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>p、p*、C<sub>t</sub></td><td>一条候选指令、最终选中的指令、第t轮生成的候选集合。</td></tr><tr><td>M、x<sub>i</sub>、y<sub>i</sub></td><td>固定执行模型、第i题输入与参考答案。</td></tr><tr><td>s、H<sub>t</sub>、Top</td><td>训练评分、历史档案、供元提示使用的历史筛选。Prompts取档案中的指令。</td></tr><tr><td>t、T、n、i</td><td>当前优化轮次、总轮数、训练评分样本数、样本索引。</td></tr><tr><td>Optimizer、Format、examples、goal</td><td>提案模型、元提示格式化、授权任务示例和优化目标说明。</td></tr><tr><td>Correct、Prompts、𝟙[·]、∼</td><td>任务正确性判定、取历史中的指令、条件指示函数、按模型分布生成候选。</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>第一条指令得0.80，第二条得0.85，第三条也得0.85，按上述同分规则部署第二条。后来再试0.82的指令会丰富历史，却不会因此换掉已经选择的0.85版。</p></div>",
+      "conclusions": "<ol><li><b>方法机制</b>以历史得分引导语言搜索，分数提供方向，但一般不能独自定位错误发生在哪个工具步骤。</li><li><b>作者实测</b>GSM8K表1中，指定评分模型下搜到的最佳指令为80.2%，常用逐步思考对照为71.8%，条件与最佳选择必须一起读。<a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b>反复挑训练最高分会增加过拟合风险，长历史也不能弥补评分或任务定义缺失。</li><li><b>本文判断</b>它适合做只看候选和分数的强简约对照，提案、筛选和部署执行的成本应分别记录。</li></ol>"
+    }
+  },
+  {
+    "id": "apo",
+    "title": "APO / ProTeGi",
+    "subtitle": "把错例变成文字批评，再沿相反方向改提示",
+    "year": 2023,
+    "category": "提示与示例",
+    "lead": "先找出模型为什么误解指令，再把这些问题写成具体批评。根据批评产生多个修改版本，保留值得继续探索的几条路线。",
+    "selection": "文字反馈驱动提示优化的早期代表。原论文的具体算法名为 ProTeGi，APO 是更宽泛的自动提示优化表述。",
+    "sections": [
+      {
+        "id": "problem",
+        "title": "低分之外，还能留下什么",
+        "html": "<p>假设一条客服分类提示把“退款到账太慢”判成普通咨询。只有一个低分，优化器可能随意加长提示。若能看到一组被判错的例子，就能提出更具体的诊断，例如指令没有区分操作请求与一般询问。ProTeGi 把这种诊断称作文本梯度，意思是以语言表达修改方向，模型权重并不求导。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><p>这种方法适合任务目标明确、能获取训练错例的情形。若没有合法标签，必须先说明错例从哪来。不能把封存评分标准送给优化器，再宣称仅靠自身经验发现问题。</p>"
+      },
+      {
+        "id": "mechanism",
+        "title": "从一条提示扩成几条有根据的分支",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>小批次执行</b><p>用当前提示处理训练样本，收集错误。</p></div><div class=\"step\"><b>文字诊断</b><p>分析当前要求哪里可能造成误判。</p></div><div class=\"step\"><b>定向修改</b><p>针对多种诊断各提修改，并做近义扩展。</p></div><div class=\"step\"><b>有限预算筛选</b><p>让强候选继续，保留多个搜索分支。</p></div></div><figcaption>图 1　ProTeGi 的扩展与选择循环，按算法 1—3 简化。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>每轮保留若干候选，称作束搜索。选择时可把提示看作多个待比较选项，将评估次数更多分给有希望或尚不确定的候选。论文比较 UCB、UCB-E 以及逐步淘汰等策略，因此不能把某一种分配策略等同于整个算法。<a class=\"cite\" href=\"#s-paper\">[1]</a></p>"
+      },
+      {
+        "id": "example",
+        "title": "把漏退款分成两种可检验假设",
+        "html": "<p>以下为月报教学例子。两张表都存在，模型仍按收款总额报告净额。一种诊断是“没有要求读取退款表”，另一种是“没有定义净额公式”。两者产生不同补丁。</p><div class=\"table-wrap\"><table><thead><tr><th>分支</th><th>虚构修改</th><th>更适合解释的错误</th></tr></thead><tbody><tr><td>读取分支</td><td>计算前确认收款与退款数据均已获取</td><td>附件未读</td></tr><tr><td>口径分支</td><td>按已确认退款扣减毛额，列明净额公式</td><td>读取完整但计算错误</td></tr><tr><td>组合分支</td><td>同时补读取检查与公式定义</td><td>可能有效，但贡献难分</td></tr></tbody></table></div><p>如果只允许留下当前最高分分支，口径分支也许因早期样本简单而胜出。多留一条读取分支，可以等待含附件的任务进一步区分。这正是束搜索的价值，也说明它需要额外验证预算。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "文字梯度具体在哪里",
+        "html": "<figure><div class=\"comparison\"><div><p>数值梯度<br><b>告诉连续参数往哪移动。</b><br>通常有明确的导数计算。</p></div><div><p>文字梯度<br><b>指出指令的某项缺陷。</b><br>由模型生成解释，再由模型提出修复。</p></div></div><figcaption>图 2　这里只借用“按反馈找方向”的思想，文字批评没有真实导数保证。</figcaption></figure><p>诊断必须连接具体错例和可改位置。“应该更谨慎”缺乏操作含义，“将已退款订单与尚未退款申请分开”更容易变成可测的修改。诊断即使合理，也可能只是事后解释，所以每个分支仍要执行。</p><pre><code>beam = {initial_prompt}\nrepeat for declared_search_depth\n    successors = {}\n    for prompt in beam\n        errors = run_on_training_minibatch(prompt)\n        critiques = describe_flaws(prompt, errors)\n        edits = repair_from_critiques(prompt, critiques)\n        successors += edits_and_paraphrases(edits)\n    beam = select_under_fixed_query_budget(successors)\nfreeze(select_by_declared_rule(beam))</code></pre><p>伪代码省略具体淘汰算法和统计量。官方实现提供相应优化循环和配置，应记录实际使用的候选扩展及选择方式。<a class=\"cite\" href=\"#s-code\">[2]</a></p>"
+      },
+      {
+        "id": "evidence",
+        "title": "初步实验的范围很窄",
+        "html": "<p>原文 v2 的第 3 节研究四个文本分类任务，包括越狱识别、仇恨言论、真假陈述与阿拉伯语讽刺识别。每任务用 50 个开发样本和 150 个测试样本，报告三次试验平均二元 F1，主要执行模型为 2023 年 1 月版 gpt-3.5-turbo。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><p>论文显示有方向的修改和预算分配能优于若干提示搜索对照，但这是有限分类研究。它没有直接证明办公交付、多文件代码修改或在线无标签任务也有相同收益。特别要检查原文最终候选评价方式，再设计独立的封存验收。</p>"
+      },
+      {
+        "id": "limits",
+        "title": "诊断错误也会被高效放大",
+        "html": "<p>只有几条错例时，模型可能把业务歧义误诊成提示缺陷。若真实问题是工具超时，改分类说明不会解决。候选很多而预算少时，早期噪声又可能让正确分支被淘汰。</p><p>更多分支并非免费，扩展、批评、执行和筛选都消耗请求。只报最终提示的长度会漏掉主要开发费用。失败原因、被拒修改和每条分支实际测了多少样本，都应保留。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "先验证批评是否真的定位了原因",
+        "html": "<p>可先选一类授权开发错误，为每条文字批评补上对应例子和预期行为。按相同预算比较三种条件，随机改写、看分数改写、看错例批评后改写。所有条件允许相同载体和候选总数，不能让最后一组额外改工具。</p><p>若批评没有对应可观察动作，应先列为假设。对月报可记录是否真正读取退款表、是否使用相同关联键，但主结果仍看交付正确率。确认补丁有效后，再检查换模板及原成功题的退化。</p>"
+      },
+      {
+        "id": "future",
+        "title": "可以把诊断和搜索分开研究",
+        "html": "<p>一项研究固定候选池，只比较平均分配与主动评估，看预算管理带来多少收益。另一项固定搜索方式，只改变批评是否有错误因果证据。这样能区分“找对原因”与“更高效地试候选”。</p><p>更长远的问题是罕见高损失故障。只根据平均成绩分配预算，可能忽略少见但严重的退款重复扣减。可预先规定关键题族的最低验证覆盖，研究它对效率和安全余量的影响。</p>"
+      }
+    ],
+    "sources": [
+      {
+        "id": "paper",
+        "title": "Automatic Prompt Optimization with “Gradient Descent” and Beam Search v2",
+        "url": "https://arxiv.org/html/2305.03495v2",
+        "locator": "第 2 节及算法 1—4，第 3.1—3.4 节"
+      },
+      {
+        "id": "code",
+        "title": "Microsoft LM Ops 的 prompt_optimization",
+        "url": "https://github.com/microsoft/LMOps/tree/main/prompt_optimization",
+        "locator": "作者代码目录、优化器和选择策略配置"
+      }
+    ],
+    "related": [
+      "opro",
+      "textgrad",
+      "gepa"
+    ],
+    "technical": {
+      "summary": "APO／ProTeGi 从错例生成文字批评，按批评扩展指令，再用束搜索与预算分配筛选候选。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>当前束 B</b><p>保留可继续探索的多个提示。</p></div><div class=\"arch-node\"><b>有标签小批次</b><p>让执行模型暴露具体错例。</p></div></div><div class=\"arch-arrow\">每条旧提示都可展开成多条修改路线</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>文字梯度模块</b><p>把错例解释成对当前提示的批评。</p></div><div class=\"arch-node\"><b>编辑与改写模块</b><p>修补提示，并生成含义相近的其他写法。</p></div></div><div class=\"arch-arrow\">候选执行得分返回选择器</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>选择器</b><p>在有限评估预算下比较候选，选出下一轮的束。</p></div><div class=\"arch-node\"><b>最终提示</b><p>搜索结束后交付已选版本，训练错例留在优化侧。</p></div></div><figcaption>架构图　批评、编辑、选择是三个职责。文字梯度影响改写方向，选择器决定哪些分支获得更多运行机会。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>持久状态包含当前提示束和搜索轮次。UCB等多臂选择还要保留每条候选已获得的评估次数与得分估计，不能只记“看起来有希望”。</p>",
+      "formulas": "<p>论文把文字批评称为梯度，是方向类比，不能拿普通向量减法来更新自然语言。以下保留算法1—3中的主要结构，用t标识束扩展轮次，用u单独标识UCB选择器内部的评估进度。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><h3>错例、批评、编辑 · 按算法2改写</h3><div class=\"equation\"><div class=\"eq-line\">E(p,B) = { (x,y) ∈ B | M<sub>p</sub>(x) ≠ y }</div><div class=\"eq-line\">G = LLM<sub>critique</sub>(p,E)</div><div class=\"eq-line\">Expand(p) = Edit(p,G,E) ∪ Paraphrase(Edit(p,G,E))</div></div><p>先看执行模型真的错在哪里，再提出多种批评和修改。式中的集合合并表示保留不同候选，具体一次产生多少批评和改写由配置决定。</p><h3>提示束更新 · 按算法1改写</h3><div class=\"equation\"><div class=\"eq-line\">C<sub>t</sub> = ⋃<sub>p∈B<sub>t</sub></sub> Expand(p)</div><div class=\"eq-line\">B<sub>t+1</sub> = Select<sub>b</sub>(C<sub>t</sub>, metric, budget)</div></div><p>候选先由当前束扩展，之后只保留b条值得继续探索的路线。Select可以采用不同的预算分配策略，不等于每条都跑完整开发集。</p><h3>UCB选择分支 · 原文算法3含可调探索系数的等价写法</h3><div class=\"equation\">UCB<sub>u</sub>(p) = Q<sub>u</sub>(p) + c √( ln u / N<sub>u</sub>(p) )</div><p>第一项偏向已测成绩高的提示，第二项给测试较少的提示更多探索机会。未测候选需先初始化或优先测试，不能把零次测试直接代入分母。原文还比较UCB-E、逐步淘汰等选择器。</p><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>p、M<sub>p</sub>、E</td><td>提示、带提示的执行模型、错误样例集合。</td></tr><tr><td>G、B、B<sub>t</sub></td><td>文字批评集合、训练小批次、搜索中的提示束。</td></tr><tr><td>b、C<sub>t</sub></td><td>束宽与本轮候选池。</td></tr><tr><td>t、u</td><td>束扩展轮次、当前选择阶段内的评估进度，二者是不同的计数。</td></tr><tr><td>Q<sub>u</sub>、N<sub>u</sub>、c</td><td>截至u的得分估计、候选累计评估的样本查询数、可调探索系数。一次评估可含多个样本，所以N不等于束轮数或模型总调用数。</td></tr><tr><td>x、y、LLM<sub>critique</sub></td><td>样本输入、参考标签、生成文字批评的模型调用。</td></tr><tr><td>Edit、Paraphrase、Select、metric、budget</td><td>按批评编辑、语义改写、候选选择操作、预先声明的评价指标和评估预算。</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>若两条提示的平均得分都是0.80，但A测了4次、B测了16次，在相同u和正探索系数下，A的探索加分更高。多测试A是为了减少不确定性，不能提前称它更优。</p></div>",
+      "conclusions": "<ol><li><b>方法机制</b>文字批评提出改写方向，束搜索保留多条路线，选择器把预算投向值得继续辨别的候选。</li><li><b>作者实测</b>原文在四个文本分类任务研究提示优化，显示方向性编辑与候选选择的价值，结论条件见本篇效果章节。<a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b>没有可靠错例或标签时，批评可能错误。搜索更高效也可能只是更快放大错误诊断。</li><li><b>本文判断</b>可以分别冻结编辑器或选择器做对照，区分“改得更好”和“同样的钱筛得更准”。</li></ol>"
+    }
+  },
+  {
+    "id": "self-refine",
+    "title": "Self-Refine",
+    "subtitle": "让同一个模型轮流当作者、审稿人和修改者",
+    "year": 2023,
+    "category": "当前任务",
+    "lead": "先产出一个草稿，再请同一模型指出具体问题，按意见修改。这个简单循环适合改善当前交付，也能帮助理解自我反馈何时有效、何时会一起看错。",
+    "selection": "测试时自我反馈的代表性早期方法。它帮助区分改好本次答案与留下长期经验。",
+    "sections": [
+      {
+        "id": "problem",
+        "title": "第一稿往往已经包含可修的线索",
+        "html": "<p>一封邮件可能事实正确却难读，一段代码可能能运行却很慢，一份月报可能列出退款但仍把毛额写成净额。重新让模型从头作答，可能重复同一错误。Self-Refine 保留草稿，先写可操作的批评，再让模型针对这些位置修订。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><p>这里不需要重新训练，也默认不把教训保存给下一道题。持续改变的状态是当前任务中的输出与反馈历史。若后来增加跨任务经验库，那已经是额外机制，应单独检验。</p>"
+      },
+      {
+        "id": "mechanism",
+        "title": "三份提示，三个角色",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>生成</b><p>根据输入写出第一份答案。</p></div><div class=\"step\"><b>反馈</b><p>指出具体问题，并说明可做什么修改。</p></div><div class=\"step\"><b>修订</b><p>结合原任务、旧稿和意见生成新稿。</p></div><div class=\"step\"><b>检查停止</b><p>达到轮数或反馈中的停止条件后结束。</p></div></div><figcaption>图 1　Self-Refine 的生成—反馈—修订循环，根据算法 1。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>反馈需要具体且能执行。“再好一点”没有指出位置，“保留退款分项，但净额改按收款减退款计算”才给出了行动。原文保留历史输出和反馈，让后续轮次能参考以前改过什么。停止条件依任务设定，不能假设模型一句“看起来没问题”就等于独立验收。<a class=\"cite\" href=\"#s-paper\">[1]</a></p>"
+      },
+      {
+        "id": "example",
+        "title": "月报数字改对了，也要防止改坏解释",
+        "html": "<p>以下过程为虚构教学。原稿写“收款 160 元、退款 20 元、净收入 160 元”。反馈者根据输入指出净额公式与分项矛盾。修订稿改为 140 元，并保留退款说明。</p><div class=\"table-wrap\"><table><thead><tr><th>阶段</th><th>教学内容</th><th>应核对的变化</th></tr></thead><tbody><tr><td>草稿</td><td>净收入为 160 元</td><td>与退款分项矛盾</td></tr><tr><td>具体反馈</td><td>净额应扣除 20 元退款</td><td>指出字段与修改动作</td></tr><tr><td>修订稿</td><td>毛额 160，退款 20，净额 140</td><td>数字一致，分项仍保留</td></tr><tr><td>过度修改风险</td><td>只写净额 140，删掉口径</td><td>可能满足数字却损害可读性</td></tr></tbody></table></div><p>最后一种风险很重要。修改者可能为修一个问题删掉原本正确的东西。因此对业务交付，应把不可丢失字段和重要事实一起检查。该检查是落地建议，教学中的 140 元不代表论文结果。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "为何换一个角色可能看见原先没看的问题",
+        "html": "<figure><div class=\"comparison\"><div><p>直接再答一次<br><b>重新寻找一条解题路线。</b><br>可能重复最初的注意偏差。</p></div><div><p>带反馈修订<br><b>把注意力集中到已指出的缺陷。</b><br>前提是反馈能识别真实问题。</p></div></div><figcaption>图 2　反馈在这里承担定位与约束作用。</figcaption></figure><p>模型生成完整答案时要兼顾很多目标，专门审读时可以集中检查某些维度。但作者与审稿人来自同一模型，也共享知识盲点。这个机制增加了发现问题的机会，不提供正确性保证。</p><pre><code>answer = model(generate_prompt, input)\nhistory = []\nrepeat within declared_iteration_budget\n    feedback = model(feedback_prompt, input, answer)\n    if declared_stop(feedback, iteration)\n        break\n    append(history, answer, feedback)\n    answer = model(refine_prompt, input, history)\nreturn answer</code></pre><p>伪代码按论文主循环简化。若添加外部测试、额外裁判或挑选最高分稿件，需要说明新增信息和选版方式。</p>"
+      },
+      {
+        "id": "evidence",
+        "title": "改善幅度取决于错误能否被自己看出来",
+        "html": "<p>论文表 1 的 GPT-4 代码优化实验，成功优化程序的比例从 27.3% 到 36.0%，增加 8.7 个百分点。同表数学推理准确率从 92.9% 到 93.1%，仅增加 0.2 个百分点。两类任务的指标不同，不能把均值当成所有任务的收益承诺。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><p>原文将数学收益有限与错误识别困难联系起来。项目网站及代码按不同任务组织反馈与修订提示，说明通用循环仍依赖任务适配。官方示例使用采样，重跑也可能得到不同文本。<a class=\"cite\" href=\"#s-project\">[3]</a><a class=\"cite\" href=\"#s-code\">[2]</a></p>"
+      },
+      {
+        "id": "limits",
+        "title": "一致地看错时，多读几遍也可能无效",
+        "html": "<p>如果草稿与反馈都把退款申请当成已退款，两者会互相确认。代码在没有执行检查时也可能只被改得更漂亮。另一个风险是越改越长，增加了与原要求冲突的内容，甚至把正确答案改错。</p><p>每轮至少需要反馈与修订两类请求，还要携带历史。长期上下文增长会消耗费用和时间。因此应预定轮数与停止条件，不能看到最后一稿仍不满意就无限追加。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "怎样验证这次自检有没有价值",
+        "html": "<p>选一类能检查完整产物的开发任务，固定模型、原提示和总推理预算。比较一次生成、等预算重新生成、带具体反馈修订。若有客观格式或数值约束，用独立检查记录修前修后各项变化，同时保留被改坏的样例。</p><p>在实验中可以先让候选成为一条有范围的自检提示，实际加载后新执行。最终依据原生交付分和成本比较，回读次数只能说明动作发生，不能代替正确性证据。</p>"
+      },
+      {
+        "id": "future",
+        "title": "先研究反馈何时该被相信",
+        "html": "<p>可以按错误可见性分层，区分表面矛盾、遗漏要求和需要新知识的错误。看同模型反馈在哪些层有效，在哪些层必须借助工具或独立证据。</p><p>另一方向是保留修改证据。让修订稿逐项对应反馈，检查未涉及的正确内容是否被改动。再比较只给具体问题与同时给完整替代答案，分清收益来自诊断还是额外解题信息。</p>"
+      }
+    ],
+    "sources": [
+      {
+        "id": "paper",
+        "title": "Self-Refine 原论文",
+        "url": "https://arxiv.org/html/2303.17651",
+        "locator": "第 2 节、算法 1，第 3.2—3.3 节和表 1—2"
+      },
+      {
+        "id": "code",
+        "title": "Self-Refine 作者实现",
+        "url": "https://github.com/madaan/self-refine",
+        "locator": "README 的任务示例、采样说明与 src 任务目录"
+      },
+      {
+        "id": "project",
+        "title": "Self-Refine 项目网站",
+        "url": "https://selfrefine.info/",
+        "locator": "框架概览、任务演示与论文入口"
+      }
+    ],
+    "related": [
+      "reflexion",
+      "apo",
+      "ace"
+    ],
+    "technical": {
+      "summary": "Self-Refine 让同一个固定模型生成草稿、提出具体反馈并结合历史修订当前答案。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>固定输入 x</b><p>保留任务与资料，不在修订中改变要求。</p></div><div class=\"arch-node\"><b>三份角色提示</b><p>生成、反馈和修订各自有少样本提示。</p></div></div><div class=\"arch-arrow\">初稿与反馈在同一个模型的多次调用间流动</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>同一个模型 M</b><p>按不同提示调用，依次写草稿、批评和新稿。</p></div><div class=\"arch-node\"><b>本题历史 H</b><p>累积旧输出与反馈，送回修订调用。</p></div></div><div class=\"arch-arrow\">修订稿回到反馈模块，直到停止</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>停止判断</b><p>看迭代上限或反馈中的停止条件。</p></div><div class=\"arch-node\"><b>最终输出</b><p>返回最后修订稿，本题结束不自动留下跨题技能。</p></div></div><figcaption>架构图　三个职责通常复用同一个底层模型，并不需要训练三个模型。持久化范围默认是当前任务的上下文。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>反馈调用和修订调用各自需要适配任务的提示，模型共享并不保证二者独立判断。最后一稿是方法的返回值，不等于用外部裁判从所有稿件中挑出的最佳稿。</p>",
+      "formulas": "<p>以下前三个表达来自论文第2节式（1）、（2）、（4），保留文本拼接符号。它们描述模型调用关系，没有假设每次调用都会严格提高质量。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><h3>初稿与反馈 · 原文式（1）和（2）</h3><div class=\"equation\"><div class=\"eq-line\">y<sub>0</sub> = M(p<sub>gen</sub> ⊕ x)</div><div class=\"eq-line\">fb<sub>t</sub> = M(p<sub>fb</sub> ⊕ x ⊕ y<sub>t</sub>)</div></div><p>先写草稿，再让同一模型根据任务和当前稿指出具体问题。模型返回的fb是文字反馈，不是数值损失或正确性保证。</p><h3>带历史修订 · 原文式（4）</h3><div class=\"equation\">y<sub>t+1</sub> = M(p<sub>refine</sub> ⊕ x ⊕ y<sub>0</sub> ⊕ fb<sub>0</sub> ⊕ … ⊕ y<sub>t</sub> ⊕ fb<sub>t</sub>)</div><p>把以往稿件和意见一起读回来，帮助避免重复犯错。论文式（3）先给出只看当前稿的简式，式（4）才写明实际保留历史的形式。</p><h3>停止与返回 · 按算法1改写</h3><div class=\"equation\">若 stop(fb<sub>t</sub>,t) 成立，则返回 y<sub>t</sub>，否则继续修订</div><p>停止可以由预设上限或任务特定指标触发，必须事先规定。不能看到结果差时无限加轮，看到结果好时提前结束再合报为同一预算。</p><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>x、y<sub>t</sub>、fb<sub>t</sub></td><td>任务输入、第t稿和针对它的反馈。</td></tr><tr><td>M、p<sub>gen</sub>、p<sub>fb</sub>、p<sub>refine</sub></td><td>固定模型及生成、反馈、修订三份提示。</td></tr><tr><td>⊕、t、stop</td><td>文本拼接、迭代索引、任务规定的停止判定。</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>初稿把160元收款和20元退款写成净额160元。反馈指出分项与合计冲突，修订稿改成140元。式子描述这条信息链，不能推导出模型下次一定发现跨月退款或二次冲销。</p></div>",
+      "conclusions": "<ol><li><b>方法机制</b>多次调用同一模型，用具体反馈和历史帮助当前答案迭代，改变的是输出和上下文。</li><li><b>作者实测</b>论文表1中GPT-4代码优化提升8.7个百分点，数学仅提升0.2个百分点，收益依赖错误能否被自己识别。<a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b>反馈者与作者可能共享误解，最后一稿也可能损坏先前正确内容。</li><li><b>本文判断</b>验证时应加入等调用次数直接生成的对照，把更多计算和有用反馈的收益分开。</li></ol>"
+    }
+  },
+  {
+    "id": "reflexion",
+    "title": "Reflexion",
+    "subtitle": "把失败写成下一次能读懂的教训",
+    "year": 2023,
+    "category": "经验与记忆",
+    "lead": "任务失败后，先说明自己错在哪里、下一次怎样做，再把这段反思放进记忆。执行者在重试时读到它，用语言经验改变动作。",
+    "selection": "将语言反思变成情景记忆的代表性早期方法，适合讨论重试、反馈可靠性和持续经验的边界。",
+    "sections": [
+      {
+        "id": "problem",
+        "title": "只知道失败，下一次仍可能原样重来",
+        "html": "<p>工具型智能体可以连续操作很多步。一个简单的失败标记只说明结局，不告诉它哪一步需要改变。Reflexion 把轨迹与评价转成一段明确的反思，再用记忆影响下一次尝试。权重保持固定，更新的是模型读到的经验。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><p>它留下的往往是“上回我忽略了什么”。这样的记忆能帮助重试，但必须说明作用范围。同一题内换一条路线，和面对新题族仍能受益，需要不同证据。不要把反复求解当前题的成功率直接理解成跨任务学习。</p>"
+      },
+      {
+        "id": "mechanism",
+        "title": "执行、评价、反思各管一件事",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>Actor 执行</b><p>依据当前观察和反思记忆生成动作。</p></div><div class=\"step\"><b>Evaluator 评价</b><p>用任务相关信号判断结果是否达标。</p></div><div class=\"step\"><b>Self-Reflection 反思</b><p>根据轨迹、反馈与旧记忆写教训。</p></div><div class=\"step\"><b>记忆进入下次</b><p>重试前重新读这些教训。</p></div></div><figcaption>图 1　Reflexion 三种角色与记忆的联系，按第 3 节简化。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>评价者可以用环境信号、规则或模型判断，具体由任务决定。反思者把稀疏的成败信号转成行动建议，例如指出某个早期选择使后面陷入无效循环。建议仍是解释，不能把它当作已经证明的原因。<a class=\"cite\" href=\"#s-paper\">[1]</a></p>"
+      },
+      {
+        "id": "example",
+        "title": "把“金额不对”变成下一次的行动",
+        "html": "<p>以下为虚构月报案例。第一次只读收款表，报告净额 160 元，评价反馈指出金额不一致。反思写成“我只汇总了入账，没有检查退款数据。下一次先确认所有金额来源，再逐单关联”。第二次于是先找退款表，算出净额 140 元。</p><div class=\"table-wrap\"><table><thead><tr><th>记忆形式</th><th>教学内容</th><th>能指导什么</th></tr></thead><tbody><tr><td>原始结论</td><td>任务失败</td><td>只知道要再试</td></tr><tr><td>泛泛建议</td><td>需要更加谨慎</td><td>行动位置不明确</td></tr><tr><td>具体反思</td><td>先确认退款来源，再逐单关联</td><td>可以检查读取与计算是否变化</td></tr></tbody></table></div><p>如果第二次仍因工具权限不能读退款表，继续责怪“粗心”会误导。此时应保留权限故障，说明反思无法改变工具能力。一个好记忆也要写明它依赖什么条件。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "记忆改变了策略所依赖的信息",
+        "html": "<p>同一模型、同一任务，加入一次失败的可执行教训后，下一次的条件输入已经不同。可以把它理解成在上下文中调整行动策略。持续的是短篇经验，原始模型参数并未接受强化学习更新。</p><figure><div class=\"comparison\"><div><p>保存整段失败过程<br><b>细节多，未指出重点。</b><br>执行者仍要自行判断错误位置。</p></div><div><p>保存反思<br><b>指出原因假设和下次行动。</b><br>更省阅读，但可能压掉证据与例外。</p></div></div><figcaption>图 2　反思将经历压成指导信息，压缩本身也会产生错误。</figcaption></figure><pre><code>memory = []\nfor attempt in declared_attempts\n    trajectory = actor(task, memory)\n    feedback = evaluator(task, trajectory)\n    if declared_success(feedback)\n        return final_output(trajectory)\n    lesson = reflect(task, trajectory, feedback, memory)\n    memory = retain_with_declared_capacity(memory, lesson)\nreturn last_attempt_with_failure_record</code></pre><p>这是受限重试的简化伪代码。原文各任务的记忆容量与评价方式不同。不要照搬某个任务的停止次数到全部场景。</p>"
+      },
+      {
+        "id": "evidence",
+        "title": "强结果与负结果要一起看",
+        "html": "<p>论文表 1 的 Python HumanEval 中，GPT-4 对照 pass@1 为 80.1%，Reflexion 为 91.0%。同表 Python MBPP 却从 80.1% 降至 77.1%。编程版本用自行生成的测试反馈，隐藏测试负责最终判定。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><p>这里 pass@1 表示最终提交一个程序接受评测，内部仍包含反思和修改计算，不能当成“仅调用一次模型”。MBPP 的退步提醒我们，自己生成的测试也会给错反馈。作者仓库按推理、决策和程序任务分别组织实现，配置应逐项记录。<a class=\"cite\" href=\"#s-code\">[2]</a></p>"
+      },
+      {
+        "id": "limits",
+        "title": "最危险的是写出可信却错误的教训",
+        "html": "<p>如果评价者误判成功，失败经验会被当成正确策略保存。若反思者把环境随机性归因到某一步，后续可能反复避开本来合理的动作。过多“永远先做某事”的笔记还会互相矛盾。</p><p>重试预算也会混入收益。比较方法时，基线应得到相同推理或尝试资源，并且保留所有失败。不能只展示最后成功的轨迹，也不能把用过的题再放回未见确认集。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "先证明教训被读到并改变了什么",
+        "html": "<p>选一类可重复的开发故障，把记忆限制成带触发条件的一条反思。保留来源事件、原文、内容摘要和加载证据。新执行时检查是否读到记忆，以及相应动作是否发生。最后看交付是否改善，单凭写入文件无法判断。</p><p>可比较三种同预算条件，原样重试、带原始上一轮轨迹、带反思摘要。若反思和原始过程都能救回任务，再比较费用。跨题作用则需要不同模板的新任务和原成功题回归。</p>"
+      },
+      {
+        "id": "future",
+        "title": "何时该忘掉一条教训",
+        "html": "<p>可以研究反思的证据强度，要求每条建议同时写适用条件与反例。再跟踪以后几次执行是否支持它，逐渐修订或停用错误记忆。这个验证过程应与主任务评分分开。</p><p>另一个方向是将故障归因到可改环节，区分知识错误、计划错误、工具故障和裁判缺陷。只有前几类中的部分问题适合反思干预，权限或评分故障应由相应系统流程处理。</p>"
+      }
+    ],
+    "sources": [
+      {
+        "id": "paper",
+        "title": "Reflexion 原论文",
+        "url": "https://arxiv.org/html/2303.11366",
+        "locator": "第 3 节与算法 1，第 4.3 节表 1—2"
+      },
+      {
+        "id": "code",
+        "title": "Reflexion 作者实现",
+        "url": "https://github.com/noahshinn/reflexion",
+        "locator": "README 及各任务子目录，重试与反思配置"
+      }
+    ],
+    "related": [
+      "self-refine",
+      "reasoningbank",
+      "ace"
+    ],
+    "technical": {
+      "summary": "Reflexion 把执行反馈写成跨尝试保留的语言反思，让固定模型在下一次重试时据此调整动作。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>Actor执行者</b><p>根据当前观察、当次轨迹和历史反思选择动作。</p></div><div class=\"arch-node\"><b>环境与工具</b><p>执行动作，返回观察和可见反馈。</p></div></div><div class=\"arch-arrow\">轨迹交给评价者和反思者，反馈本身可能不完美</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>Evaluator评价者</b><p>依据任务规则或模型判断生成结果信号。</p></div><div class=\"arch-node\"><b>Self-Reflection反思者</b><p>结合轨迹与结果，写出可能的原因及下次策略。</p></div></div><div class=\"arch-arrow\">教训回流，成功或达到尝试上限后停止</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>长期反思记忆</b><p>跨尝试保留有限条教训，回送Actor。</p></div><div class=\"arch-node\"><b>当次短期轨迹</b><p>单次执行中累积动作和观察，重试时按环境约定复位。</p></div></div><figcaption>架构图　三个角色是不同职责，评价者可以是程序或模型。长期是相对多次尝试而言，不能直接推定任意跨任务部署都保留同一记忆。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>它需要把“评价是否通过”和“如何解释失败”分开。若自生成测试漏掉关键条件，即便Actor正确遵循反思，也可能只是更擅长通过有缺陷的测试。</p>",
+      "formulas": "<p>原论文以程序循环为主，下面按第3节及算法1改写调用与记忆更新。原文把策略参数写成模型与记忆的组合，这里显式分开，避免误读为训练模型权重。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><h3>动作策略 · 按Actor定义改写</h3><div class=\"equation\">a<sub>j</sub> ∼ π<sub>M<sub>a</sub></sub>( · | o<sub>0:j</sub>, a<sub>0:j−1</sub>, mem<sub>k</sub> )</div><p>j是一次尝试里的动作步，k是第几次尝试。模型固定，但能看到的新反思改变了选择动作时依赖的上下文。</p><h3>从结果变成反思 · 按算法1改写</h3><div class=\"equation\"><div class=\"eq-line\">r<sub>k</sub> = Evaluator(τ<sub>k</sub>)</div><div class=\"eq-line\">sr<sub>k</sub> = Reflect(τ<sub>k</sub>, r<sub>k</sub>, mem<sub>k</sub>)</div></div><p>结果信号先评价这次执行，反思再尝试解释原因。由模型写出的解释只是待检验的经验，不能当成确定的因果标签。</p><h3>有限记忆 · 按第3节Memory说明形式化</h3><div class=\"equation\">mem<sub>k+1</sub> = Tail<sub>Ω</sub>( mem<sub>k</sub> ⊕ [sr<sub>k</sub>] )</div><p>保留最近至多Ω条反思，防止提示无限增长。原文实践通常保留1—3条，具体任务设置需独立记录。</p><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>a、o、τ</td><td>动作、环境观察、一次完整尝试的轨迹。</td></tr><tr><td>j、k</td><td>尝试内的动作步与跨尝试索引。</td></tr><tr><td>r、sr、mem</td><td>评价信号、文字反思、反思记忆序列。</td></tr><tr><td>Ω、Tail</td><td>记忆容量上限、保留序列尾部的操作。</td></tr><tr><td>M<sub>a</sub>、π、∼</td><td>固定的Actor模型、动作策略、从策略分布中采样。</td></tr><tr><td>Evaluator、Reflect、⊕</td><td>评价执行结果、生成文字反思、把新反思追加到记忆序列。</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>若容量为2，旧记忆依次为“先读附件”“按订单关联”，再加入“确认退款是否已冲销”，新记忆只保留后两条。遗忘能节省上下文，也可能让旧错误复发，容量本身需要验证。</p></div>",
+      "conclusions": "<ol><li><b>方法机制</b>把稀疏结果信号转成下一次执行能读懂的策略提示，跨尝试记忆是关键状态。</li><li><b>作者实测</b>HumanEval的指定设置有明显提升，MBPP同时出现80.1%降至77.1%的负结果，不能只引用前者。<a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b>反思可能错误，自生成测试也可能偏离真实目标，内部多次尝试仍需计入费用。</li><li><b>本文判断</b>应分别验证反思是否被读到、是否改变动作、是否改善独立评分，三者不能互相替代。</li></ol>"
+    }
+  },
+  {
+    "id": "voyager",
+    "title": "Voyager",
+    "subtitle": "自己选练习，把做成的事存成能再次执行的技能",
+    "year": 2023,
+    "category": "技能与工具",
+    "lead": "在 Minecraft 中，Voyager 逐步挑选可学的新目标，写代码去完成，依据环境反馈修正。通过验证的程序进入技能库，下次能被检索和组合。",
+    "selection": "以可执行程序积累技能的代表性早期智能体，是理解自动课程、环境反馈和技能复用的好例子。",
+    "sections": [
+      {
+        "id": "problem",
+        "title": "长任务不能每一步都从零开始",
+        "html": "<p>在开放世界里，挖到木头、造工作台、做工具、再获取矿物存在依赖。每次都从原始动作重新推理，既费计算，也容易重复失败。Voyager 将成功执行的行为保存成代码技能，并让课程模块选择符合当前资源和能力的新目标。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><p>它研究的是游戏环境中的持续探索。报表类比能帮助理解机制，但现实办公的权限、输入格式和验收要求不同。不能从会在 Minecraft 制作工具直接推断能处理企业报表。</p>"
+      },
+      {
+        "id": "mechanism",
+        "title": "课程、修代码、存技能相互推动",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>选下一个目标</b><p>参考当前状态、已完成与失败任务。</p></div><div class=\"step\"><b>检索已有技能</b><p>找可能帮助完成新目标的程序。</p></div><div class=\"step\"><b>生成并执行代码</b><p>用环境返回和异常信息修正。</p></div><div class=\"step\"><b>验证后入库</b><p>成功程序加上描述，供以后组合。</p></div></div><figcaption>图 1　Voyager 三组件闭环，按第 2 节与项目图解简化。<a class=\"cite\" href=\"#s-paper\">[1]</a><a class=\"cite\" href=\"#s-project\">[2]</a></figcaption></figure><p>课程决定练什么，迭代提示决定如何修，可执行技能库决定保留什么。三者共同变化，单看最终成绩无法知道哪一部分贡献最大。做新实验需要分别固定其中两部分，才能看清剩余机制的作用。</p>"
+      },
+      {
+        "id": "example",
+        "title": "从会读表到会处理退款",
+        "html": "<p>以下办公例子为作者之外的教学类比。先让智能体完成“读取一张标准订单表”，成功后保存 read_orders。再练习“根据订单号匹配一张退款表”，保存 match_refunds。最后的新任务只需组合两种技能，计算净额并写报告。</p><div class=\"table-wrap\"><table><thead><tr><th>练习</th><th>已有能力</th><th>待学部分</th></tr></thead><tbody><tr><td>单表汇总</td><td>读文件</td><td>稳定解析金额与日期</td></tr><tr><td>退款匹配</td><td>单表解析</td><td>处理一笔订单多次退款</td></tr><tr><td>跨月月报</td><td>解析与匹配</td><td>按口径组合技能并解释边界</td></tr></tbody></table></div><p>每层都要有明确输入输出。若第一层把空字符串当零，后续技能会沿用这个缺陷。仅仅保存“成功”程序还不够，真实办公落地还应保留通过了哪些边界样例，这属于报告建议。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "技能库保存的是可以再运行的行为",
+        "html": "<p>原文为程序生成描述，用描述的向量表示做检索，取出实际程序供新任务参考与调用。迭代反馈包含环境进展、解释器错误和任务成功自验。验证通过后才把新技能加入库。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><figure><div class=\"comparison\"><div><p>原始经历<br><b>我先走到某坐标，再砍某棵树。</b><br>包含大量这一次的细节。</p></div><div><p>可复用技能<br><b>给定目标和所需数量，收集资源。</b><br>输入变了，仍可复用已写好的行为。</p></div></div><figcaption>图 2　程序技能将一次行为转成可调用单元，示例文字为教学概括。</figcaption></figure><pre><code>skills = initial_skill_library\nwhile exploration_budget_remains\n    goal = curriculum(world_state, completed, failed)\n    relevant = retrieve(skills, goal, world_state)\n    repeat within declared_refinement_limit\n        program = generate_or_revise(goal, relevant, feedback)\n        observations, errors = execute(program)\n        passed, critique = verify(goal, observations)\n        if passed\n            store(skills, program, description(program))\n            break\n    record_goal_outcome(goal)</code></pre><p>伪代码保留主要依赖，省略具体游戏 API、检索模型和环境修复。作者代码需要配套 Minecraft 与相应控制环境，本次未安装或运行。<a class=\"cite\" href=\"#s-code\">[3]</a></p>"
+      },
+      {
+        "id": "evidence",
+        "title": "三种游戏指标各在衡量什么",
+        "html": "<p>论文与项目网站报告，相较此前强方法，获得的不同物品数为 3.3 倍、探索距离为 2.3 倍，部分科技树里程碑最高快 15.3 倍。物品多反映探索覆盖，距离远反映探索范围，里程碑快反映能力依赖的推进，三者不能互换。<a class=\"cite\" href=\"#s-project\">[2]</a></p><p>原文还研究在新世界使用已有技能完成新任务。它支撑该环境中的程序技能复用，不能直接等同于任意办公任务的跨域泛化，也不代表模型内部学到了新的权重知识。<a class=\"cite\" href=\"#s-paper\">[1]</a></p>"
+      },
+      {
+        "id": "limits",
+        "title": "成功程序也可能带着环境假设",
+        "html": "<p>代码依赖 API、资源和世界状态。游戏版本变化，或函数暗含某种工具已存在，都会使复用失败。自验也是模型判断，可能误认为任务完成。检索按文字相似度返回的技能，行为上未必真的适合。</p><p>课程若只选容易成功的目标，技能数量会增长但能力边界未必扩大。若总挑太难的目标，反复修代码会耗尽预算。评价持续学习时，应同时看练习分布与真正的新能力。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "把办公技能先做成少数可验证单元",
+        "html": "<p>可选两个依赖清楚的步骤，先定义输入输出和权限，再让智能体在隔离目录生成程序。通过授权测试后才进入候选库。保存代码版本、描述、来源任务和运行依赖。每次调用记录实际读取与执行的技能，不能只看检索命中。</p><p>对照应包括不带库重新做、只带文字流程、带程序技能三种设置，并给相同总资源。换文件格式时测迁移，原成功任务测回归。一次性建库费用与后续每次节省分别报告。</p>"
+      },
+      {
+        "id": "future",
+        "title": "技能应怎样组合与淘汰",
+        "html": "<p>值得研究技能接口是否比技能数量更重要。大量重复函数会增加检索混乱，少量稳定参数化函数可能更有用。可比较直接追加与合并相似功能，但合并后必须重新检验旧调用。</p><p>另一个问题是课程质量。固定技能生成方式，只改变下一练习由固定列表还是进展反馈选择，观察相同预算下掌握的新能力，而不是单纯累计任务成功数。</p>"
+      }
+    ],
+    "sources": [
+      {
+        "id": "paper",
+        "title": "Voyager 原论文",
+        "url": "https://arxiv.org/html/2305.16291",
+        "locator": "第 2.1—2.3 节，技能库图 4、反馈图 5 与实验章节"
+      },
+      {
+        "id": "project",
+        "title": "Voyager 项目网站",
+        "url": "https://voyager.minedojo.org/",
+        "locator": "方法组件、探索结果及新世界技能迁移演示"
+      },
+      {
+        "id": "code",
+        "title": "MineDojo 官方 Voyager 实现",
+        "url": "https://github.com/MineDojo/Voyager",
+        "locator": "README 的组件、环境要求与技能库实现入口"
+      }
+    ],
+    "related": [
+      "reflexion",
+      "reasoningbank",
+      "awm"
+    ],
+    "technical": {
+      "summary": "Voyager 用自动课程选择新目标，通过环境反馈修正代码，并把验证成功的程序积累成可检索技能。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>自动课程</b><p>读取资源、环境状态与既往成败，提出下一个可学目标。</p></div><div class=\"arch-node\"><b>技能向量库</b><p>描述向量作索引，已验证的程序作内容。</p></div></div><div class=\"arch-arrow\">目标与检索到的技能共同进入代码生成</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>代码生成器</b><p>同时读目标、检索技能、当前状态和API说明。</p></div><div class=\"arch-node\"><b>Minecraft执行环境</b><p>运行程序，返回资源变化、执行错误和事件。</p></div></div><div class=\"arch-arrow\">失败回到代码修订，成功程序写入技能库</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>自验证角色</b><p>结合目标与实际状态判断是否完成，失败时提供改法。</p></div><div class=\"arch-node\"><b>长期学习状态</b><p>保存技能及课程进展，供以后目标复用。</p></div></div><figcaption>架构图　按原文三个核心组件及自验证模块组织。课程决定练什么，代码迭代决定怎样练，技能库保存练成的行为。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>部署和学习都在持续环境交互中发生。若迁移到新世界，技能程序可以复用，物品、位置和资源状态仍要从新环境重新读取。</p>",
+      "formulas": "<p>Voyager 以程序与提示规则为主，原文没有给出一套可微的技能学习损失。下面按第2.1—2.3节写成教学形式化，用来解释检索与入库条件。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><h3>检索相关技能 · 按第2.2节形式化</h3><div class=\"equation\">R<sub>t</sub> = TopK<sub>s∈S<sub>t</sub></sub> sim( Embed(query<sub>t</sub>), Embed(desc(s)) )</div><p>query结合任务计划建议与环境反馈，按描述的嵌入相似度找技能。原文每次检索前5项，sim在此泛指所用向量检索的匹配分，不预设所有实现都采用同一种距离。</p><h3>程序修订 · 按第2.3节形式化</h3><div class=\"equation\">code<sub>t,r+1</sub> = Generate( goal<sub>t</sub>, state, R<sub>t</sub>, code<sub>t,r</sub>, feedback, errors, critique )</div><p>同一目标内的第r次程序被实际运行后，资源反馈、解释器报错和自验证意见共同进入下一次生成。已有技能提供可调用能力，不只是示范文章。</p><h3>成功入库 · 按技能库准入规则形式化</h3><div class=\"equation\">S<sub>t+1</sub> = S<sub>t</sub> ∪ { (desc(code),code) }，当 Verify(goal,state) = 成功</div><p>只有经任务成功判定的程序进入新技能库。未通过时继续受限修订或报告失败，不应把所有生成过的代码都当成掌握的技能。</p><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>S、s、R</td><td>技能库、单项技能、本次检索结果。</td></tr><tr><td>desc、Embed、sim</td><td>技能描述、文本嵌入、相似性评分。</td></tr><tr><td>t、r</td><td>不同目标的序号、同一目标内的修订序号。</td></tr><tr><td>goal、state、Verify</td><td>当前目标、观察到的环境状态、任务完成判断。</td></tr><tr><td>TopK、K、query</td><td>按匹配分取前K项、检索数量、由任务计划建议和环境反馈组成的查询，原文K为5。</td></tr><tr><td>code、Generate、feedback、errors、critique</td><td>当前程序、模型代码生成操作、环境反馈、解释器错误、自验证角色的改进意见。</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>若库里有“采木头”和“制作木镐”，新目标需要挖石头，可先检索并组合它们。生成代码缺少木板时，环境反馈促使修订。只有确认目标完成，才能把新的挖石程序视为已验证技能。</p></div>",
+      "conclusions": "<ol><li><b>方法机制</b>课程、反馈驱动的代码迭代和可执行技能库相互支持，改变的是外部技能与上下文。</li><li><b>作者实测</b>论文报告的3.3倍不同物品、2.3倍探索距离等结果反映特定Minecraft设置中的探索能力。<a class=\"cite\" href=\"#s-project\">[2]</a></li><li><b>适用边界</b>向量相似不保证技能适用，成功程序还依赖API、环境版本及先决资源。</li><li><b>本文判断</b>迁移到办公任务时，应先构造少量可执行、可核验的技能，再研究组合，不能只换一套文字提示就称完整复现。</li></ol>"
+    }
+  },
+  {
+    "id": "promptbreeder",
+    "title": "Promptbreeder",
+    "subtitle": "同时改做题的提示，也改负责“怎样改提示”的提示",
+    "year": 2023,
+    "category": "改进方法本身",
+    "lead": "一条提示负责做题，另一条提示负责产生它的变体。Promptbreeder 让两类提示一起演化，尝试把“更会改进”也变成可优化的对象。",
+    "selection": "早期显式自指式提示优化代表，帮助区分改进产物与改进搜索方式。2023 年发布预印本，2024 年发表于 ICML。",
+    "sections": [
+      {
+        "id": "problem",
+        "title": "为什么一直改句子，仍可能只在原地打转",
+        "html": "<p>若每次都要求“换个说法”，模型可能只产出近义句。Promptbreeder 将改变写法的要求也看成可搜索的文本。任务提示负责让模型解决问题，变异提示负责让模型改写任务提示。后者好不好，要通过它产出的新提示能否做题来判断。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><p>这个区别在研究 RSI 时很重要。一个更好的月报模板是产物，一套更容易发现漏读退款表的方法是优化方式。前者有效，仍不足以证明后者在未知问题上更会搜索。</p>"
+      },
+      {
+        "id": "mechanism",
+        "title": "一组候选怎样产生下一代",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>初始化种群</b><p>每个单元带有任务提示与变异提示。</p></div><div class=\"step\"><b>训练集测分</b><p>实际做题，计算候选的适应度。</p></div><div class=\"step\"><b>成对竞争</b><p>抽取两个单元，以较优者生成后代。</p></div><div class=\"step\"><b>发生变异</b><p>可改任务提示，也可改变异提示，再替换较弱者。</p></div></div><figcaption>图 1　Promptbreeder 的演化主线，根据第 3 节简化。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>原文用多类算子产生后代，包括直接改写、参考种群或谱系、改写变异提示、从成功解法反推提示，以及交叉与示例整理。其共同作用是保持探索方式多样。每一次改变最终都需通过后续任务分数检验。<a class=\"cite\" href=\"#s-paper\">[1]</a></p>"
+      },
+      {
+        "id": "example",
+        "title": "任务指令和改写指令分别长什么样",
+        "html": "<p>以下月报案例为虚构。某单元的任务提示是“分别汇总收款和退款”，变异提示是“让步骤更明确”。它的后代也许加上“先按订单号关联”。另一个单元的变异提示是“寻找输入缺失造成的失败”，更可能产生“先确认需要的所有表均已读取”。</p><div class=\"table-wrap\"><table><thead><tr><th>可变对象</th><th>教学例子</th><th>作用对象</th></tr></thead><tbody><tr><td>任务提示 P</td><td>先关联，再汇总净额</td><td>直接指导执行者</td></tr><tr><td>变异提示 M</td><td>优先检查数据来源是否缺失</td><td>指导怎样修改 P</td></tr><tr><td>更上一层的固定要求</td><td>改进这条变异提示</td><td>产生新的 M</td></tr></tbody></table></div><p>若 M 被改成“先定位数据依赖，再改一处”，它不直接计算 140 元，却可能更稳定地产生好 P。要证明它改善了搜索，应让旧 M 与新 M 从相同起点、在新报表族上各搜索一轮，再比较找到的最终版本。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "第二层的好坏通过第一层体现",
+        "html": "<figure><div class=\"comparison\"><div><p>只改任务提示<br><b>P → 新 P</b><br>找到一句更有效的话。</p></div><div><p>同时改变异提示<br><b>M → 新 M → 新 P</b><br>尝试让后续改写更容易有效。</p></div></div><figcaption>图 2　变异提示的收益是间接的，不能只按文字质量判断。</figcaption></figure><p>这是一种外部文本状态的递归。模型底层权重、评分目标和外部演化规则仍由实验固定。系统能改某些改进方法，不意味着它能任意重写全部约束，更不意味着会无限加速。</p><pre><code>population = initialize_task_and_mutation_prompts()\nrepeat within declared_evolution_budget\n    a, b = sample_two_units(population)\n    winner, loser = compare_training_fitness(a, b)\n    operator = sample_declared_mutation_operator()\n    child = mutate(winner, operator)\n    evaluate_and_record(child)\n    replace(loser, child)\nfreeze(selected_task_prompt)</code></pre><p>该示意省略原文两阶段任务提示、少样本示例列表与具体算子细节。它展示的是成对竞争及两层可变文本，没有替代论文完整实现。</p>"
+      },
+      {
+        "id": "evidence",
+        "title": "搜索后分数提升，还需看搜索量",
+        "html": "<p>论文表 1 的 PaLM 2-L 零样本 GSM8K 结果中，Promptbreeder 为 83.9%，所列 OPRO 为 80.2%，PS+ 为 60.5%。不同方法的生成过程及历史结果来源需要一起看，不能从一张最终表推断它们用了相同搜索预算。原文通常使用 50 个演化单元、多代演化。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><p>正式发表页面确认论文收录于 ICML 2024。发表年份与预印本年份分开记。本文没有执行该系统，未验证特定开源复现与作者实验逐字节一致。<a class=\"cite\" href=\"#s-publication\">[2]</a></p>"
+      },
+      {
+        "id": "limits",
+        "title": "归因困难会随层数增加",
+        "html": "<p>任务提示、变异提示、示例内容和种群选择一起变化，最终成绩上涨可能只来自搜索次数更多。种群里长期领先者还可能在训练题上占便宜，却没有一般价值。</p><p>另一问题是谱系丢失。如果只保留冠军文字，就无法知道是哪种变异有效、花了多少失败试探。每个后代应关联父代、算子、内容和实际分数，避免把一条幸运长链误认成普遍规律。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "先做一个小而可解释的双层实验",
+        "html": "<p>可以只保留任务提示和变异提示两个槽，固定其他条件。设三组，普通近义改写、固定的诊断式变异、允许变异提示自改。三组有相同总执行预算与候选数量，所有分支和失败保留。</p><p>先在开发题上生成并冻结变异提示，再到未见题族进行新的优化过程。评价既看找到的交付质量，也看找到它需要多少提案和验证。此方案是对机制的研究建议，删减算子后的版本应称作简化适配。</p>"
+      },
+      {
+        "id": "future",
+        "title": "检验“更会搜索”能否迁移",
+        "html": "<p>最关键的问题是新变异提示能否帮助处理不同错误。可以按读取、计算、工具使用三个故障族分开训练与测试，避免同一类错误在两边重复出现。</p><p>还可研究保持多样性与快速淘汰的平衡。多样性过低容易只剩同义句，多样性过高又把预算花在明显差方案上。应在相同支出下比较，报告全部未成功的搜索，而非只展示最漂亮的后代。</p>"
+      }
+    ],
+    "sources": [
+      {
+        "id": "paper",
+        "title": "Promptbreeder 原论文",
+        "url": "https://arxiv.org/html/2309.16797",
+        "locator": "第 3 节及图 1—2，第 4—5 节，表 1，附录的算子与消融"
+      },
+      {
+        "id": "publication",
+        "title": "ICML 2024 正式发表记录",
+        "url": "https://proceedings.mlr.press/v235/fernando24a.html",
+        "locator": "作者、正式发表年份与论文 PDF 入口"
+      }
+    ],
+    "related": [
+      "ape",
+      "opro",
+      "harness2"
+    ],
+    "technical": {
+      "summary": "Promptbreeder 共同演化做题提示和生成其变体的提示，通过任务表现筛选改进路线。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>初始资源</b><p>领域描述、思考风格与初始变异提示。</p></div><div class=\"arch-node\"><b>演化种群</b><p>每个单元绑定任务提示和变异提示，可附正确解题示范。</p></div></div><div class=\"arch-arrow\">训练成绩决定父代选择，种群保存多条路线</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>做题与适应度评估</b><p>执行任务提示，在训练小批次计算表现。</p></div><div class=\"arch-node\"><b>二元锦标赛</b><p>抽两个单元，选更强父代并替换较弱者。</p></div></div><div class=\"arch-arrow\">单次繁殖采用一个变异算子，改动后继续评价</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>任务提示变异器</b><p>LLM按变异提示改写任务提示。</p></div><div class=\"arch-node\"><b>变异提示的变异器</b><p>LLM按超变异提示改写“怎样改提示”。</p></div></div><figcaption>架构图　两类提示绑定在演化单元里，原论文常用两个顺序执行的任务提示。第二层的价值仍通过所生成的任务解表现出来。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>跨代保留种群和候选适应度，部署时使用选定任务提示。搜索期的变异提示和超变异提示一般属于优化器，不能把它们都算成每次解题必须调用的角色。</p>",
+      "formulas": "<p>原论文第3节直接写出两层提示变异，以下用⊕表示原文字符串加号。锦标赛和适应度则依其过程做显式改写。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><h3>两层变异 · 原文第3节关系式</h3><div class=\"equation\"><div class=\"eq-line\">P′ = LLM(M ⊕ P)</div><div class=\"eq-line\">M′ = LLM(H ⊕ M)</div></div><p>P是做题提示，M告诉模型怎样生成P的变体，H再规定怎样生成M的变体。式子只描述两层变异的核心关系，完整系统还包含其他算子，并非每次都同时执行两条。</p><h3>训练适应度 · 按小批次评估形式化</h3><div class=\"equation\">F(u) = (1/n) Σ<sub>i=1…n</sub> 𝟙[ Correct(Execute(P<sub>u</sub>,x<sub>i</sub>), y<sub>i</sub>) ]</div><p>一个演化单元可含两条顺序作用的任务提示，Execute表示整套提示策略产生最终答案。不能把两条提示分别评分后简单相加。</p><h3>锦标赛替换 · 按第3节改写</h3><div class=\"equation\"><div class=\"eq-line\">u<sub>win</sub> = arg max<sub>u∈{u<sub>a</sub>,u<sub>b</sub>}</sub> F(u)</div><div class=\"eq-line\">Population[loser] ← Mutate(u<sub>win</sub>)</div></div><p>随机取两个单元，用更强者的变体替换弱者。这个繁殖操作不要求子代立刻超过父代，所以每一代的全部个体成绩未必单调上涨。</p><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>P、M、H</td><td>任务提示、变异提示、超变异提示。</td></tr><tr><td>u、P<sub>u</sub>、F</td><td>演化单元、其任务提示策略、训练适应度。</td></tr><tr><td>n、x<sub>i</sub>、y<sub>i</sub></td><td>评估批次大小、输入和参考答案。</td></tr><tr><td>Population、Mutate、LLM</td><td>种群、抽取到的变异算子、固定语言模型的生成调用。</td></tr><tr><td>u<sub>a</sub>、u<sub>b</sub>、u<sub>win</sub>、loser</td><td>抽中的两个演化单元、其中胜出的父代、被子代替换的位置。</td></tr><tr><td>Execute、Correct、i、𝟙[·]</td><td>执行整套任务提示、正确性判定、样本索引、条件指示函数。</td></tr><tr><td>⊕、Σ、arg max</td><td>文本拼接、求和、选取适应度最大者。</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>A单元在同一批题的得分为0.80，B为0.65。A获胜后，它的一条提示被改写，所得A′替换B。即使A′后来只得0.72，这仍是一次合法探索，不能把替换动作当成子代已提分。</p></div>",
+      "conclusions": "<ol><li><b>方法机制</b>把“怎样生成修改”也变成可变化的提示，形成两层自然语言搜索。</li><li><b>作者实测</b>论文表1的指定GSM8K设置报告83.9%，该最终值应连同模型、候选数量和演化预算一起理解。<a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b>最终高分不能单独证明第二层演化贡献了多少，种群规模和算子多样性也会改变搜索成本。</li><li><b>本文判断</b>要测“更会改进”能否迁移，应把改进提示冻结，让它在未见任务和等预算下产生新候选，再和固定变异提示比较。</li></ol>"
+    }
+  },
+  {
+    "id": "reasoningbank",
+    "title": "ReasoningBank",
+    "subtitle": "把成功与失败都提炼成下次能用的推理经验",
+    "year": 2025,
+    "category": "经验与记忆",
+    "lead": "整段轨迹太长，只保存成功流程又会漏掉失败教训。ReasoningBank 将两者都提炼成结构化记忆，新任务先检索相关经验，结束后再补充。",
+    "selection": "成功与失败共同驱动记忆演化的代表，适合理解经验抽象、检索适用性及测试期持续学习。",
+    "sections": [
+      {
+        "id": "problem",
+        "title": "历史很丰富，为什么仍会重复犯错",
+        "html": "<p>一个智能体可能做过很多次对账，却每次都要重新发现“总金额相同不代表订单匹配”。把原始对话全部放回提示，会带入无关路径与临时数据。ReasoningBank 选择保存更高层的推理提示，把经验变成能在以后检索的条目。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><p>它同时看成功和失败。成功告诉我们哪些做法在当时有效，失败帮助提出应该警惕什么。两种材料都需要抽象，不能把某次实际金额、某个用户隐私或某道题答案变成全局经验。</p>"
+      },
+      {
+        "id": "mechanism",
+        "title": "检索、执行、提炼，再加入库",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>检索相关记忆</b><p>用当前任务找若干相似经验。</p></div><div class=\"step\"><b>带记忆执行</b><p>将取出的经验放进执行上下文。</p></div><div class=\"step\"><b>自判成败</b><p>模型依据任务与轨迹给出代理判断。</p></div><div class=\"step\"><b>提炼并存储</b><p>生成标题、描述、内容三部分的新条目。</p></div></div><figcaption>图 1　ReasoningBank 的记忆闭环，根据第 3.2 节简化。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>原文按语义向量检索，基本记忆合并采用追加。这里没有为每次新增条目设置全库严格提分门槛。官方仓库提供网页与软件工程场景的代码入口，具体执行环境也会影响经验内容。<a class=\"cite\" href=\"#s-code\">[2]</a></p>"
+      },
+      {
+        "id": "example",
+        "title": "同一类账务错误，分别留下正面与反面知识",
+        "html": "<p>以下教学内容虚构。任务甲用总额匹配，恰好两个订单金额相同，退款被关联到错误订单。任务乙先确认订单号，再检查一对多退款，计算成功。提炼时不保留订单 A123 的退款金额，只保留匹配依据和核验方法。</p><div class=\"table-wrap\"><table><thead><tr><th>条目字段</th><th>教学内容</th></tr></thead><tbody><tr><td>标题</td><td>金额相同不代表同一订单</td></tr><tr><td>描述</td><td>关联退款优先使用稳定标识，再核对总额</td></tr><tr><td>内容</td><td>检查订单号唯一性。若一笔订单对应多次退款，先聚合退款再合并。无法确认键时说明歧义。</td></tr></tbody></table></div><p>遇到工资表时，表面也有金额与编号，但上述退款规则未必适用。检索回来后仍需要核对触发条件。经验越抽象越容易迁移，也越可能失去关键例外，不能只追求短。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "从过程到经验，再从经验到行动",
+        "html": "<figure><div class=\"comparison\"><div><p>原始记录<br><b>某次用了几条命令，哪一行报错。</b><br>信息完整但与新任务距离远。</p></div><div><p>推理记忆<br><b>何时该先确认关联键，为什么不能只比金额。</b><br>更便于迁移，但依赖提炼正确。</p></div></div><figcaption>图 2　从具体经历保留决策依据，例子为教学概括。</figcaption></figure><p>它改变新任务的输入信息。记忆若相关，能缩短重新摸索的路程。若判断错误或检索错配，就可能让旧错误更快扩散。所谓自判成功仍是代理信号，只有独立验收才能确认交付正确。</p><pre><code>bank = initial_authorized_memories\nfor task in declared_task_stream\n    hints = retrieve(bank, task)\n    trajectory = actor(task, hints)\n    status = self_judge(task, trajectory)\n    items = extract_reasoning_items(task, trajectory, status)\n    append(bank, items)\n    record_loaded_items_and_outcome(task)</code></pre><p>伪代码展示基础流式版本，省略向量检索配置。任务顺序改变会改变后续记忆，因此在线实验要固定顺序并记录每题所用库版本。</p>"
+      },
+      {
+        "id": "evidence",
+        "title": "提高了成功率，也要读懂在线设置",
+        "html": "<p>当前论文表 1 的 WebArena、Gemini-2.5-flash 设置中，无记忆总体成功率为 40.5%、平均 9.7 步。ReasoningBank 为 48.8%、8.3 步。表 2 的 SWE-Bench-Verified 同模型解决率为 34.2% 到 38.8%。这两类任务分开评价。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><p>原文的 MaTTS 又增加同题的并行轨迹或连续修订，让不同尝试互相对照后提炼记忆。它引入额外计算，因此 MaTTS 的最终结果与基础记忆版不能混成一个零成本收益。<a class=\"cite\" href=\"#s-paper\">[1]</a></p>"
+      },
+      {
+        "id": "limits",
+        "title": "记忆会学习，评测边界也会跟着移动",
+        "html": "<p>若测试题做完后立即把经验留给下一题，后面的任务已经处于不同状态。这是在线学习设计的一部分，却不能同冻结记忆的一次性测试混报。题目同族重复时，收益也可能主要来自近重复迁移。</p><p>自判错误会污染库，单纯追加会产生过时或冲突条目。记忆越多还可能检索到更相似但不适用的旧策略。没有命中不能断言没有相关经验，命中也不能证明执行者实际遵循。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "给每条经验保留适用范围与证据",
+        "html": "<p>建议将条目与授权来源事件关联，明确触发条件、反例和版本。先比较无记忆、原轨迹摘要、成功流程记忆、成败推理记忆四组。保持相同材料范围、检索预算和输入长度，避免最后一组只是获得更多上下文。</p><p>若研究冻结后的泛化，训练后导出只读库，再在未见任务上新执行。若研究在线学习，固定任务顺序并报告每个时间段效果，原成功题另做回归。成本要包含提炼、向量检索、额外输入及多次尝试。</p>"
+      },
+      {
+        "id": "future",
+        "title": "让失败经验也接受后续证伪",
+        "html": "<p>可以让每条记忆带一个可被推翻的判断，再跟踪未来执行是否支持它。多次冲突时尝试收紧触发条件或暂停使用，而非永久追加一条相反规则。</p><p>还可把检索与内容分别评估。固定同一批记忆，只换检索方法，观察错配率。再固定命中条目，只换提炼方式，观察行动和交付。这样才能知道瓶颈是记错了、找错了，还是读了没照做。</p>"
+      }
+    ],
+    "sources": [
+      {
+        "id": "paper",
+        "title": "ReasoningBank 原论文",
+        "url": "https://arxiv.org/html/2509.25140",
+        "locator": "第 3.2—3.3 节及图 2—3，第 4 节表 1—2，当前 HTML 对应 v2"
+      },
+      {
+        "id": "code",
+        "title": "Google Research 官方 ReasoningBank 实现",
+        "url": "https://github.com/google-research/reasoning-bank",
+        "locator": "README、WebArena 和 SWE-Bench 目录，检索、提炼与存储入口"
+      }
+    ],
+    "related": [
+      "reflexion",
+      "awm",
+      "ace"
+    ],
+    "technical": {
+      "summary": "ReasoningBank 从成功和失败轨迹提炼可迁移的推理记忆，检索后指导新任务并在完成后继续更新。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>新任务与当前上下文</b><p>只提供现在已揭示的任务信息。</p></div><div class=\"arch-node\"><b>ReasoningBank记忆库</b><p>每项包含标题、描述和具体推理策略。</p></div></div><div class=\"arch-arrow\">检索结果影响执行，当前任务完成后才生成新记忆</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>嵌入检索器</b><p>按当前任务检索相关记忆，加入系统指令。</p></div><div class=\"arch-node\"><b>执行智能体</b><p>带着记忆调用环境工具，形成轨迹和产物。</p></div></div><div class=\"arch-arrow\">记忆回到库，供后续任务检索</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>成败判断器</b><p>不读真值答案，用任务与轨迹产生代理信号。</p></div><div class=\"arch-node\"><b>经验提炼与汇入</b><p>对成功和失败采用不同提炼重点，把新条目加入库。</p></div></div><figcaption>架构图　按论文第3.2节组织。持久状态是结构化记忆，模型参数不变。原设定按任务流在线学习，记忆会随顺序变化。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>MaTTS扩展在执行侧增加同题并行轨迹或顺序自修订，再把这些证据交给提炼器。它属于增加经验来源的设置，不能和单轨迹版本的执行预算混为一谈。</p>",
+      "formulas": "<p>原文的主体以检索、提炼和简单追加规则为主。以下对第3.1—3.3节做教学形式化，明确可变状态，而不声称存在参数梯度或单调改进定理。<a class=\"cite\" href=\"#s-paper\">[1]</a></p><h3>检索与行动 · 按第3.1—3.2节改写</h3><div class=\"equation\"><div class=\"eq-line\">R<sub>t</sub> = TopK<sub>m∈M<sub>t</sub></sub> sim(Embed(q<sub>t</sub>),Embed(m))</div><div class=\"eq-line\">a<sub>j+1</sub> ∼ π<sub>L</sub>(· | o<sub>0:j</sub>,a<sub>0:j</sub>,R<sub>t</sub>,A)</div></div><p>当前任务先检索，再把记忆加入模型上下文。t是任务序号，j是该任务里的动作步。相似性检索提供相关性候选，不自动认证记忆正确。</p><h3>成败信号与记忆更新 · 按第3.2节改写</h3><div class=\"equation\"><div class=\"eq-line\">z<sub>t</sub> = Judge(q<sub>t</sub>,τ<sub>t</sub>)</div><div class=\"eq-line\">I<sub>t</sub> = Extract(q<sub>t</sub>,τ<sub>t</sub>,z<sub>t</sub>)</div><div class=\"eq-line\">M<sub>t+1</sub> = M<sub>t</sub> ⊕ I<sub>t</sub></div></div><p>Judge给出无真值参照的成功或失败代理标签。提炼器由此分别总结有效策略或应避开的陷阱，原文基础合并采用简单加入条目。这里⊕是向库追加，不表示把原始轨迹全文贴进提示。</p><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>M、m、R</td><td>记忆库、单条记忆、本次检索结果。</td></tr><tr><td>q、τ、z、I</td><td>当前任务、执行轨迹、代理成败标签、新提炼条目。</td></tr><tr><td>L、A、π</td><td>固定语言模型、允许动作空间、带记忆的策略。</td></tr><tr><td>t、j、K</td><td>任务序号、任务内动作步、检索条目数。</td></tr><tr><td>TopK、Embed、sim</td><td>按匹配分取前K项、文本嵌入、向量相似性评分。</td></tr><tr><td>a、o、Judge、Extract</td><td>动作、环境观察、成败代理判断、结构化记忆提炼。</td></tr><tr><td>∼、⊕</td><td>从模型策略采样、把新条目加入记忆库。</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>库中有8条经验，新题检索最相关的2条。执行被判失败后，提炼出“先核实退款是否已冲销”1条，新库变为9条。数量增加只说明完成了追加，并不说明新条目正确或已改善下一题。</p></div>",
+      "conclusions": "<ol><li><b>方法机制</b>把原始经历压成标题、描述与内容，成功与失败都可以贡献可检索的推理经验。</li><li><b>作者实测</b>本文效果章节所引WebArena和SWE-Bench-Verified结果支持特定在线任务流里的收益，MaTTS的额外尝试需另外计费。<a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b>代理裁判会误判，任务顺序影响记忆，正在更新的测试流与冻结技能后的独立评估是不同设计。</li><li><b>本文判断</b>应保留经验的来源、适用范围和反例，再通过新任务检查记忆被检索、被采用以及真正改善交付的程度。</li></ol>"
+    }
+  }
+]

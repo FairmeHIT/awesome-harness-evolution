@@ -1,0 +1,2054 @@
+[
+  {
+    "id": "live-swe-agent",
+    "title": "Live-SWE-agent",
+    "subtitle": "在解决问题的途中，为自己制造更顺手的工具",
+    "year": 2025,
+    "category": "任务内工具扩展",
+    "lead": "Live-SWE-agent 在处理当前软件问题时创建并使用新工具，让运行中的能力随任务障碍扩展。",
+    "selection": "它把改进放在当前任务内部，适合理解临时工具扩展与持久跨任务演化的区别。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "为什么需要这种方法",
+        "html": "<p>一个代码仓库可能很大，而执行者最初只有通用命令。反复搜索同一片代码、逐文件处理相同操作，会占据很多动作轮次。预先为所有项目写好专用工具又很难。</p><p>这篇工作从极简的Bash式运行环境出发，让执行者遇到具体障碍时构建可执行工具。新增能力直接服务当前问题，是否在未来题目中留用是另一项实验。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "mechanism",
+        "title": "核心机制怎样工作",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>发现阻力</b><p>从现有工具返回和代码结构中判断哪些重复操作值得封装。</p></div><div class=\"step\"><b>写出工具</b><p>创建一个能执行具体操作的脚本或函数，并实际调用检查接口。</p></div><div class=\"step\"><b>继续解决</b><p>用新工具搜集信息或验证补丁，最终仍交付目标仓库的修复。</p></div></div><figcaption>方法流程按原文机制整理，具体实现配置以选定版本为准。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>工具的价值取决于它能否缩短有效的信息获取路径。封装命令并不会自动增加知识，错误的假设也能被快速执行。</p><p>这里没有给任务主循环换一套训练策略。主要变化发生在执行中可用的工具能力，模型权重保持固定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "example",
+        "title": "用一个虚构案例走一遍",
+        "html": "<p>虚构案例中，需要找出三个模块里调用旧接口的位置。普通逐文件搜索返回很多不相关匹配，执行者写一个只提取目标调用上下文的脚本。</p><div class=\"table-wrap\"><table><thead><tr><th>观察与操作</th><th>教学过程</th></tr></thead><tbody><tr><td>先试通用命令</td><td>检查搜索结果为何过多，确认函数名和路径范围。</td></tr><tr><td>封装提取工具</td><td>把匹配、上下文截取和去重集中成一个脚本，在几个文件上试跑。</td></tr><tr><td>用它修复与复验</td><td>根据精简证据修改调用，再运行仓库允许的检查。</td></tr></tbody></table></div><figure><div class=\"comparison\"><div><b>需要警惕的做法</b><p>工具只是打印出更多结果，增加了读取成本。</p></div><div><b>对应机制的做法</b><p>工具保留了必要调用关系，帮助执行者定位实际改动位置。</p></div></div><figcaption>教学类比，非论文新增实验。案例中的数字、文件和行为均不构成实测证据。</figcaption></figure><p>这个例子只解释方法怎样利用信息和改变状态。是否改善真实任务，需要在相同初态、模型和资源边界下重新执行。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "原理与简化伪代码",
+        "html": "<p>改进载体是可执行工具。工具设计和使用都发生在同一次求解里，反馈来自实际调用。它与先离线优化、再冻结部署的技能训练有不同的成本归属。</p><pre><code>初始化极简工具环境\n在本题动作预算内读取问题并操作仓库\n若现有命令不足以高效完成某类操作\n  生成辅助工具并做小范围调用检查\n通过原有运行入口使用新工具\n提交补丁及任务要求的验证结果</code></pre><p>以上为机制级教学伪代码，省略工程回执、环境恢复和错误处理。它不是完整复现程序，论文具体数据切分、门槛和预算仍需随实现固定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "results",
+        "title": "作者报告了什么效果",
+        "html": "<p>作者报告在SWE-bench Verified上的解决率为77.4%，SWE-Bench Pro为45.8%。两套题、仓库和难度不同，这两个数字不能组成同题前后对照。原文结果支持运行中工具创造的可行性，部署时还要对齐模型、权限和调用预算。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><p>评估时应同时查看原版、简单强对照、选择过程和总预算。开发集中的最高分存在择优偏差，模型、题集、权限或评分变化后，不能拼接前后成绩。本篇没有独立运行该算法。</p>"
+      },
+      {
+        "id": "limits",
+        "title": "适用边界与失败方式",
+        "html": "<ol><li>生成的工具可能把错误匹配规则固化，比逐步阅读更难发现漏项。</li><li>造工具本身消耗时间，简单问题可能直接用原命令更快。</li><li>若工具依赖特定仓库结构，跨题保存后可能失效。</li></ol><p>缺失轨迹或评分应保留未知。工具执行错误、用户任务失败和基础设施故障是不同状态，不能自动用同一个零分替代。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "怎样做一项可解释的小实验",
+        "html": "<ol><li>先选确实存在重复操作的授权开发任务，保留不造工具的原版和等预算直接重试对照。</li><li>记录工具源码、创建与第一次调用的事件，以及它实际减少了哪些工作。</li><li>最终只比较相同初态下的交付与总调用成本，临时工具不自动安装到生产环境。</li></ol>"
+      },
+      {
+        "id": "future",
+        "title": "下一步研究什么",
+        "html": "<p>怎样预测造工具的回本点，避免在简单任务上过度封装。</p><p>怎样从单次临时工具中筛选出经过跨任务验证的持久技能。</p><p>研究方向应落实为能证伪的对照。预先说明什么结果支持保留方法，什么结果说明简单方案已经足够，并把负结果和实际开销一起报告。</p>"
+      }
+    ],
+    "technical": {
+      "summary": "Live-SWE-agent 在处理当前软件问题时创建并使用新工具，让运行中的能力随任务障碍扩展。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>当前输入</b><p>代码仓库、问题描述与环境反馈。</p></div></div><div class=\"arch-arrow\">↓ 输入与允许反馈进入工作模块</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>运行中能力</b><p>原有命令与本题临时创建的工具。</p></div></div><div class=\"arch-arrow\">↓ 经过检查的资产或结果进入下一阶段</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>交付边界</b><p>本题补丁与验证记录，不默认把全部新工具加入全局技能库。</p></div></div><figcaption>整体架构按职责与状态边界重绘，区别于逐步操作流程。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>改进载体是可执行工具。工具设计和使用都发生在同一次求解里，反馈来自实际调用。它与先离线优化、再冻结部署的技能训练有不同的成本归属。</p>",
+      "formulas": "<p>下面逐项注明原文关系、按方法改写或教学形式化。公式用于说明方法的目标、状态和选择规则，不代表存在全局最优或单调进步保证。</p><h3>按方法机制的教学形式化</h3><div class=\"equation\">T<sub>t+1</sub> = T<sub>t</sub> ∪ {u<sub>t</sub>}</div><p>T是本次会话可调用能力，u是新创建工具。这个集合式不表示未经测试的工具就应被信任。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><h3>动作条件的教学形式化</h3><div class=\"equation\">a<sub>t</sub> ∼ π<sub>M</sub>(· | q, h<sub>t</sub>, T<sub>t</sub>)</div><p>模型固定，可用工具与历史改变了下一动作的上下文，不是在更新模型参数。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>T，u</td><td>当前工具集合与新工具</td></tr><tr><td>a，q，h</td><td>动作、问题和执行历史</td></tr><tr><td>M，π，t</td><td>固定模型、动作策略与任务内步数</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>若原先有3类通用操作，本题创建1个提取脚本，集合中出现第4个可用能力。调用次数是否减少、交付是否更好，需要同预算新执行来测，不能由集合变大直接推出。</p></div>",
+      "conclusions": "<ol><li><b>机制结论</b><p>机制上允许在任务中扩展可执行能力，主循环和模型保持固定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>证据结论</b><p>作者结果覆盖两套软件工程题集，数字应留在各自实验条件中。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b><p>临时工具的本题收益与跨题复用价值需要分开验证。</p></li></ol>"
+    },
+    "sources": [
+      {
+        "id": "paper",
+        "title": "Live-SWE-agent · 原论文全文",
+        "url": "https://arxiv.org/html/2511.13646",
+        "locator": "方法与算法部分、主要实验及限制，本文于2026年12月13日读取。公式具体章节或式号在正文标明。"
+      },
+      {
+        "id": "public",
+        "title": "作者关联代码或实现入口",
+        "url": "https://github.com/OpenAutoCoder/live-swe-agent",
+        "locator": "仅用于查阅实现与发布范围，开源/代码状态和许可证以页首核对记录为准，未安装复现。"
+      }
+    ],
+    "related": [
+      "voyager",
+      "agentoptimizer",
+      "sica"
+    ]
+  },
+  {
+    "id": "evo-harness",
+    "title": "Evo-Harness",
+    "subtitle": "把一次性的执行上下文编译成下一题能用的技能",
+    "year": 2026,
+    "category": "经验与记忆",
+    "lead": "Evo-Harness 将任务轨迹反思成带触发条件的经验，再编辑可复用技能并按预算注入后续任务。",
+    "selection": "代表跨任务在线学习的上下文编译路线，适合追问什么信息应该留下以及留下多少。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "为什么需要这种方法",
+        "html": "<p>原始轨迹保留了大量临时信息，检索整段历史容易把订单号、路径和试错一并带到新题。只存一句泛泛教训，又可能失去真正有用的操作条件。</p><p>Evo-Harness把一次任务的上下文提炼成结构化指导。工作目标不是让同一道题无限重试，而是让后续不同任务获得经过整理的经验。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "mechanism",
+        "title": "核心机制怎样工作",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>选择并注入</b><p>从当前指导库中选择小部分与新任务有关的条目，受注入预算限制。</p></div><div class=\"step\"><b>执行后反思</b><p>把输入、过程、输出与允许反馈整理成教训、触发条件、证据和适用范围。</p></div><div class=\"step\"><b>编辑库</b><p>综合一批反思来更新指导条目，再用于后续批次。</p></div></div><figcaption>方法流程按原文机制整理，具体实现配置以选定版本为准。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>条目需要写清什么时候用，而非只写“应该更仔细”。同一条经验如果在不适用的任务上被注入，可能增加干扰。</p><p>库更新发生在任务批次之间。评价连续任务时，题序和批次边界是方法的一部分，不能把累积后的成绩视为所有题独立同条件执行。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "example",
+        "title": "用一个虚构案例走一遍",
+        "html": "<p>虚构案例先遇到一份退款表，随后遇到合同附件检查。前一题的具体金额没有迁移价值，输入覆盖检查却可能迁移。</p><div class=\"table-wrap\"><table><thead><tr><th>观察与操作</th><th>教学过程</th></tr></thead><tbody><tr><td>前题观察</td><td>报告遗漏了附表，轨迹显示只打开主文件。</td></tr><tr><td>编译经验</td><td>保存“多交付物任务开始前核对输入覆盖”，附漏读证据和适用条件。</td></tr><tr><td>后题触发</td><td>合同要求参考附件时才注入该经验，不注入退款计算规则。</td></tr></tbody></table></div><figure><div class=\"comparison\"><div><b>需要警惕的做法</b><p>把前题整份退款计算记录贴入合同上下文，相关信息难找。</p></div><div><b>对应机制的做法</b><p>注入一条带适用条件的输入覆盖策略，保留足够证据供理解。</p></div></div><figcaption>教学类比，非论文新增实验。案例中的数字、文件和行为均不构成实测证据。</figcaption></figure><p>这个例子只解释方法怎样利用信息和改变状态。是否改善真实任务，需要在相同初态、模型和资源边界下重新执行。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "原理与简化伪代码",
+        "html": "<p>论文将指导条目作为冻结执行模型之外的状态，控制其检索与注入预算。反思提供候选知识，演化器决定如何合入已有库，两者承担不同职责。</p><pre><code>对每个任务批次\n  依据任务选择不超过b条现有指导\n  注入后执行，保存允许使用的轨迹与反馈\n  对本批每次执行提炼结构化反思\n  演化器综合本批反思形成库编辑\n  发布下一批使用的指导库</code></pre><p>以上为机制级教学伪代码，省略工程回执、环境恢复和错误处理。它不是完整复现程序，论文具体数据切分、门槛和预算仍需随实现固定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "results",
+        "title": "作者报告了什么效果",
+        "html": "<p>论文在五个现实任务基准中研究一次经验的技能编译和连续任务积累。它同时比较不同反馈与演化组织。结论应结合流式设置理解，不能把后续任务已经读过的经验视作零信息起点。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><p>评估时应同时查看原版、简单强对照、选择过程和总预算。开发集中的最高分存在择优偏差，模型、题集、权限或评分变化后，不能拼接前后成绩。本篇没有独立运行该算法。</p>"
+      },
+      {
+        "id": "limits",
+        "title": "适用边界与失败方式",
+        "html": "<ol><li>一次失败可能来自偶发环境错误，编译成永久规则会误导后续任务。</li><li>检索触发不准时，正确条目也会在错误时机被调用。</li><li>连续流中旧题信息可能泄漏到近重复任务，需按题族分析迁移。</li></ol><p>缺失轨迹或评分应保留未知。工具执行错误、用户任务失败和基础设施故障是不同状态，不能自动用同一个零分替代。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "怎样做一项可解释的小实验",
+        "html": "<ol><li>固定任务批次、顺序和注入预算，比较无库、原始经验检索与编译条目。</li><li>给每条新增指导保存适用范围、证据和修改历史，另记未使用的条目。</li><li>在新题族流上重新运行，并单列早期成功任务是否退步。</li></ol>"
+      },
+      {
+        "id": "future",
+        "title": "下一步研究什么",
+        "html": "<p>如何主动删除不再适用的条目，而非把持续学习等同库持续增大。</p><p>如何区分“记住某题”与“学会某类信息处理步骤”。</p><p>研究方向应落实为能证伪的对照。预先说明什么结果支持保留方法，什么结果说明简单方案已经足够，并把负结果和实际开销一起报告。</p>"
+      }
+    ],
+    "technical": {
+      "summary": "Evo-Harness 将任务轨迹反思成带触发条件的经验，再编辑可复用技能并按预算注入后续任务。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>任务流与预算</b><p>按顺序到来的任务批次，以及每题最多注入的条目数。</p></div></div><div class=\"arch-arrow\">↓ 输入与允许反馈进入工作模块</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>执行者与编译器</b><p>固定模型完成任务，反思者提炼证据，演化者编辑指导库。</p></div></div><div class=\"arch-arrow\">↓ 经过检查的资产或结果进入下一阶段</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>跨批次状态</b><p>指导库持续存在，原始输出和评分材料按可见范围留在学习侧。</p></div></div><figcaption>整体架构按职责与状态边界重绘，区别于逐步操作流程。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>论文将指导条目作为冻结执行模型之外的状态，控制其检索与注入预算。反思提供候选知识，演化器决定如何合入已有库，两者承担不同职责。</p>",
+      "formulas": "<p>下面逐项注明原文关系、按方法改写或教学形式化。公式用于说明方法的目标、状态和选择规则，不代表存在全局最优或单调进步保证。</p><h3>原文§3.1式(2)的等价排版</h3><div class=\"equation\">S<sub>i,j</sub> = Select(x<sub>i,j</sub>, H<sub>i</sub>; b)，|S<sub>i,j</sub>| ≤ b</div><p>新题只能选有限条指导。预算约束的是注入数量，不直接等于token预算。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><h3>原文§3.2式(9)至(11)的合并写法</h3><div class=\"equation\">O<sub>i</sub> = Evolver(H<sub>i</sub>, R<sub>i</sub>)<br>H<sub>i+1</sub> = ApplyEdits(H<sub>i</sub>, O<sub>i</sub>)</div><p>R是本批反思集合，O是编辑操作。更新并非把所有反思无差别追加进提示。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>H，S，b</td><td>指导库、选中条目集合和注入数上限</td></tr><tr><td>x，i，j</td><td>任务输入、批次序号及批内任务序号</td></tr><tr><td>R，O</td><td>本批反思集合与库编辑操作</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>库里有12条指导，预算b=2，新题最多带2条。如果本批有3个失败都指向附件漏读，演化者可以整理成一条更清晰的通用条目。数量变化不等于已证明收益。</p></div>",
+      "conclusions": "<ol><li><b>机制结论</b><p>核心是将上下文编译成指导，不是重放前题完整解法。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>证据结论</b><p>作者实验研究流式积累，因此评价要保留状态与题序。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b><p>部署价值取决于条目质量和选用条件共同成立。</p></li></ol>"
+    },
+    "sources": [
+      {
+        "id": "paper",
+        "title": "Evo-Harness · 原论文全文",
+        "url": "https://arxiv.org/html/2608.15071",
+        "locator": "方法与算法部分、主要实验及限制，本文于2026年12月13日读取。公式具体章节或式号在正文标明。"
+      },
+      {
+        "id": "public",
+        "title": "作者关联代码或实现入口",
+        "url": "https://github.com/A-EVO-Lab/a-evolve/tree/release/evo-harness",
+        "locator": "仅用于查阅实现与发布范围，开源/代码状态和许可证以页首核对记录为准，未安装复现。"
+      }
+    ],
+    "related": [
+      "reasoningbank",
+      "ace",
+      "awm"
+    ]
+  },
+  {
+    "id": "transharness",
+    "title": "TransHarness",
+    "subtitle": "从成功与失败的差别里，抽取能换题使用的干预",
+    "year": 2026,
+    "category": "跨任务干预",
+    "lead": "TransHarness 把同题成败差异提炼为触发条件与指导，并经跨任务回放和独立筛选保留可迁移干预。",
+    "selection": "把干预有没有触发、触发后有没有帮助分开，直接对应实际加载与适用性的问题。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "为什么需要这种方法",
+        "html": "<p>看到一个失败案例，很容易写出只对这道题有效的提示。比如“先打开refund.xlsx”能修复一份月报，换文件名就失效。</p><p>该方法寻找同任务成功与失败的执行差别，把它整理成在某类上下文下才启动的干预策略。它关注目标分布上的实际收益，来源任务修好只是第一步。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "mechanism",
+        "title": "核心机制怎样工作",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>成败对照</b><p>比较同题过程，找到成功路径中有证据的关键决策。</p></div><div class=\"step\"><b>写条件与指导</b><p>把任务具体值剥离，绑定可观察触发条件和操作建议。</p></div><div class=\"step\"><b>回放与语义筛选</b><p>检查跨题作用范围、帮助与伤害，并排查依赖题目答案的特化。</p></div></div><figcaption>方法流程按原文机制整理，具体实现配置以选定版本为准。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>一条干预可能很有道理却很少触发，也可能频繁触发却误阻正常行为。把这两类问题分开，才知道应修条件还是修指导。</p><p>原始目标成功率越高，剩余可救回的失败越少。过宽的干预只要损害少量成功题，就可能抵销全部收益。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "example",
+        "title": "用一个虚构案例走一遍",
+        "html": "<p>虚构月报里，一次成功执行先确认退款是否已在主表冲销，失败执行看到退款列就直接再扣。</p><div class=\"table-wrap\"><table><thead><tr><th>观察与操作</th><th>教学过程</th></tr></thead><tbody><tr><td>定位分歧</td><td>成败都读到附件，差别在是否确认主表口径。</td></tr><tr><td>抽出条件</td><td>只有出现退款且净额口径不明时提示检查已冲销标识。</td></tr><tr><td>换题验证</td><td>在已冲销和未冲销的两类新报表上回放，防止重复扣款。</td></tr></tbody></table></div><figure><div class=\"comparison\"><div><b>需要警惕的做法</b><p>对每份报表强制再扣退款，修了漏扣题却伤害已冲销题。</p></div><div><b>对应机制的做法</b><p>仅在口径不清时核实状态，按核实结果决定后续动作。</p></div></div><figcaption>教学类比，非论文新增实验。案例中的数字、文件和行为均不构成实测证据。</figcaption></figure><p>这个例子只解释方法怎样利用信息和改变状态。是否改善真实任务，需要在相同初态、模型和资源边界下重新执行。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "原理与简化伪代码",
+        "html": "<p>论文把干预收益拆成激活率和激活后的净价值。触发覆盖和行为有效性都是分布相关量，来源任务上有效的触发条件未必在目标环境中出现。</p><pre><code>读取同题成功与失败过程\n提出带条件的候选干预\n在其他任务执行上下文中回放触发与作用\n检查帮助、伤害和语义可迁移性\n筛选后冻结干预集\n对目标任务新执行并报告收益和退化</code></pre><p>以上为机制级教学伪代码，省略工程回执、环境恢复和错误处理。它不是完整复现程序，论文具体数据切分、门槛和预算仍需随实现固定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "results",
+        "title": "作者报告了什么效果",
+        "html": "<p>作者使用300条来自目标测试分布之外的来源轨迹，在DeepSWE v1.1和Terminal-Bench 2.1报告相对最强基线增加2.4和5.6个百分点。此处是具体强基线与来源设置下的结果，不保证任意底模获得同等幅度。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><p>评估时应同时查看原版、简单强对照、选择过程和总预算。开发集中的最高分存在择优偏差，模型、题集、权限或评分变化后，不能拼接前后成绩。本篇没有独立运行该算法。</p>"
+      },
+      {
+        "id": "limits",
+        "title": "适用边界与失败方式",
+        "html": "<ol><li>同题成败对照仍可能包含随机性，差异不自动形成因果解释。</li><li>触发条件可观察性依赖轨迹与工具记录的完整程度。</li><li>选择过程若反复查看目标测试结果，会破坏迁移证据。</li></ol><p>缺失轨迹或评分应保留未知。工具执行错误、用户任务失败和基础设施故障是不同状态，不能自动用同一个零分替代。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "怎样做一项可解释的小实验",
+        "html": "<ol><li>优先选择真实能触发的机制，记录条件、允许动作、期望收益和可能伤害。</li><li>同时保留原失败题和原成功题作为开发反例，冻结后转向未见题族。</li><li>分报激活率、激活后的胜平负、总体分差与干预成本。</li></ol>"
+      },
+      {
+        "id": "future",
+        "title": "下一步研究什么",
+        "html": "<p>如何降低宽触发带来的误伤，或在证据不足时选择不干预。</p><p>怎样对每条策略追踪跨域失效，更新适用范围而不背具体任务。</p><p>研究方向应落实为能证伪的对照。预先说明什么结果支持保留方法，什么结果说明简单方案已经足够，并把负结果和实际开销一起报告。</p>"
+      }
+    ],
+    "technical": {
+      "summary": "TransHarness 把同题成败差异提炼为触发条件与指导，并经跨任务回放和独立筛选保留可迁移干预。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>来源成败轨迹</b><p>提供配对过程证据，来源与目标任务分布分开。</p></div></div><div class=\"arch-arrow\">↓ 输入与允许反馈进入工作模块</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>策略生成与选择</b><p>生成触发条件、诊断和指导，跨题回放并独立检查语义。</p></div></div><div class=\"arch-arrow\">↓ 经过检查的资产或结果进入下一阶段</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>目标执行</b><p>只带冻结后的干预，按当前上下文触发，不携带来源题答案。</p></div></div><figcaption>整体架构按职责与状态边界重绘，区别于逐步操作流程。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>论文把干预收益拆成激活率和激活后的净价值。触发覆盖和行为有效性都是分布相关量，来源任务上有效的触发条件未必在目标环境中出现。</p>",
+      "formulas": "<p>下面逐项注明原文关系、按方法改写或教学形式化。公式用于说明方法的目标、状态和选择规则，不代表存在全局最优或单调进步保证。</p><h3>原文§3.2式(2)</h3><div class=\"equation\">Δ<sub>D</sub>(u | H) = a<sub>D</sub>v<sub>D</sub></div><p>a是分布D上的激活率，v是激活后的条件净收益。式子提醒没有触发时，再好的内容也没有执行收益。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><h3>原文§3.2式(4)的等价排版</h3><div class=\"equation\">Δ = (1−p<sub>0</sub>)r − p<sub>0</sub>q</div><p>原正确率p0，r为对失败的救回率，q为对原成功的破坏率。两项必须一起看。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>u，H，D</td><td>干预、基础执行系统与任务分布</td></tr><tr><td>a，v，Δ</td><td>激活率、激活后的净价值与总体分差</td></tr><tr><td>p₀，r，q</td><td>原成功率、失败救回率与成功破坏率</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>教学设p0=0.8，能救回20%的失败，伤害5%的成功，则净增益为0.2×0.2−0.8×0.05=0。只报告“修复了两成失败”会遗漏这项抵销。</p></div>",
+      "conclusions": "<ol><li><b>机制结论</b><p>干预的覆盖和生效价值需要分别测量。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>证据结论</b><p>作者结果支持在其来源与目标设置下迁移，未证明普遍提升。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b><p>原版越强，误伤成功的成本越值得重视。</p></li></ol>"
+    },
+    "sources": [
+      {
+        "id": "paper",
+        "title": "TransHarness · 原论文全文",
+        "url": "https://arxiv.org/html/2611.33757",
+        "locator": "方法与算法部分、主要实验及限制，本文于2026年12月13日读取。公式具体章节或式号在正文标明。"
+      },
+      {
+        "id": "public",
+        "title": "作者关联代码或实现入口",
+        "url": "https://github.com/hustvl/TransHarness",
+        "locator": "仅用于查阅实现与发布范围，开源/代码状态和许可证以页首核对记录为准，未安装复现。"
+      }
+    ],
+    "related": [
+      "harness2",
+      "trace",
+      "skillplumber"
+    ]
+  },
+  {
+    "id": "skillsmith",
+    "title": "SkillSmith",
+    "subtitle": "技能占用上下文，工具承接可重复执行的细节",
+    "year": 2026,
+    "category": "技能与工具",
+    "lead": "SkillSmith 在上下文与优化预算约束下共同调整技能和工具，把重复逻辑迁移到工具并同步维护调用接口。",
+    "selection": "它提醒技能优化不仅是写得更好，也包括给上下文腾出空间以及维护代码依赖。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "为什么需要这种方法",
+        "html": "<p>技能文档越长，越多有效步骤争夺有限上下文。把所有细节都写成文字，模型每次都要重新解释执行，重复成本很高。</p><p>SkillSmith让技能与工具共同演化。技能指导何时采用某种办法，工具实现可以稳定运行的细节。工具接口变化会影响所有依赖者，因此两者必须成套验证。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "mechanism",
+        "title": "核心机制怎样工作",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>估计技能作用</b><p>从执行与对照中估计单项贡献和相互影响，分配有限读取空间。</p></div><div class=\"step\"><b>定位与迁移</b><p>把重复、可程序化的逻辑移入工具，同时缩短或修订技能。</p></div><div class=\"step\"><b>联合验收</b><p>检查调用签名、依赖与任务表现，接受或拒绝整个改动包。</p></div></div><figcaption>方法流程按原文机制整理，具体实现配置以选定版本为准。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>论文用效用代理说明技能之间既可能互补也可能冲突。实际模型表现不保证由简单加法解释。</p><p>工具带来的收益不只在token减少。它也把某些反复推理变成确定操作，不过新增代码需要测试和维护。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "example",
+        "title": "用一个虚构案例走一遍",
+        "html": "<p>虚构对账技能用数百字逐行解释如何汇总同一订单的多笔退款，模型经常遗漏重复项。</p><div class=\"table-wrap\"><table><thead><tr><th>观察与操作</th><th>教学过程</th></tr></thead><tbody><tr><td>估计重复开销</td><td>多个任务反复执行相同的分组求和。</td></tr><tr><td>抽成工具</td><td>新函数按订单号归并退款，技能只写适用条件和调用方式。</td></tr><tr><td>同步依赖</td><td>旧技能和调用者改用新签名，再测单次与分次退款。</td></tr></tbody></table></div><figure><div class=\"comparison\"><div><b>需要警惕的做法</b><p>只删掉长说明，省了token但失去必要步骤。</p></div><div><b>对应机制的做法</b><p>把必要细节交给已验证工具，保留口径判断和接口说明。</p></div></div><figcaption>教学类比，非论文新增实验。案例中的数字、文件和行为均不构成实测证据。</figcaption></figure><p>这个例子只解释方法怎样利用信息和改变状态。是否改善真实任务，需要在相同初态、模型和资源边界下重新执行。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "原理与简化伪代码",
+        "html": "<p>论文的理论效用模型以技能激活倾向p、单技能贡献u与两两交互β为变量，用来分析上下文分配，不是对实际语言模型表现的完整定理。</p><pre><code>维护技能、工具与依赖关系\n依据开发执行估计作用与瓶颈\n提出原子改动包，允许编辑技能或迁移逻辑\n验证全部依赖仍可调用\n用预定任务检查改动包表现\n保存结果与拒绝历史并更新预算</code></pre><p>以上为机制级教学伪代码，省略工程回执、环境恢复和错误处理。它不是完整复现程序，论文具体数据切分、门槛和预算仍需随实现固定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "results",
+        "title": "作者报告了什么效果",
+        "html": "<p>作者在五种Qwen3.5规模下报告，相比EvoSkill在OfficeQA和SealQA最高分别增加10.2和9.8个百分点。效果取决于联合技能与工具状态，不能把全部差距归给文档压缩。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><p>评估时应同时查看原版、简单强对照、选择过程和总预算。开发集中的最高分存在择优偏差，模型、题集、权限或评分变化后，不能拼接前后成绩。本篇没有独立运行该算法。</p>"
+      },
+      {
+        "id": "limits",
+        "title": "适用边界与失败方式",
+        "html": "<ol><li>估计单项作用时存在技能交互，简单删除测试可能得到误导结论。</li><li>工具签名迁移不完整会破坏原先成功的技能。</li><li>理论预算代理的理想条件不能直接覆盖实际模型抽样。</li></ol><p>缺失轨迹或评分应保留未知。工具执行错误、用户任务失败和基础设施故障是不同状态，不能自动用同一个零分替代。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "怎样做一项可解释的小实验",
+        "html": "<ol><li>从一段重复且有确定输入输出的技能开始，先记录现有执行成本。</li><li>把迁移前后工具和所有调用说明一起冻结，检查真实调用参数。</li><li>比较质量非劣条件下的执行用量，同时统计开发与接口维护开销。</li></ol>"
+      },
+      {
+        "id": "future",
+        "title": "下一步研究什么",
+        "html": "<p>何时应把文字保留为判断规则，何时值得下沉成工具。</p><p>如何可靠估计交互作用，避免把有益技能在错误搭配下淘汰。</p><p>研究方向应落实为能证伪的对照。预先说明什么结果支持保留方法，什么结果说明简单方案已经足够，并把负结果和实际开销一起报告。</p>"
+      }
+    ],
+    "technical": {
+      "summary": "SkillSmith 在上下文与优化预算约束下共同调整技能和工具，把重复逻辑迁移到工具并同步维护调用接口。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>预算与任务</b><p>每次执行的上下文窗口C，以及整个训练的试验额度B。</p></div></div><div class=\"arch-arrow\">↓ 输入与允许反馈进入工作模块</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>联合状态</b><p>技能库、工具库和调用依赖图必须保持合法。</p></div></div><div class=\"arch-arrow\">↓ 经过检查的资产或结果进入下一阶段</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>版本与证据</b><p>保存接纳和拒绝的改动包、接口变更及独立验证表现。</p></div></div><figcaption>整体架构按职责与状态边界重绘，区别于逐步操作流程。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>论文的理论效用模型以技能激活倾向p、单技能贡献u与两两交互β为变量，用来分析上下文分配，不是对实际语言模型表现的完整定理。</p>",
+      "formulas": "<p>下面逐项注明原文关系、按方法改写或教学形式化。公式用于说明方法的目标、状态和选择规则，不代表存在全局最优或单调进步保证。</p><h3>原文§3.1式(2)</h3><div class=\"equation\">Ũ(p) = Σ<sub>i</sub>u<sub>i</sub>p<sub>i</sub> + ½Σ<sub>i≠j</sub>β<sub>ij</sub>p<sub>i</sub>p<sub>j</sub></div><p>代理效用包含单项与交互，互相冲突的规则可能让组合效果低于各自效果之和。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><h3>原文§3.2式(3)</h3><div class=\"equation\">p<sub>i</sub>(y) = 1 − exp(−Cy<sub>i</sub>/c<sub>i</sub>)</div><p>y是预留预算份额，ci是技能上下文成本。缩短技能能改变同一份额下的可激活程度。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>p，y，C</td><td>技能激活倾向、预算份额和总上下文预算</td></tr><tr><td>u，β</td><td>单项效用与技能间交互项</td></tr><tr><td>c，Ũ，i，j</td><td>技能成本、代理效用和技能索引</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>教学设C=1000，某技能y=0.2、c=200，则p=1−e⁻¹约0.632。工具迁移后若c降到100，同份额下p约0.865。这个变化来自代理模型，不是声称真实成功率变为86.5%。</p></div>",
+      "conclusions": "<ol><li><b>机制结论</b><p>技能和工具需要联合改动，接口合法性是前提。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>证据结论</b><p>作者报告的收益来自整套联合演化，代理效用不等于模型真值。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b><p>节省上下文应以保留任务信息和交付质量为条件。</p></li></ol>"
+    },
+    "sources": [
+      {
+        "id": "paper",
+        "title": "SkillSmith · 原论文全文",
+        "url": "https://arxiv.org/html/2606.01314",
+        "locator": "方法与算法部分、主要实验及限制，本文于2026年12月13日读取。公式具体章节或式号在正文标明。"
+      },
+      {
+        "id": "public",
+        "title": "SkillSmith · 论文摘要与版本记录",
+        "url": "https://arxiv.org/abs/2606.01314",
+        "locator": "同一论文的摘要与版本元数据，不作为第二份独立效果证据。"
+      }
+    ],
+    "related": [
+      "voyager",
+      "agentoptimizer",
+      "skillopt"
+    ]
+  },
+  {
+    "id": "skillgrad",
+    "title": "SkillGrad",
+    "subtitle": "先找错在哪一层，再给技能包打局部补丁",
+    "year": 2026,
+    "category": "技能与工具",
+    "lead": "SkillGrad 从执行损失证据提炼文字修正方向，用持久诊断记忆稳定更新，并分层修改技能包。",
+    "selection": "把技能当作包含说明和脚本的结构化对象，适合研究如何给不同层分配修复责任。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "为什么需要这种方法",
+        "html": "<p>一个技能可能由入口说明、正文步骤和配套脚本组成。失败后整份重写，会把无关的正确内容也卷进修改。</p><p>SkillGrad借用优化器的分工来组织反馈。任务结果提供损失证据，诊断提出该改哪一层，历史记忆保留重复模式，补丁执行具体更新。这里的梯度是功能类比。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "mechanism",
+        "title": "核心机制怎样工作",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>建立损失证据</b><p>保留失败轨迹，成功后也可与原失败轨迹对照。</p></div><div class=\"step\"><b>形成诊断方向</b><p>根据任务、技能结构和成败证据定位需要修的内容。</p></div><div class=\"step\"><b>带记忆打补丁</b><p>把跨轮重复诊断留在记忆，由分层修改器编辑相关部分。</p></div></div><figcaption>方法流程按原文机制整理，具体实现配置以选定版本为准。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>成功并不意味着所有步骤都正确。成败对照能帮助查清原先哪一步不必要、哪一步被漏掉。</p><p>技能层次决定补丁位置，历史诊断决定持续关注的方向。两者都应保留可追溯证据，防止错误根因成为稳定偏见。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "example",
+        "title": "用一个虚构案例走一遍",
+        "html": "<p>虚构表格技能已经说明按订单关联，但脚本使用了按行号拼接，遇到重排输入就错位。</p><div class=\"table-wrap\"><table><thead><tr><th>观察与操作</th><th>教学过程</th></tr></thead><tbody><tr><td>看表现</td><td>同样金额的表在排序变化后失败。</td></tr><tr><td>找层次</td><td>说明没有缺少订单号要求，错误位于脚本连接逻辑。</td></tr><tr><td>局部更新</td><td>只修脚本的连接键，另加乱序案例检验，保留原说明。</td></tr></tbody></table></div><figure><div class=\"comparison\"><div><b>需要警惕的做法</b><p>在说明中反复加“务必对齐”，实际脚本仍按行号连接。</p></div><div><b>对应机制的做法</b><p>对着证据修改真正产生错位的资源层，并检验相邻功能。</p></div></div><figcaption>教学类比，非论文新增实验。案例中的数字、文件和行为均不构成实测证据。</figcaption></figure><p>这个例子只解释方法怎样利用信息和改变状态。是否改善真实任务，需要在相同初态、模型和资源边界下重新执行。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "原理与简化伪代码",
+        "html": "<p>原文将技能参数化为结构化包，并把二元结果和更细的执行证据分开。文本诊断不能当作数值导数，所谓动量也不是对语言模型参数做指数平均。</p><pre><code>读取当前技能与批次反馈\n失败时收集失败轨迹和上下文\n成功时对照成功与原失败证据\n诊断具体问题和所在技能层\n将重复模式写入持久诊断记忆\n按层应用补丁后重新执行与评估</code></pre><p>以上为机制级教学伪代码，省略工程回执、环境恢复和错误处理。它不是完整复现程序，论文具体数据切分、门槛和预算仍需随实现固定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "results",
+        "title": "作者报告了什么效果",
+        "html": "<p>作者在SpreadsheetBench Verified与WikiTableQuestions、两个底模上报告，相比最强训练型技能基线平均高6.7个百分点。该结论针对所选技能训练设置，未证明所有文档技能都适合分层更新。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><p>评估时应同时查看原版、简单强对照、选择过程和总预算。开发集中的最高分存在择优偏差，模型、题集、权限或评分变化后，不能拼接前后成绩。本篇没有独立运行该算法。</p>"
+      },
+      {
+        "id": "limits",
+        "title": "适用边界与失败方式",
+        "html": "<ol><li>执行记录缺失时，补丁可能定位到错误层。</li><li>历史诊断若长期错误，会让后续更新一致地偏离问题。</li><li>成功/失败信号太粗时，难以区分真正修复和偶然通过。</li></ol><p>缺失轨迹或评分应保留未知。工具执行错误、用户任务失败和基础设施故障是不同状态，不能自动用同一个零分替代。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "怎样做一项可解释的小实验",
+        "html": "<ol><li>先为技能包各层建立清单，记录谁负责输入定义、行为说明和代码实现。</li><li>对比分层局部补丁与整包重写，保持诊断材料和验证预算一致。</li><li>单独消融历史记忆，测反复诊断是否减少，同时保留原成功任务回归。</li></ol>"
+      },
+      {
+        "id": "future",
+        "title": "下一步研究什么",
+        "html": "<p>如何从多次执行中自动确认哪一层真正导致错误。</p><p>如何为历史诊断设置反证与过期条件，让稳定方向不会固化错误。</p><p>研究方向应落实为能证伪的对照。预先说明什么结果支持保留方法，什么结果说明简单方案已经足够，并把负结果和实际开销一起报告。</p>"
+      }
+    ],
+    "technical": {
+      "summary": "SkillGrad 从执行损失证据提炼文字修正方向，用持久诊断记忆稳定更新，并分层修改技能包。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>结构化技能</b><p>入口、主体和配套资源共同构成可优化对象。</p></div></div><div class=\"arch-arrow\">↓ 输入与允许反馈进入工作模块</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>诊断与补丁模块</b><p>执行证据进入诊断，历史模式进入动量记忆，修改器按层编辑。</p></div></div><div class=\"arch-arrow\">↓ 经过检查的资产或结果进入下一阶段</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>部署资产</b><p>导出冻结技能包，训练轨迹和诊断历史留在研究侧。</p></div></div><figcaption>整体架构按职责与状态边界重绘，区别于逐步操作流程。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>原文将技能参数化为结构化包，并把二元结果和更细的执行证据分开。文本诊断不能当作数值导数，所谓动量也不是对语言模型参数做指数平均。</p>",
+      "formulas": "<p>下面逐项注明原文关系、按方法改写或教学形式化。公式用于说明方法的目标、状态和选择规则，不代表存在全局最优或单调进步保证。</p><h3>原文§3.3的二元损失</h3><div class=\"equation\">L<sub>bin</sub>(S,T) = 1 − R(S,T)</div><p>R表示技能S在任务T上是否通过，损失指出失败，却不能独自定位应修改的层。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><h3>原文§3.4诊断关系与更新的教学合写</h3><div class=\"equation\">d<sub>t,i</sub> = Diag(S<sub>t</sub>, T<sub>t,i</sub>, e<sub>t,i</sub>)<br>S<sub>t+1</sub> = Patch(S<sub>t</sub>, d<sub>t</sub>, m<sub>t</sub>)</div><p>首行来自诊断定义，第二行用Patch统称分层更新，m是持久诊断记忆，不冒充原文编号方程。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>S，T，R，L</td><td>技能包、任务、通过指示和二元损失</td></tr><tr><td>d，e，m</td><td>文字诊断、执行证据与跨轮模式记忆</td></tr><tr><td>t，i，Patch</td><td>轮次、批内任务索引和分层补丁操作</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>教学中两题奖励分别为1和0，平均二元损失是0.5。若失败题记录明确是连接键错误，诊断可以定位脚本层。损失0.5本身不能推导出应该改连接键。</p></div>",
+      "conclusions": "<ol><li><b>机制结论</b><p>结构化技能可以把修复范围收窄到相关层。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>证据结论</b><p>文字梯度与动量是组织反馈的类比，模型权重未因此更新。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b><p>作者实验支持其设置下的分层与记忆机制，仍需独立迁移验证。</p></li></ol>"
+    },
+    "sources": [
+      {
+        "id": "paper",
+        "title": "SkillGrad · 原论文全文",
+        "url": "https://arxiv.org/html/2605.27760",
+        "locator": "方法与算法部分、主要实验及限制，本文于2026年12月13日读取。公式具体章节或式号在正文标明。"
+      },
+      {
+        "id": "public",
+        "title": "作者关联代码或实现入口",
+        "url": "https://github.com/wwwhy725/SkillGrad",
+        "locator": "仅用于查阅实现与发布范围，开源/代码状态和许可证以页首核对记录为准，未安装复现。"
+      }
+    ],
+    "related": [
+      "textgrad",
+      "skilladam",
+      "skillplumber"
+    ]
+  },
+  {
+    "id": "cobra-skills",
+    "title": "COBRA-Skills",
+    "subtitle": "把有限测试用在最值得了解的技能变体上",
+    "year": 2026,
+    "category": "技能与评估预算",
+    "lead": "COBRA-Skills 用带上下文的奖励预测与探索加分为技能变体分配测试机会，并依据执行证据继续演化。",
+    "selection": "代表优化评估预算分配的路线，关注同样次数的试题应花在哪里。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "为什么需要这种方法",
+        "html": "<p>技能有很多变体时，全量测试每个版本很贵。只测当前高分版又容易丢掉尚未充分评估的新候选。</p><p>COBRA-Skills把候选特征与已有奖励连起来预测表现，再给不确定的候选探索机会。重要的不仅是改出什么，也包括下一次测哪一个。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "mechanism",
+        "title": "核心机制怎样工作",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>表达候选</b><p>将技能及相关条件编码成上下文特征。</p></div><div class=\"step\"><b>预测加探索</b><p>历史实测奖励训练预测器，置信度项鼓励测未充分了解的变体。</p></div><div class=\"step\"><b>执行并进化</b><p>实际运行被选技能，更新历史，再根据成败证据生成变体。</p></div></div><figcaption>方法流程按原文机制整理，具体实现配置以选定版本为准。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>预测器只是节约评估的工具，不能代替目标执行。高预测分必须回到真实任务中检查。</p><p>技能种群在变化，新增变体的特征与奖励关系也会变化。探索不足会让早期误判长期保留。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "example",
+        "title": "用一个虚构案例走一遍",
+        "html": "<p>虚构有普通订单、分次退款与跨月退款三类题。两个技能在普通题上接近，却在跨月条件下可能差异很大。</p><div class=\"table-wrap\"><table><thead><tr><th>观察与操作</th><th>教学过程</th></tr></thead><tbody><tr><td>记录已有表现</td><td>保留每次测试的候选、任务条件与结果。</td></tr><tr><td>选择信息缺口</td><td>给跨月场景上未充分测试的变体适当探索机会。</td></tr><tr><td>更新候选</td><td>依据新失败细节补充口径判断，再实测这份变体。</td></tr></tbody></table></div><figure><div class=\"comparison\"><div><b>需要警惕的做法</b><p>重复测已经很熟悉的简单案例，均分稳定却不了解边界。</p></div><div><b>对应机制的做法</b><p>把预算分给有希望但不确定的候选，逐步修正表现估计。</p></div></div><figcaption>教学类比，非论文新增实验。案例中的数字、文件和行为均不构成实测证据。</figcaption></figure><p>这个例子只解释方法怎样利用信息和改变状态。是否改善真实任务，需要在相同初态、模型和资源边界下重新执行。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "原理与简化伪代码",
+        "html": "<p>论文用神经模型预测奖励，并以线性置信界近似探索。模型预测与置信项相加是决策规则，不保证每个被探索的技能都会改善。</p><pre><code>初始化候选池与少量实测历史\n拟合上下文奖励预测器\n给候选计算预测奖励和不确定性加分\n按优先分分配本次执行机会\n用真实奖励更新历史及置信矩阵\n结合轨迹生成技能变体，继续直到预算结束</code></pre><p>以上为机制级教学伪代码，省略工程回执、环境恢复和错误处理。它不是完整复现程序，论文具体数据切分、门槛和预算仍需随实现固定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "results",
+        "title": "作者报告了什么效果",
+        "html": "<p>作者在三个目标模型和多个智能体基准上报告，相对SkillOpt优化费用降低55%至58%，每个基准用50个不同优化样本。费用比较必须带上候选生成和选版设置，不能只凭样本数推断模型调用总数。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><p>评估时应同时查看原版、简单强对照、选择过程和总预算。开发集中的最高分存在择优偏差，模型、题集、权限或评分变化后，不能拼接前后成绩。本篇没有独立运行该算法。</p>"
+      },
+      {
+        "id": "limits",
+        "title": "适用边界与失败方式",
+        "html": "<ol><li>预测器偏差会让某类候选一直拿不到合理测试。</li><li>上下文特征不能表达关键条件时，置信度也可能过于乐观。</li><li>较低优化成本可能与候选生成、基线设置共同有关。</li></ol><p>缺失轨迹或评分应保留未知。工具执行错误、用户任务失败和基础设施故障是不同状态，不能自动用同一个零分替代。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "怎样做一项可解释的小实验",
+        "html": "<ol><li>在同一初始技能池上比较均匀测试、只选预测最高和带探索选择。</li><li>固定总执行预算，保存每次选中原因与所有候选结果。</li><li>最终对选定技能完整测量，避免把稀疏估计用于发布结论。</li></ol>"
+      },
+      {
+        "id": "future",
+        "title": "下一步研究什么",
+        "html": "<p>如何在新变体不断出现时校准置信度。</p><p>如何分清“测更有潜力技能”和“测更能区分技能的任务”两种预算分配。</p><p>研究方向应落实为能证伪的对照。预先说明什么结果支持保留方法，什么结果说明简单方案已经足够，并把负结果和实际开销一起报告。</p>"
+      }
+    ],
+    "technical": {
+      "summary": "COBRA-Skills 用带上下文的奖励预测与探索加分为技能变体分配测试机会，并依据执行证据继续演化。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>种群与历史</b><p>当前技能变体，以及特征和奖励组成的历史。</p></div></div><div class=\"arch-arrow\">↓ 输入与允许反馈进入工作模块</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>选臂模块</b><p>神经奖励预测器与LinearUCB式探索项共同产生优先分。</p></div></div><div class=\"arch-arrow\">↓ 经过检查的资产或结果进入下一阶段</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>执行反馈</b><p>固定目标模型实际做题，奖励更新估计，轨迹支持新变体生成。</p></div></div><figcaption>整体架构按职责与状态边界重绘，区别于逐步操作流程。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>论文用神经模型预测奖励，并以线性置信界近似探索。模型预测与置信项相加是决策规则，不保证每个被探索的技能都会改善。</p>",
+      "formulas": "<p>下面逐项注明原文关系、按方法改写或教学形式化。公式用于说明方法的目标、状态和选择规则，不代表存在全局最优或单调进步保证。</p><h3>原文§3.2式(3)</h3><div class=\"equation\">b<sub>t</sub>(z) = ν√(zᵀA<sub>t−1</sub><sup>−1</sup>z)</div><p>z是候选上下文特征，A概括历史特征覆盖。数据稀少方向的加分通常较大。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><h3>原文§3.2式(4)</h3><div class=\"equation\">U<sub>t</sub>(s) = f<sub>θ</sub>(z<sub>s</sub>) + b<sub>t</sub>(z<sub>s</sub>)</div><p>优先分由预期表现和探索价值共同组成，不能把U直接当作准确率。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>s，z，fθ</td><td>技能、其特征与奖励预测器</td></tr><tr><td>A，ν，b</td><td>历史特征矩阵、探索系数和不确定性加分</td></tr><tr><td>U，t，ᵀ，−1</td><td>优先分、轮次、矩阵转置与逆</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>教学中A候选预测0.70、探索加分0.10，B预测0.74、加分0.02，则优先分分别为0.80和0.76，可以先测A。该选择是在消除不确定性，不能先断言A真实更强。</p></div>",
+      "conclusions": "<ol><li><b>机制结论</b><p>有限评估机会的分配是技能演化的一部分。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>证据结论</b><p>探索分是优先级信号，不是已实现的质量。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b><p>作者报告成本下降，仍需对齐完整提案与验证账单。</p></li></ol>"
+    },
+    "sources": [
+      {
+        "id": "paper",
+        "title": "COBRA-Skills · 原论文全文",
+        "url": "https://arxiv.org/html/2609.11682",
+        "locator": "方法与算法部分、主要实验及限制，本文于2026年12月13日读取。公式具体章节或式号在正文标明。"
+      },
+      {
+        "id": "public",
+        "title": "作者关联代码或实现入口",
+        "url": "https://github.com/Jerry-LuP/COBRA-Skills",
+        "locator": "仅用于查阅实现与发布范围，开源/代码状态和许可证以页首核对记录为准，未安装复现。"
+      }
+    ],
+    "related": [
+      "gepa",
+      "skillopt",
+      "active-saddler"
+    ]
+  },
+  {
+    "id": "skillplumber",
+    "title": "SkillPlumber",
+    "subtitle": "把“规则写错”和“模型没照做”分开诊断",
+    "year": 2026,
+    "category": "技能覆盖诊断",
+    "lead": "SkillPlumber 逐条检查技能指令在执行中的覆盖情况，用持续根因分析修订技能，并把跨任务教训整理成策略库。",
+    "selection": "关注从技能文件存在到实际遵循之间的断层，适合审查加载与行为证据。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "为什么需要这种方法",
+        "html": "<p>技能已经写了“先查退款是否冲销”，执行者却没打开状态列。继续重写同一句提醒，可能始终没碰到真正问题。</p><p>SkillPlumber给每条技能要求建立执行覆盖视图，区分遵循、偏离、未触发或信息不足。诊断者据此判断应修内容、条件还是执行方式。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "mechanism",
+        "title": "核心机制怎样工作",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>建立覆盖记录</b><p>把当前技能要求与本次轨迹逐条对照。</p></div><div class=\"step\"><b>持续根因分析</b><p>检查上一次修改是否产生预期变化，再判断这次失败原因。</p></div><div class=\"step\"><b>修订与维护</b><p>提交技能更新，下一次运行检验，跨任务维护者提炼共享策略。</p></div></div><figcaption>方法流程按原文机制整理，具体实现配置以选定版本为准。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>覆盖是执行分析结果，也可能误判。一次提到某规则，不等于真正满足该规则。</p><p>原流程会在首次通过时停止修订，因此还需要重放返回的技能，检查一次通过是否稳定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "example",
+        "title": "用一个虚构案例走一遍",
+        "html": "<p>虚构技能要求先核对净额口径，但执行者只按总额扣退款，最后重复冲销。</p><div class=\"table-wrap\"><table><thead><tr><th>观察与操作</th><th>教学过程</th></tr></thead><tbody><tr><td>覆盖定位</td><td>轨迹里读到规则，却没有检查主表是否已冲销。</td></tr><tr><td>诊断判断</td><td>先确认问题是没有遵循，而非缺少这条规则。</td></tr><tr><td>修订验证</td><td>把检查写成可观察的决策步骤，再看下一题是否实际读取标志。</td></tr></tbody></table></div><figure><div class=\"comparison\"><div><b>需要警惕的做法</b><p>把原句加粗五遍，文件更长却没有行为证据。</p></div><div><b>对应机制的做法</b><p>明确要求读取状态、作出判断，并追踪这一步是否发生。</p></div></div><figcaption>教学类比，非论文新增实验。案例中的数字、文件和行为均不构成实测证据。</figcaption></figure><p>这个例子只解释方法怎样利用信息和改变状态。是否改善真实任务，需要在相同初态、模型和资源边界下重新执行。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "原理与简化伪代码",
+        "html": "<p>技能修订应回答一个具体原因问题，并由下一次运行反馈验证。持久分析能保留前次假设，避免每轮重新猜，却也需要允许推翻旧判断。</p><pre><code>运行当前技能并保存任务轨迹\n逐指令生成覆盖记录\n审查上一补丁的实际效果\n依据覆盖、反馈和历史诊断失败\n提交一个明确修订或说明无需修改\n预算内重新执行，首次通过后按计划停止\n跨任务维护者整理可复用诊断策略</code></pre><p>以上为机制级教学伪代码，省略工程回执、环境恢复和错误处理。它不是完整复现程序，论文具体数据切分、门槛和预算仍需随实现固定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "results",
+        "title": "作者报告了什么效果",
+        "html": "<p>作者在三个基准与三个执行器上报告，任务解决率在64.7%至70.5%之间，并通过移除覆盖信息分析其作用。范围来自不同设置，不能解释成同一系统前后增加5.8个百分点。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><p>评估时应同时查看原版、简单强对照、选择过程和总预算。开发集中的最高分存在择优偏差，模型、题集、权限或评分变化后，不能拼接前后成绩。本篇没有独立运行该算法。</p>"
+      },
+      {
+        "id": "limits",
+        "title": "适用边界与失败方式",
+        "html": "<ol><li>覆盖分析依赖轨迹完整性及指令切分质量。</li><li>分析者与执行者共享偏差时，可能一起误判规则已满足。</li><li>首次通过停止容易选中偶然成功，需另做稳定性重放。</li></ol><p>缺失轨迹或评分应保留未知。工具执行错误、用户任务失败和基础设施故障是不同状态，不能自动用同一个零分替代。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "怎样做一项可解释的小实验",
+        "html": "<ol><li>先把技能拆成少数可观察要求，再记录每项的触发条件。</li><li>同时保留“内容错误”和“未遵循”的开发例子，测试诊断是否区分。</li><li>冻结后在新任务与重复执行上评估，不仅统计覆盖率。</li></ol>"
+      },
+      {
+        "id": "future",
+        "title": "下一步研究什么",
+        "html": "<p>怎样校准覆盖判断的不确定性，避免给缺失材料强行标签。</p><p>共享诊断策略如何跨工具迁移，何时应该过期。</p><p>研究方向应落实为能证伪的对照。预先说明什么结果支持保留方法，什么结果说明简单方案已经足够，并把负结果和实际开销一起报告。</p>"
+      }
+    ],
+    "technical": {
+      "summary": "SkillPlumber 逐条检查技能指令在执行中的覆盖情况，用持续根因分析修订技能，并把跨任务教训整理成策略库。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>执行输入</b><p>当前技能、任务与允许工具环境。</p></div></div><div class=\"arch-arrow\">↓ 输入与允许反馈进入工作模块</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>分析状态</b><p>持久根因会话保留诊断、前次修改和后续效果。</p></div></div><div class=\"arch-arrow\">↓ 经过检查的资产或结果进入下一阶段</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>共享策略</b><p>维护者从多次调查中整理方法，不向部署侧传入隐藏裁判内容。</p></div></div><figcaption>整体架构按职责与状态边界重绘，区别于逐步操作流程。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>技能修订应回答一个具体原因问题，并由下一次运行反馈验证。持久分析能保留前次假设，避免每轮重新猜，却也需要允许推翻旧判断。</p>",
+      "formulas": "<p>下面逐项注明原文关系、按方法改写或教学形式化。公式用于说明方法的目标、状态和选择规则，不代表存在全局最优或单调进步保证。</p><h3>原文§3式(1)</h3><div class=\"equation\">C<sub>t</sub> = Coverage(S<sub>t</sub>, x, τ<sub>t</sub>)</div><p>C将技能指令与任务执行对照，包含不确定性，不能把未观测直接判成没做。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><h3>原文§4式(2)</h3><div class=\"equation\">S* = arg max<sub>S</sub> E<sub>τ∼A(S,x)</sub>[V(x,τ)]</div><p>目标是技能在执行者上的期望验收表现，一次通过只是其中一次样本。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>S，x，τ</td><td>技能、任务和执行轨迹</td></tr><tr><td>C，A，V</td><td>覆盖记录、执行者和验收函数</td></tr><tr><td>t，E，S*</td><td>修订序号、期望及理想目标技能</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>若四条要求有两条遵循、一条未触发、一条证据缺失，不能写“50%正确执行”。只有遵循被确认，未触发是否合理要看任务，缺失仍需保留未知。</p></div>",
+      "conclusions": "<ol><li><b>机制结论</b><p>先查规则有没有被执行，再决定是否改内容。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>证据结论</b><p>覆盖与持久诊断提供机制证据，交付效果仍需新执行。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b><p>作者结果包含多设置区间，首次通过不能直接当成可靠性保证。</p></li></ol>"
+    },
+    "sources": [
+      {
+        "id": "paper",
+        "title": "SkillPlumber · 原论文全文",
+        "url": "https://arxiv.org/html/2611.25429",
+        "locator": "方法与算法部分、主要实验及限制，本文于2026年12月13日读取。公式具体章节或式号在正文标明。"
+      },
+      {
+        "id": "public",
+        "title": "SkillPlumber · 论文摘要与版本记录",
+        "url": "https://arxiv.org/abs/2611.25429",
+        "locator": "同一论文的摘要与版本元数据，不作为第二份独立效果证据。"
+      }
+    ],
+    "related": [
+      "trace",
+      "skillgrad",
+      "ace"
+    ]
+  },
+  {
+    "id": "agentoptimizer",
+    "title": "AgentOptimizer",
+    "subtitle": "把可调用函数变成能够训练的外部零件",
+    "year": 2024,
+    "category": "函数优化",
+    "lead": "AgentOptimizer 根据离线任务经验增删或改写智能体函数，用回退与早停控制搜索。",
+    "selection": "较早把工具函数作为学习对象，连接提示优化与可执行技能演化。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "为什么需要这种方法",
+        "html": "<p>如果智能体缺少合适函数，仅靠提示它“认真计算”未必足够。一个跨表关联工具可能比一大段逐步指令更有用。</p><p>AgentOptimizer把可调用函数视为可学习的外部参数。所谓训练使用离线任务执行反馈修改函数，不需要对模型权重做梯度更新。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "mechanism",
+        "title": "核心机制怎样工作",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>执行任务集</b><p>用当前函数库完成开发题，收集过程和结果。</p></div><div class=\"step\"><b>提出函数更新</b><p>优化器读取经历，决定新增、修改或移除哪些函数。</p></div><div class=\"step\"><b>验证与回退</b><p>重新评估更新后的函数集合，使用回退和早停管理无效探索。</p></div></div><figcaption>方法流程按原文机制整理，具体实现配置以选定版本为准。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>输入包含任务经历而不只是分数，优化器可以看到哪些函数被调用及它们如何失败。</p><p>修改函数既可能扩大能力，也可能破坏原调用者。函数集合整体成绩比“新增了几个工具”更有意义。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "example",
+        "title": "用一个虚构案例走一遍",
+        "html": "<p>虚构开发题需要把订单与多笔退款关联，基础智能体只能做通用计算，反复拼接代码失败。</p><div class=\"table-wrap\"><table><thead><tr><th>观察与操作</th><th>教学过程</th></tr></thead><tbody><tr><td>找能力缺口</td><td>确认错在关联逻辑，不是输入缺失。</td></tr><tr><td>生成函数</td><td>新增按订单聚合退款的函数，声明输入输出。</td></tr><tr><td>回归测试</td><td>既测多笔退款，也测无退款订单，检查旧工具调用是否保留。</td></tr></tbody></table></div><figure><div class=\"comparison\"><div><b>需要警惕的做法</b><p>函数名叫“精确核算”，实现仍按行号连接。</p></div><div><b>对应机制的做法</b><p>函数接口和实现共同表达按订单关联，真实调用能验收。</p></div></div><figcaption>教学类比，非论文新增实验。案例中的数字、文件和行为均不构成实测证据。</figcaption></figure><p>这个例子只解释方法怎样利用信息和改变状态。是否改善真实任务，需要在相同初态、模型和资源边界下重新执行。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "原理与简化伪代码",
+        "html": "<p>优化对象是函数级行为，反馈来自完整任务。回退避免差版本继续成为起点，早停限制没有进展的优化开销，两者都不保证不会过拟合开发题。</p><pre><code>记录初始函数库与任务成绩\n在预算内收集当前执行经历\n优化器提出允许的函数更新\n检查代码接口与运行合法性\n执行开发任务并比较整体表现\n按所选训练规则保留或回退\n满足早停或预算后导出函数库</code></pre><p>以上为机制级教学伪代码，省略工程回执、环境恢复和错误处理。它不是完整复现程序，论文具体数据切分、门槛和预算仍需随实现固定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "results",
+        "title": "作者报告了什么效果",
+        "html": "<p>原论文在多个下游任务中研究函数优化的学习曲线与迁移，展示相对基础智能体的改善。结果取决于函数接口、任务数据和底模，本篇不把不同任务的指标合成一个通用提升值。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><p>评估时应同时查看原版、简单强对照、选择过程和总预算。开发集中的最高分存在择优偏差，模型、题集、权限或评分变化后，不能拼接前后成绩。本篇没有独立运行该算法。</p>"
+      },
+      {
+        "id": "limits",
+        "title": "适用边界与失败方式",
+        "html": "<ol><li>生成函数可能调用当前环境没有的库或权限。</li><li>函数级搜索容易将业务特例写入通用实现。</li><li>只测最终答案会漏掉多余副作用或输入破坏。</li></ol><p>缺失轨迹或评分应保留未知。工具执行错误、用户任务失败和基础设施故障是不同状态，不能自动用同一个零分替代。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "怎样做一项可解释的小实验",
+        "html": "<ol><li>先冻结可编辑函数边界与依赖，沿用项目环境和权限。</li><li>对每个函数保存源码、接口与实际调用证据，不只保留自然语言描述。</li><li>将开发筛选与新题验收分开，回归原成功工具调用。</li></ol>"
+      },
+      {
+        "id": "future",
+        "title": "下一步研究什么",
+        "html": "<p>如何使工具接口演化与调用者同步，减少跨版本兼容问题。</p><p>如何判断应新增函数，还是修复现有工具说明。</p><p>研究方向应落实为能证伪的对照。预先说明什么结果支持保留方法，什么结果说明简单方案已经足够，并把负结果和实际开销一起报告。</p>"
+      }
+    ],
+    "technical": {
+      "summary": "AgentOptimizer 根据离线任务经验增删或改写智能体函数，用回退与早停控制搜索。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>原智能体</b><p>固定模型、基础提示与当前可调用函数。</p></div></div><div class=\"arch-arrow\">↓ 输入与允许反馈进入工作模块</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>优化器</b><p>读取获准离线经验并通过约定接口提出函数变更。</p></div></div><div class=\"arch-arrow\">↓ 经过检查的资产或结果进入下一阶段</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>候选与最好版</b><p>保存函数源码、签名、开发成绩和回退位置，预算结束导出已选版。</p></div></div><figcaption>整体架构按职责与状态边界重绘，区别于逐步操作流程。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>优化对象是函数级行为，反馈来自完整任务。回退避免差版本继续成为起点，早停限制没有进展的优化开销，两者都不保证不会过拟合开发题。</p>",
+      "formulas": "<p>下面逐项注明原文关系、按方法改写或教学形式化。公式用于说明方法的目标、状态和选择规则，不代表存在全局最优或单调进步保证。</p><h3>方法目标的教学形式化</h3><div class=\"equation\">F* ∈ arg max<sub>F</sub> J<sub>dev</sub>(Agent(M,F))</div><p>F是函数集合，M固定。J是完整任务指标，不能用函数数量替代。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><h3>回退含义的教学形式化</h3><div class=\"equation\">F<sub>next</sub> = F<sub>candidate</sub> 若候选满足预定训练规则，否则恢复已保存参考版</div><p>原文训练包含渐进更新、回退与早停。此式概括状态决策，不替代具体版本的训练策略或阈值。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>F，M，Agent</td><td>函数集合、固定模型和运行智能体</td></tr><tr><td>Jdev，F*</td><td>开发评价与理想函数集合</td></tr><tr><td>next，candidate</td><td>下一状态与本轮候选状态</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>教学中三个任务的通过数从1变成2，说明当前函数集合的开发表现改善。若新增函数只是硬编码第二题答案，开发收益不能成为采纳依据，应先检查泄题并测试未见输入。</p></div>",
+      "conclusions": "<ol><li><b>机制结论</b><p>离线任务反馈可以训练外部函数资产。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>证据结论</b><p>回退与早停管理探索，不是泛化保证。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b><p>工具能运行、被调用和改善交付是三项需要分别证明的事实。</p></li></ol>"
+    },
+    "sources": [
+      {
+        "id": "paper",
+        "title": "AgentOptimizer · 原论文全文",
+        "url": "https://arxiv.org/html/2402.11359",
+        "locator": "方法与算法部分、主要实验及限制，本文于2026年12月13日读取。公式具体章节或式号在正文标明。"
+      },
+      {
+        "id": "public",
+        "title": "作者关联代码或实现入口",
+        "url": "https://github.com/microsoft/autogen/blob/main/notebook/agentchat_agentoptimizer.ipynb",
+        "locator": "仅用于查阅实现与发布范围，开源/代码状态和许可证以页首核对记录为准，未安装复现。"
+      }
+    ],
+    "related": [
+      "voyager",
+      "skillsmith",
+      "live-swe-agent"
+    ]
+  },
+  {
+    "id": "gptswarm",
+    "title": "GPTSwarm",
+    "subtitle": "把协作拆成节点和连线，两处都能优化",
+    "year": 2024,
+    "category": "流程与协作",
+    "lead": "GPTSwarm 将智能体协作表示为计算图，分别优化节点提示和节点间的信息连接。",
+    "selection": "是理解工作流图搜索与多人协作拓扑优化的代表路线。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "为什么需要这种方法",
+        "html": "<p>多一个审计者不一定更准确。如果它只能看到计算者的结论，根本没有原始退款表，就无法发现漏算。</p><p>GPTSwarm把角色工作表达成可组合图。节点执行模型调用或工具操作，边决定哪些输出成为下游输入。优化同时关心每个人怎么做与谁能看到什么。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "mechanism",
+        "title": "核心机制怎样工作",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>搭建节点图</b><p>给节点指定操作与初始提示，定义允许的信息流。</p></div><div class=\"step\"><b>节点优化</b><p>依据任务反馈改进局部提示或处理行为。</p></div><div class=\"step\"><b>连线优化</b><p>学习哪些协作连接值得存在，再以系统输出评估组合。</p></div></div><figcaption>方法流程按原文机制整理，具体实现配置以选定版本为准。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>图提供接口清晰度，却不自动避免上下文膨胀。更多边意味着更多消息，也可能让相同错误传播到所有角色。</p><p>原文把协作连接参数化为可采样结构，利用任务奖励优化。它与每轮直接让模型随意重写完整流程的代码搜索不同。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "example",
+        "title": "用一个虚构案例走一遍",
+        "html": "<p>虚构月报由抽取者、计算者和复核者完成，复核者最初只收到最终数字。</p><div class=\"table-wrap\"><table><thead><tr><th>观察与操作</th><th>教学过程</th></tr></thead><tbody><tr><td>检查图</td><td>确定退款表只到计算者，复核者看不到证据。</td></tr><tr><td>试改节点</td><td>要求复核者追溯金额来源，记录仍无法判断的原因。</td></tr><tr><td>试改边</td><td>把关键原始字段直接提供给复核者，同时限制无关全文传递。</td></tr></tbody></table></div><figure><div class=\"comparison\"><div><b>需要警惕的做法</b><p>增加第四个角色但继续只传同一份摘要。</p></div><div><b>对应机制的做法</b><p>让现有复核节点拿到独立证据，再测实际纠错能力。</p></div></div><figcaption>教学类比，非论文新增实验。案例中的数字、文件和行为均不构成实测证据。</figcaption></figure><p>这个例子只解释方法怎样利用信息和改变状态。是否改善真实任务，需要在相同初态、模型和资源边界下重新执行。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "原理与简化伪代码",
+        "html": "<p>节点参数控制局部操作，边参数控制消息路径。二者有交互，单独优化节点后再改变连接，原有提示可能不再合适。</p><pre><code>定义操作节点与可选协作边\n采样或构造执行图并做开发题\n记录系统奖励与节点交互\n按节点优化策略更新提示\n按边优化策略更新连接参数\n预算内重复，最终固定图配置独立评估</code></pre><p>以上为机制级教学伪代码，省略工程回执、环境恢复和错误处理。它不是完整复现程序，论文具体数据切分、门槛和预算仍需随实现固定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "results",
+        "title": "作者报告了什么效果",
+        "html": "<p>作者在多种推理任务中研究节点与边优化的作用，显示图表达可以自动改进提示与协作结构。需要按具体任务和模型解读，不能把协作规模当成结果保证。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><p>评估时应同时查看原版、简单强对照、选择过程和总预算。开发集中的最高分存在择优偏差，模型、题集、权限或评分变化后，不能拼接前后成绩。本篇没有独立运行该算法。</p>"
+      },
+      {
+        "id": "limits",
+        "title": "适用边界与失败方式",
+        "html": "<ol><li>奖励噪声会干扰连接策略的估计。</li><li>多路径传递可能重复内容并增加token成本。</li><li>相关角色共享同一错误时，投票无法产生独立证据。</li></ol><p>缺失轨迹或评分应保留未知。工具执行错误、用户任务失败和基础设施故障是不同状态，不能自动用同一个零分替代。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "怎样做一项可解释的小实验",
+        "html": "<ol><li>从三个职责明确的节点开始，固定允许边和信息大小。</li><li>分别做只改节点、只改连线和联合优化对照。</li><li>同时测正确性、消息量和延迟，避免用额外调用预算解释成结构优势。</li></ol>"
+      },
+      {
+        "id": "future",
+        "title": "下一步研究什么",
+        "html": "<p>如何根据题目动态选择消息路径，又不失去可解释性。</p><p>怎样建立有独立证据的复核，而不只是更多同源模型意见。</p><p>研究方向应落实为能证伪的对照。预先说明什么结果支持保留方法，什么结果说明简单方案已经足够，并把负结果和实际开销一起报告。</p>"
+      }
+    ],
+    "technical": {
+      "summary": "GPTSwarm 将智能体协作表示为计算图，分别优化节点提示和节点间的信息连接。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>基础操作</b><p>模型推理、工具和汇总节点组成单智能体子图。</p></div></div><div class=\"arch-arrow\">↓ 输入与允许反馈进入工作模块</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>协作图</b><p>多个子图通过跨智能体边交换信息。</p></div></div><div class=\"arch-arrow\">↓ 经过检查的资产或结果进入下一阶段</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>优化状态</b><p>节点提示与连接分布分别保存，执行时使用选定或采样图。</p></div></div><figcaption>整体架构按职责与状态边界重绘，区别于逐步操作流程。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>节点参数控制局部操作，边参数控制消息路径。二者有交互，单独优化节点后再改变连接，原有提示可能不再合适。</p>",
+      "formulas": "<p>下面逐项注明原文关系、按方法改写或教学形式化。公式用于说明方法的目标、状态和选择规则，不代表存在全局最优或单调进步保证。</p><h3>图表示的教学形式化</h3><div class=\"equation\">G = (V,E)， y = Execute(G,x)</div><p>V是操作节点，E是允许的信息边。改变E可以不改节点内容却改变可见上下文。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><h3>按随机图优化关系改写</h3><div class=\"equation\">J(α) = E<sub>E∼pα</sub>[R(Execute(V,E,x))]<br>∇<sub>α</sub>J = E[R ∇<sub>α</sub>log p<sub>α</sub>(E)]</div><p>第二式是得分函数形式的边分布优化关系，作用于连接参数，不是对冻结语言模型权重求梯度。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>V，E，G</td><td>节点集合、边集合与执行图</td></tr><tr><td>α，pα</td><td>连接分布参数及采样分布</td></tr><tr><td>x，y，R，J</td><td>任务、输出、奖励与期望目标</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>教学中原图传递2条消息，新图增加退款证据到复核者，形成第3条边。只有新执行能告诉我们增加边是否纠错，边更多本身不能算改进。</p></div>",
+      "conclusions": "<ol><li><b>机制结论</b><p>节点与边分别对应操作与信息流。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>证据结论</b><p>边优化可能改变上下文，收益必须以端到端交付验证。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b><p>多人协作的效果依赖分工和证据路径，不能由人数推出。</p></li></ol>"
+    },
+    "sources": [
+      {
+        "id": "paper",
+        "title": "GPTSwarm · 原论文全文",
+        "url": "https://arxiv.org/html/2402.16823",
+        "locator": "方法与算法部分、主要实验及限制，本文于2026年12月13日读取。公式具体章节或式号在正文标明。"
+      },
+      {
+        "id": "public",
+        "title": "作者关联代码或实现入口",
+        "url": "https://github.com/metauto-ai/gptswarm",
+        "locator": "仅用于查阅实现与发布范围，开源/代码状态和许可证以页首核对记录为准，未安装复现。"
+      }
+    ],
+    "related": [
+      "aflow",
+      "adas",
+      "mipro"
+    ]
+  },
+  {
+    "id": "ahe",
+    "title": "AHE",
+    "subtitle": "把每次修改变成能定位、能检验、能撤销的工程假设",
+    "year": 2026,
+    "category": "执行系统",
+    "lead": "AHE 用可编辑组件、分层执行证据和改前预测组织执行系统演化，逐文件检查改动效果。",
+    "selection": "把观测能力与可控编辑面联系起来，是系统级自改进的重要工程路线。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "为什么需要这种方法",
+        "html": "<p>一条提示改动可能同时影响规划、工具使用和停止行为。成绩涨了，却不知道真正原因，下次修复就很难复用。</p><p>AHE围绕组件、经验和决策三种可观测性组织演化。文件化的组件帮助缩小编辑面，分层调试信息帮助定位失败，改前假设帮助检查是否发生预期变化。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "mechanism",
+        "title": "核心机制怎样工作",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>分层观测</b><p>从任务结果到具体工具调用逐层查看相关证据。</p></div><div class=\"step\"><b>定位组件</b><p>把故障对应到工具、说明、中间件、技能或记忆等编辑位置。</p></div><div class=\"step\"><b>预测并试改</b><p>写下预期行为，提交局部改动，再看后续执行与回归。</p></div></div><figcaption>方法流程按原文机制整理，具体实现配置以选定版本为准。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>论文在NexAU上暴露七类组件，各自有固定文件挂载位置。工具实现与工具描述分别可改，使接口和行为不必挤在同一段提示里。</p><p>版本化文件能说明改了什么，仍不能单靠文件名证明实际加载或因果贡献。组件之间的交互要另做消融。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "example",
+        "title": "用一个虚构案例走一遍",
+        "html": "<p>虚构读取器默认只读工作簿首张表，提示反复要求完整核对仍然漏附件。</p><div class=\"table-wrap\"><table><thead><tr><th>观察与操作</th><th>教学过程</th></tr></thead><tbody><tr><td>观察分层记录</td><td>工具参数指定整个工作簿，但返回只包含首表。</td></tr><tr><td>对应组件</td><td>把原因定位到读取工具实现，而非计算指令。</td></tr><tr><td>提出预测</td><td>修复后应出现退款表读取事件，原先单表任务不应增加无用步骤。</td></tr></tbody></table></div><figure><div class=\"comparison\"><div><b>需要警惕的做法</b><p>新增“注意附件”提示却不修改截断读取器。</p></div><div><b>对应机制的做法</b><p>修改读取器并用事件与交付共同核验预测。</p></div></div><figcaption>教学类比，非论文新增实验。案例中的数字、文件和行为均不构成实测证据。</figcaption></figure><p>这个例子只解释方法怎样利用信息和改变状态。是否改善真实任务，需要在相同初态、模型和资源边界下重新执行。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "原理与简化伪代码",
+        "html": "<p>可观测性提供可检验假设，组件边界提供可撤销动作。两者结合能减少盲改，但不保证自我解释永远正确。</p><pre><code>用当前组件运行任务并生成分层证据\n读取失败与原成功行为\n定位有限组件并登记可证伪预测\n在允许目录提交文件级改动\n重新执行并检查行为、质量与回归\n保留确认结果或撤销，同时记录所有尝试</code></pre><p>以上为机制级教学伪代码，省略工程回执、环境恢复和错误处理。它不是完整复现程序，论文具体数据切分、门槛和预算仍需随实现固定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "results",
+        "title": "作者报告了什么效果",
+        "html": "<p>作者在Terminal-Bench 2上报告十轮演化使pass@1从69.7%提高到77.0%。消融中工具、中间件和长期记忆承担主要收益，系统提示单独迁移可能退步。结果提醒组件收益并不简单相加。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><p>评估时应同时查看原版、简单强对照、选择过程和总预算。开发集中的最高分存在择优偏差，模型、题集、权限或评分变化后，不能拼接前后成绩。本篇没有独立运行该算法。</p>"
+      },
+      {
+        "id": "limits",
+        "title": "适用边界与失败方式",
+        "html": "<ol><li>分层证据仍可能缺少关键输入或被截断。</li><li>一个文件里也可能包含多个语义改动，难以归因。</li><li>自我判断可能更容易解释修复，较难预见新回归。</li></ol><p>缺失轨迹或评分应保留未知。工具执行错误、用户任务失败和基础设施故障是不同状态，不能自动用同一个零分替代。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "怎样做一项可解释的小实验",
+        "html": "<ol><li>先复用现有取证接口，只开放一类组件，不重建第二套评分。</li><li>要求每个候选记录行为预测和实际请求级加载证据。</li><li>做单组件和组合消融，原成功任务另测回归，保留反例。</li></ol>"
+      },
+      {
+        "id": "future",
+        "title": "下一步研究什么",
+        "html": "<p>怎样让优化器在改动前更准确预判成功任务上的伤害。</p><p>怎样选择最能区分竞争诊断的轨迹段，而不每轮读取全部记录。</p><p>研究方向应落实为能证伪的对照。预先说明什么结果支持保留方法，什么结果说明简单方案已经足够，并把负结果和实际开销一起报告。</p>"
+      }
+    ],
+    "technical": {
+      "summary": "AHE 用可编辑组件、分层执行证据和改前预测组织执行系统演化，逐文件检查改动效果。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>固定运行底座</b><p>模型配置、取证和评分保持只读，组件工作区是可写编辑面。</p></div></div><div class=\"arch-arrow\">↓ 输入与允许反馈进入工作模块</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>Agent Debugger</b><p>提供从整体到局部的轨迹证据。</p></div></div><div class=\"arch-arrow\">↓ 经过检查的资产或结果进入下一阶段</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>Evolve Agent与清单</b><p>记录每项改动、预测、版本差异、确认或撤回的证据。</p></div></div><figcaption>整体架构按职责与状态边界重绘，区别于逐步操作流程。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>可观测性提供可检验假设，组件边界提供可撤销动作。两者结合能减少盲改，但不保证自我解释永远正确。</p>",
+      "formulas": "<p>下面逐项注明原文关系、按方法改写或教学形式化。公式用于说明方法的目标、状态和选择规则，不代表存在全局最优或单调进步保证。</p><h3>按组件模型的教学形式化</h3><div class=\"equation\">H<sub>t</sub> = (c₁,c₂,…,c₇)， H′ = Edit<sub>K</sub>(H<sub>t</sub>)</div><p>七类组件是原文实现边界，K表示本次选择的有限位置，不能把文件级分解误读为组件效果完全独立。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><h3>预测验收的教学形式化</h3><div class=\"equation\">Prediction(Δ, evidence<sub>before</sub>) → observable check(evidence<sub>after</sub>)</div><p>这是审查关系，不是数值优化定理。行为预测是否应验与版本总分是否提高需要分别记录。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>H，c，K</td><td>执行系统、组件及选中编辑范围</td></tr><tr><td>Δ，evidence</td><td>改动与前后执行证据</td></tr><tr><td>t，Prediction</td><td>轮次及修改前登记的行为预期</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>教学设补丁只修读取工具，预测读取表数由1变2。后续事件确实出现第二表，支持机制生效。如果最终净额仍错，只能确认读表改善，不能宣布任务质量提高。</p></div>",
+      "conclusions": "<ol><li><b>机制结论</b><p>观测、组件与决策三种可见性支持可审查的演化。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>证据结论</b><p>作者报告具体编码任务收益，同时给出组件迁移的负面边界。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b><p>文件可撤销不等于效果可独立归因，需要组合与回归验证。</p></li></ol>"
+    },
+    "sources": [
+      {
+        "id": "paper",
+        "title": "Agentic Harness Engineering (AHE) · 原论文全文",
+        "url": "https://arxiv.org/html/2604.25850",
+        "locator": "方法与算法部分、主要实验及限制，本文于2026年12月13日读取。公式具体章节或式号在正文标明。"
+      },
+      {
+        "id": "public",
+        "title": "作者关联代码或实现入口",
+        "url": "https://github.com/china-qijizhifeng/agentic-harness-engineering",
+        "locator": "仅用于查阅实现与发布范围，开源/代码状态和许可证以页首核对记录为准，未安装复现。"
+      }
+    ],
+    "related": [
+      "meta-harness",
+      "harness2",
+      "self-harness"
+    ]
+  },
+  {
+    "id": "adaptive-auto-harness",
+    "title": "Adaptive Auto-Harness",
+    "subtitle": "任务分布变了，经验也要重新整理和选择",
+    "year": 2026,
+    "category": "持续适应",
+    "lead": "Adaptive Auto-Harness 将持久研究工作区与部署执行系统分开，在任务流中持续修订并选择适合当前任务的版本。",
+    "selection": "专门研究持续部署和分布变化，帮助理解“经验更多”为什么不一定长期更强。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "为什么需要这种方法",
+        "html": "<p>一套报表规则在去年有效，今年字段和业务制度变了。只追加经验，可能让过期知识一直占据上下文。</p><p>该框架同时研究如何把历史经历构建成能力，以及新任务来了如何选用合适版本。两种问题分别造成构建损失与适应损失。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "mechanism",
+        "title": "核心机制怎样工作",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>分析与研究</b><p>从历史失败中选择问题，分角色调查竞争解释。</p></div><div class=\"step\"><b>构建与检验</b><p>在持久研究目录中保存假设、测试和架构，再发布可部署组件。</p></div><div class=\"step\"><b>存储与路由</b><p>把不同版本留在分支或树中，可按任务选择，并核验实际加载。</p></div></div><figcaption>方法流程按原文机制整理，具体实现配置以选定版本为准。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>研究工作区保留长历史，不要求执行者每次阅读全部调查笔记。部署版只包含实际需要的提示、技能、记忆和工具。</p><p>有些任务的真实结果延迟揭晓。只有已公开的奖励才能进入当时的历史，不能把未来标签提前提供给演化者。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "example",
+        "title": "用一个虚构案例走一遍",
+        "html": "<p>虚构旧规则按自然月统计，新制度按账期统计。过去成功的月报模板现在经常出错。</p><div class=\"table-wrap\"><table><thead><tr><th>观察与操作</th><th>教学过程</th></tr></thead><tbody><tr><td>识别变化</td><td>区分偶然漏读和制度性时间边界改变。</td></tr><tr><td>保留与修订</td><td>研究目录保留旧证据，部署版更新账期计算。</td></tr><tr><td>按任务选用</td><td>历史追溯题可能仍需旧口径，不能覆盖所有分支。</td></tr></tbody></table></div><figure><div class=\"comparison\"><div><b>需要警惕的做法</b><p>不停追加两套相反规则，由模型猜该用哪套。</p></div><div><b>对应机制的做法</b><p>保存制度适用条件与版本，按当前任务选择并核验。</p></div></div><figcaption>教学类比，非论文新增实验。案例中的数字、文件和行为均不构成实测证据。</figcaption></figure><p>这个例子只解释方法怎样利用信息和改变状态。是否改善真实任务，需要在相同初态、模型和资源边界下重新执行。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "原理与简化伪代码",
+        "html": "<p>原文把固定历史与任务分布下的后悔值拆成演化能力与适应选择两部分。这是分析框架，不代表实验已经独立测出每一部分的因果大小。</p><pre><code>按时序收集已允许的经历和奖励\n在研究工作区提出并检验更新\n发布新的可部署版本与适用说明\n根据新任务选择版本或使用共同版本\n记录实际加载和执行结果\n结果揭晓后加入历史，继续下一周期</code></pre><p>以上为机制级教学伪代码，省略工程回执、环境恢复和错误处理。它不是完整复现程序，论文具体数据切分、门槛和预算仍需随实现固定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "results",
+        "title": "作者报告了什么效果",
+        "html": "<p>作者预测市场实验中全套系统准确率80.9%，无演化22.2%，跟随市场的对照72.0%。相同结果相对不同对照呈现不同差距，应同时报告，不能将全部提升归于版本路由。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><p>评估时应同时查看原版、简单强对照、选择过程和总预算。开发集中的最高分存在择优偏差，模型、题集、权限或评分变化后，不能拼接前后成绩。本篇没有独立运行该算法。</p>"
+      },
+      {
+        "id": "limits",
+        "title": "适用边界与失败方式",
+        "html": "<ol><li>任务流有时间相关性，不能当作独立随机题简单外推。</li><li>结果延迟会限制可用反馈，历史记录要保存揭晓时间。</li><li>路由选择正确也不保证工具实际使用了选定组件。</li></ol><p>缺失轨迹或评分应保留未知。工具执行错误、用户任务失败和基础设施故障是不同状态，不能自动用同一个零分替代。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "怎样做一项可解释的小实验",
+        "html": "<ol><li>冻结历史截止点和任务顺序，对比固定版、持续修订版与带路由版。</li><li>研究目录和执行目录分开，独立记录全部演化开销。</li><li>对分布变化前后分别统计质量和退化，不只看最终平均。</li></ol>"
+      },
+      {
+        "id": "future",
+        "title": "下一步研究什么",
+        "html": "<p>如何识别过期经验并保留仍适用的旧版本。</p><p>如何在低成本下判断应继续修订还是改进选用。</p><p>研究方向应落实为能证伪的对照。预先说明什么结果支持保留方法，什么结果说明简单方案已经足够，并把负结果和实际开销一起报告。</p>"
+      }
+    ],
+    "technical": {
+      "summary": "Adaptive Auto-Harness 将持久研究工作区与部署执行系统分开，在任务流中持续修订并选择适合当前任务的版本。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>有时序的经历</b><p>任务、执行过程与已揭晓反馈，保留可见时间。</p></div></div><div class=\"arch-arrow\">↓ 输入与允许反馈进入工作模块</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>演化工作区</b><p>分析、研究、构建和验证职责及长期调查记录。</p></div></div><div class=\"arch-arrow\">↓ 经过检查的资产或结果进入下一阶段</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>部署版本树</b><p>版本与谱系独立存储，路由选用后由执行者真实加载。</p></div></div><figcaption>整体架构按职责与状态边界重绘，区别于逐步操作流程。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>原文把固定历史与任务分布下的后悔值拆成演化能力与适应选择两部分。这是分析框架，不代表实验已经独立测出每一部分的因果大小。</p>",
+      "formulas": "<p>下面逐项注明原文关系、按方法改写或教学形式化。公式用于说明方法的目标、状态和选择规则，不代表存在全局最优或单调进步保证。</p><h3>原文§3.2式(1)</h3><div class=\"equation\">V(C,x) = E<sub>a∼π(·|x,C)</sub>[r(a,y(x))]</div><p>C是给执行者的状态，V是其期望任务奖励。真实答案只用于评价，不默认对演化者可见。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><h3>原文命题1式(4)</h3><div class=\"equation\">E[Regret(φ,x)] = L<sub>evo</sub>(Φ) + L<sub>adapt</sub>(φ)</div><p>演化器族Φ的能力与具体选择φ的适配程度共同形成差距，预算与信息约束必须一致。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>C，x，a，r</td><td>执行系统、任务、动作与奖励</td></tr><tr><td>φ，Φ，V</td><td>具体演化/选择方式、其允许族与价值</td></tr><tr><td>Lₑᵥₒ，Lₐdₐₚₜ</td><td>构建侧和适应侧损失，定义相对论文的受限参照</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>教学中旧版对A类题价值0.9、新版0.7，对B类反过来。若两类同多，固定用任一版均值0.8，理想选择可达0.9。路由是否识别对类型还需实测，0.1只是例子的潜在差距。</p></div>",
+      "conclusions": "<ol><li><b>机制结论</b><p>持久研究状态与部署资产承担不同职责。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>证据结论</b><p>作者结果显示持续修订有潜力，更多资产不自动保证长期收益。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b><p>构建与选择的贡献需要专门对照。</p></li></ol>"
+    },
+    "sources": [
+      {
+        "id": "paper",
+        "title": "Adaptive Auto-Harness · 原论文全文",
+        "url": "https://arxiv.org/html/2606.01770",
+        "locator": "方法与算法部分、主要实验及限制，本文于2026年12月13日读取。公式具体章节或式号在正文标明。"
+      },
+      {
+        "id": "public",
+        "title": "作者关联代码或实现入口",
+        "url": "https://github.com/A-EVO-Lab/a-evolve",
+        "locator": "仅用于查阅实现与发布范围，开源/代码状态和许可证以页首核对记录为准，未安装复现。"
+      }
+    ],
+    "related": [
+      "evo-harness",
+      "continual-harness",
+      "meta-harness"
+    ]
+  },
+  {
+    "id": "rho",
+    "title": "RHO",
+    "subtitle": "没有外部评分时，回到旧任务中找改进线索",
+    "year": 2026,
+    "category": "无标签演化",
+    "lead": "RHO 从历史中选择有挑战且多样的任务，重跑候选并利用自验证与成对偏好选择执行系统更新。",
+    "selection": "面向缺少外部标签的优化阶段，重点在任务选择和自偏好可靠性。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "为什么需要这种方法",
+        "html": "<p>真实部署中，很多交付没有现成评分器。用户没有投诉也不能说明每个细节都正确，直接让模型给自己打高分更不可靠。</p><p>RHO回看已有任务，挑选有难度且各不相同的代表例子，再生成多次执行证据。它用内部验证和相对偏好代替优化时不可获得的外部奖励。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "mechanism",
+        "title": "核心机制怎样工作",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>选择代表任务</b><p>平衡困难程度与多样性，避免只修同一类历史题。</p></div><div class=\"step\"><b>分组重新执行</b><p>产生不同候选和执行过程，自检哪些路径更可信。</p></div><div class=\"step\"><b>偏好与更新</b><p>比较成对过程及产物，依据允许信号选择新的执行系统。</p></div></div><figcaption>方法流程按原文机制整理，具体实现配置以选定版本为准。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>选择难题的代理分数并不是隐藏真值失败标签。它仍需从允许观察中估计难度。</p><p>多次一致并不能证明正确。不同执行可能共享同一错误知识，因此最终还要独立外部评价。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "example",
+        "title": "用一个虚构案例走一遍",
+        "html": "<p>虚构多份月报中，只有一份涉及分次退款。随机只看普通报表，优化器很难发现按总额匹配的问题。</p><div class=\"table-wrap\"><table><thead><tr><th>观察与操作</th><th>教学过程</th></tr></thead><tbody><tr><td>选取困难差异</td><td>把分次退款和跨月退款作为不同代表任务。</td></tr><tr><td>生成多条路径</td><td>分别先核口径、先关联或直接汇总，留下过程。</td></tr><tr><td>对照自检</td><td>优先考虑金额守恒和证据完整的路径，但最终仍另查正确性。</td></tr></tbody></table></div><figure><div class=\"comparison\"><div><b>需要警惕的做法</b><p>因为三次都得到相同总数就认定答案正确。</p></div><div><b>对应机制的做法</b><p>查不同路径共享哪些假设，保留一致性仍可能出错的边界。</p></div></div><figcaption>教学类比，非论文新增实验。案例中的数字、文件和行为均不构成实测证据。</figcaption></figure><p>这个例子只解释方法怎样利用信息和改变状态。是否改善真实任务，需要在相同初态、模型和资源边界下重新执行。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "原理与简化伪代码",
+        "html": "<p>RHO的核心集选择用多样性与任务难度共同组织信息。分组执行丰富内部比较证据，不能把它等同于免费监督。</p><pre><code>从允许历史计算难度与相似性\n选择固定大小的代表任务集\n为代表任务生成候选与分组执行\n整理自验证、自一致性和成对偏好\n选择更新并冻结版本\n最后用外部评分独立评价</code></pre><p>以上为机制级教学伪代码，省略工程回执、环境恢复和错误处理。它不是完整复现程序，论文具体数据切分、门槛和预算仍需随实现固定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "results",
+        "title": "作者报告了什么效果",
+        "html": "<p>作者报告在SWE-Bench Pro中一次优化把通过率从59%提高到78%。优化过程不读外部评分，最终分数由另外的评测给出。无标签优化与无标签效果验证不能混为一谈。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><p>评估时应同时查看原版、简单强对照、选择过程和总预算。开发集中的最高分存在择优偏差，模型、题集、权限或评分变化后，不能拼接前后成绩。本篇没有独立运行该算法。</p>"
+      },
+      {
+        "id": "limits",
+        "title": "适用边界与失败方式",
+        "html": "<ol><li>自验证器和执行者可能共同误解需求。</li><li>困难度代理偏差会让核心集失去代表性。</li><li>重跑历史题容易学到特例，仍需独立新题确认。</li></ol><p>缺失轨迹或评分应保留未知。工具执行错误、用户任务失败和基础设施故障是不同状态，不能自动用同一个零分替代。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "怎样做一项可解释的小实验",
+        "html": "<ol><li>固定历史白名单和核心集选择规则，保留随机抽样对照。</li><li>记录每次自偏好是否得到后来外部评价支持。</li><li>分开统计选择、重跑、提案和最终执行开销。</li></ol>"
+      },
+      {
+        "id": "future",
+        "title": "下一步研究什么",
+        "html": "<p>如何用少量可靠外部反馈校准自偏好。</p><p>何时多样性比多跑同一难题更有价值。</p><p>研究方向应落实为能证伪的对照。预先说明什么结果支持保留方法，什么结果说明简单方案已经足够，并把负结果和实际开销一起报告。</p>"
+      }
+    ],
+    "technical": {
+      "summary": "RHO 从历史中选择有挑战且多样的任务，重跑候选并利用自验证与成对偏好选择执行系统更新。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>历史任务与轨迹</b><p>回顾材料与可见反馈，不能把最终外部评分提前交给优化器。</p></div></div><div class=\"arch-arrow\">↓ 输入与允许反馈进入工作模块</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>核心集与分组执行</b><p>在固定优化预算内选择困难且不同的样本。</p></div></div><div class=\"arch-arrow\">↓ 经过检查的资产或结果进入下一阶段</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>偏好选择器</b><p>比较过程与产物，保留更新版本，原始证据继续留档。</p></div></div><figcaption>整体架构按职责与状态边界重绘，区别于逐步操作流程。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>RHO的核心集选择用多样性与任务难度共同组织信息。分组执行丰富内部比较证据，不能把它等同于免费监督。</p>",
+      "formulas": "<p>下面逐项注明原文关系、按方法改写或教学形式化。公式用于说明方法的目标、状态和选择规则，不代表存在全局最优或单调进步保证。</p><h3>原文§4.1核心集核矩阵</h3><div class=\"equation\">L = diag(r̃) S diag(r̃)</div><p>S描述任务相似性，r̃为归一化困难度权重，矩阵将质量和多样性共同带入核心集选择。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><h3>按无标签选择机制的教学形式化</h3><div class=\"equation\">H<sub>t+1</sub> = Choose({H′, trajectories, self-checks, preferences})</div><p>此式描述允许的选择材料，不虚构一个所有实验通用的外部奖励最大化器。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>L，S，diag</td><td>选择核、相似矩阵和对角化操作</td></tr><tr><td>r̃，H，t</td><td>归一化难度、执行系统与轮次</td></tr><tr><td>self-checks，preferences</td><td>内部检验与成对偏好，均可能有噪声</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>教学中两个难题完全相同，虽然单项困难度高，加入第二题的新信息仍有限。选择一个不同故障的任务可以扩大诊断覆盖，具体取舍应按核矩阵和预算执行。</p></div>",
+      "conclusions": "<ol><li><b>机制结论</b><p>无外部标签时也能组织候选比较，但内部信号仍有偏差。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>证据结论</b><p>作者的59%到78%属于指定编码设置。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b><p>核心集与分组执行各自的价值需分开消融。</p></li></ol>"
+    },
+    "sources": [
+      {
+        "id": "paper",
+        "title": "Retrospective Harness Optimization (RHO) · 原论文全文",
+        "url": "https://arxiv.org/html/2606.05922",
+        "locator": "方法与算法部分、主要实验及限制，本文于2026年12月13日读取。公式具体章节或式号在正文标明。"
+      },
+      {
+        "id": "public",
+        "title": "作者关联代码或实现入口",
+        "url": "https://github.com/wbopan/retro-harness",
+        "locator": "仅用于查阅实现与发布范围，开源/代码状态和许可证以页首核对记录为准，未安装复现。"
+      }
+    ],
+    "related": [
+      "tthe",
+      "harness2",
+      "openskill"
+    ]
+  },
+  {
+    "id": "tthe",
+    "title": "TTHE",
+    "subtitle": "在当前无标签测试批次上适应，并把程序带到下一批",
+    "year": 2026,
+    "category": "测试时适应",
+    "lead": "TTHE 在无标签批次上演化执行程序，用轨迹和代理信号选定候选，再沿任务流继承该版本。",
+    "selection": "清楚展示测试时适应的评价边界，适合研究有工具反馈却没有答案的场景。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "为什么需要这种方法",
+        "html": "<p>SQL能运行并不一定回答了正确问题，代码通过示例也未必通过隐藏测试。执行反馈很有用，但不能直接当作真值。</p><p>TTHE在当前测试批次上提出并运行多套控制程序，裁判依据允许观察选择一个。选择后再用隐藏目标评价已经产生的结果，不把最终分数反馈给下一批优化。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "mechanism",
+        "title": "核心机制怎样工作",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>接收批次</b><p>拿当前程序、无标签输入和允许环境反馈开始。</p></div><div class=\"step\"><b>演化与裁判</b><p>候选程序实际执行，裁判结合源码、过程和代理信号选择。</p></div><div class=\"step\"><b>承诺与继承</b><p>固定选择并评价缓存结果，新程序进入下一批。</p></div></div><figcaption>方法流程按原文机制整理，具体实现配置以选定版本为准。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>评分发生在当前批适应之后，属于传导式评价。它不能与完全冻结程序在测试前一次性部署的设置混报。</p><p>外层提案和选择机制保持固定，可变的是执行程序源码，包括提示、检查和恢复分支。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "example",
+        "title": "用一个虚构案例走一遍",
+        "html": "<p>虚构一批SQL题中，原程序常引用不存在字段。候选先查询schema，另一候选只在错误后重试。</p><div class=\"table-wrap\"><table><thead><tr><th>观察与操作</th><th>教学过程</th></tr></thead><tbody><tr><td>构造分支</td><td>比较预先查schema与错误后修复的程序。</td></tr><tr><td>查看执行证据</td><td>运行成功只是一个信号，仍查字段和结果语义。</td></tr><tr><td>承诺后评分</td><td>选定候选及已有结果后才解封评测，不再择优。</td></tr></tbody></table></div><figure><div class=\"comparison\"><div><b>需要警惕的做法</b><p>见隐藏分数低就回头换候选。</p></div><div><b>对应机制的做法</b><p>只用允许反馈作选择，隐藏分数留作独立评价。</p></div></div><figcaption>教学类比，非论文新增实验。案例中的数字、文件和行为均不构成实测证据。</figcaption></figure><p>这个例子只解释方法怎样利用信息和改变状态。是否改善真实任务，需要在相同初态、模型和资源边界下重新执行。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "原理与简化伪代码",
+        "html": "<p>适应状态是代码，评价对象是选择时承诺的结果。保持这两个边界，可以区分内部代理信号与最终正确性。</p><pre><code>对第t批无标签输入\n  从上一批程序开始生成候选\n  在允许环境中执行并缓存过程和输出\n  无标签裁判选一个合格候选\n  固定该候选及缓存输出\n  用隐藏目标评价，不重执行也不重选\n  把程序交给下一批，禁止反馈隐藏分数</code></pre><p>以上为机制级教学伪代码，省略工程回执、环境恢复和错误处理。它不是完整复现程序，论文具体数据切分、门槛和预算仍需随实现固定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "results",
+        "title": "作者报告了什么效果",
+        "html": "<p>作者在SQL、代码、终端与工具任务等六类执行型基准上报告相对固定ReAct程序改善，并分析候选产生和裁判选错两个瓶颈。预算增加并非始终单调改善。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><p>评估时应同时查看原版、简单强对照、选择过程和总预算。开发集中的最高分存在择优偏差，模型、题集、权限或评分变化后，不能拼接前后成绩。本篇没有独立运行该算法。</p>"
+      },
+      {
+        "id": "limits",
+        "title": "适用边界与失败方式",
+        "html": "<ol><li>可执行性代理可能被满足，真正业务目标却没完成。</li><li>当前批输入参与适应，题序和状态继承影响结果。</li><li>裁判可能选错，即使候选池里已有好程序。</li></ol><p>缺失轨迹或评分应保留未知。工具执行错误、用户任务失败和基础设施故障是不同状态，不能自动用同一个零分替代。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "怎样做一项可解释的小实验",
+        "html": "<ol><li>将隐藏评分通道和适应工具隔离，冻结承诺时刻。</li><li>保留固定程序、直接多试和等预算程序演化对照。</li><li>分别报告候选池可达质量、选中质量和全部适应成本。</li></ol>"
+      },
+      {
+        "id": "future",
+        "title": "下一步研究什么",
+        "html": "<p>如何在无标签条件下估计代理信号可靠性。</p><p>怎样减少好候选被裁判错过而不增加隐藏反馈。</p><p>研究方向应落实为能证伪的对照。预先说明什么结果支持保留方法，什么结果说明简单方案已经足够，并把负结果和实际开销一起报告。</p>"
+      }
+    ],
+    "technical": {
+      "summary": "TTHE 在无标签批次上演化执行程序，用轨迹和代理信号选定候选，再沿任务流继承该版本。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>输入与环境</b><p>当前批任务、公开示例和获准工具响应。</p></div></div><div class=\"arch-arrow\">↓ 输入与允许反馈进入工作模块</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>候选执行池</b><p>程序、执行轨迹、可用代理信号与产物缓存。</p></div></div><div class=\"arch-arrow\">↓ 经过检查的资产或结果进入下一阶段</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>裁判与后继</b><p>先选定一个候选，再独立评分，最终评分不进入后续适应。</p></div></div><figcaption>整体架构按职责与状态边界重绘，区别于逐步操作流程。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>适应状态是代码，评价对象是选择时承诺的结果。保持这两个边界，可以区分内部代理信号与最终正确性。</p>",
+      "formulas": "<p>下面逐项注明原文关系、按方法改写或教学形式化。公式用于说明方法的目标、状态和选择规则，不代表存在全局最优或单调进步保证。</p><h3>原文§2式(1)</h3><div class=\"equation\">(H̃<sub>t</sub>, Ô<sub>t</sub>) = Adapt(M,H<sub>t</sub>,X<sub>t</sub>,E)</div><p>适应返回选定程序与已缓存的输出，M固定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><h3>原文§2式(2)及状态规则</h3><div class=\"equation\">Ĵ<sub>t</sub> = (1/B<sub>t</sub>)Σ<sub>i</sub>score(ô<sub>t,i</sub>,y<sub>t,i</sub>)<br>H<sub>t+1</sub> = H̃<sub>t</sub></div><p>隐藏目标只在承诺后评分，分数不回流适应者。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>H，H̃，M</td><td>传入与选定程序及冻结模型</td></tr><tr><td>X，E，Ô</td><td>输入批次、允许环境与缓存输出</td></tr><tr><td>B，y，Ĵ，t，i</td><td>批大小、隐藏目标、批均分、批序及题索引</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>教学中两题候选已产出结果，裁判选A后独立评为1和0，批均分0.5。即使B后来被发现更好，也不能回头把该批改报为B。</p></div>",
+      "conclusions": "<ol><li><b>机制结论</b><p>测试批内可以适应，但必须明确传导式设置。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>证据结论</b><p>代码继承跨批状态，隐藏分数不应回流。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b><p>产生候选与选择候选是两个不同的能力瓶颈。</p></li></ol>"
+    },
+    "sources": [
+      {
+        "id": "paper",
+        "title": "Test-Time Harness Evolution (TTHE) · 原论文全文",
+        "url": "https://arxiv.org/html/2607.08124",
+        "locator": "方法与算法部分、主要实验及限制，本文于2026年12月13日读取。公式具体章节或式号在正文标明。"
+      },
+      {
+        "id": "public",
+        "title": "作者关联代码或实现入口",
+        "url": "https://github.com/junnie00/TTHE",
+        "locator": "仅用于查阅实现与发布范围，开源/代码状态和许可证以页首核对记录为准，未安装复现。"
+      }
+    ],
+    "related": [
+      "rho",
+      "continual-harness",
+      "harness2"
+    ]
+  },
+  {
+    "id": "continual-harness",
+    "title": "Continual Harness",
+    "subtitle": "任务不能重启，也能在行动中修订执行方式",
+    "year": 2026,
+    "category": "持续适应",
+    "lead": "Continual Harness 在连续环境里交替行动与修订提示、子智能体、技能和记忆，把更新用于下一步而不重置任务。",
+    "selection": "关注持续任务中原地适应，区别于每题复位的提示搜索。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "为什么需要这种方法",
+        "html": "<p>游戏或长程操作中，回到起点重做会丢失大量进展。等整段任务结束再优化，也可能已经付出很高的无效动作成本。</p><p>Continual Harness用最近一段轨迹触发Refiner，在同一环境中更新外部状态。它另研究模型与执行系统共同学习，阅读时应把这条权重训练路线分开。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "mechanism",
+        "title": "核心机制怎样工作",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>持续行动</b><p>执行者在当前世界状态下使用现有执行系统。</p></div><div class=\"step\"><b>窗口反思</b><p>Refiner读取近期过程，逐类检查提示、分工、技能和记忆。</p></div><div class=\"step\"><b>原地应用</b><p>更新进入下一动作的上下文，环境保留既有进展。</p></div></div><figcaption>方法流程按原文机制整理，具体实现配置以选定版本为准。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>执行者和Refiner是两种职责，论文可使用同一模型承担。职责增加仍会增加调用与时间。</p><p>删除不再有效的记忆也是更新。持续学习不应只表现为状态越来越大。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "example",
+        "title": "用一个虚构案例走一遍",
+        "html": "<p>虚构连续对账已经处理数千笔，某批出现新退款状态，不能回滚所有已确认记录。</p><div class=\"table-wrap\"><table><thead><tr><th>观察与操作</th><th>教学过程</th></tr></thead><tbody><tr><td>保留进度</td><td>记录已处理范围，不重复提交旧操作。</td></tr><tr><td>分析近期失败</td><td>确认新状态对应流程变化，而不是覆盖旧输入。</td></tr><tr><td>局部更新</td><td>加上新状态处理并修订记忆，继续处理未完成部分。</td></tr></tbody></table></div><figure><div class=\"comparison\"><div><b>需要警惕的做法</b><p>优化后从头重跑，造成重复动作。</p></div><div><b>对应机制的做法</b><p>在保留环境进度的前提下更新后续行为。</p></div></div><figcaption>教学类比，非论文新增实验。案例中的数字、文件和行为均不构成实测证据。</figcaption></figure><p>这个例子只解释方法怎样利用信息和改变状态。是否改善真实任务，需要在相同初态、模型和资源边界下重新执行。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "原理与简化伪代码",
+        "html": "<p>环境状态与执行系统状态同时演化，必须保存各自时间线。不能把状态继承带来的进度差当作同初态配对收益。</p><pre><code>持续观察环境并采取动作\n在预定触发时取近期轨迹窗口\nRefiner检查四类外部组件\n形成创建、修改或删除操作\n在下一动作前加载更新\n继续同一环境，保留动作与修订的对应记录</code></pre><p>以上为机制级教学伪代码，省略工程回执、环境恢复和错误处理。它不是完整复现程序，论文具体数据切分、门槛和预算仍需随实现固定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "results",
+        "title": "作者报告了什么效果",
+        "html": "<p>作者在Pokémon Red和Emerald的长程环境中报告，相对极简基线减少按键开销，收益依执行模型能力变化。共同训练模型的实验另外更新权重，不能当作固定模型路线的单独证据。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><p>评估时应同时查看原版、简单强对照、选择过程和总预算。开发集中的最高分存在择优偏差，模型、题集、权限或评分变化后，不能拼接前后成绩。本篇没有独立运行该算法。</p>"
+      },
+      {
+        "id": "limits",
+        "title": "适用边界与失败方式",
+        "html": "<ol><li>环境本身不可复位时，可靠反事实更难获得。</li><li>修订过程可能打断任务或引入不兼容技能。</li><li>持久状态可能含不可逆错误，需要安全的操作边界。</li></ol><p>缺失轨迹或评分应保留未知。工具执行错误、用户任务失败和基础设施故障是不同状态，不能自动用同一个零分替代。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "怎样做一项可解释的小实验",
+        "html": "<ol><li>先在可记录完整状态的模拟环境验证，不接入有真实副作用的服务。</li><li>把动作开销、修订开销和最终任务进度分别统计。</li><li>用多条独立环境轨迹比较固定版与适应版，不强拼同题分差。</li></ol>"
+      },
+      {
+        "id": "future",
+        "title": "下一步研究什么",
+        "html": "<p>怎样选择反思窗口和触发时机。</p><p>怎样在保持进度时撤销有害修订并恢复兼容状态。</p><p>研究方向应落实为能证伪的对照。预先说明什么结果支持保留方法，什么结果说明简单方案已经足够，并把负结果和实际开销一起报告。</p>"
+      }
+    ],
+    "technical": {
+      "summary": "Continual Harness 在连续环境里交替行动与修订提示、子智能体、技能和记忆，把更新用于下一步而不重置任务。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>环境状态</b><p>长程任务的当前世界，不随优化轮次复位。</p></div></div><div class=\"arch-arrow\">↓ 输入与允许反馈进入工作模块</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>行动与修订两循环</b><p>执行者行动，Refiner按窗口分析并提交外部状态操作。</p></div></div><div class=\"arch-arrow\">↓ 经过检查的资产或结果进入下一阶段</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>可变执行系统</b><p>提示、子智能体、技能、记忆以CRUD方式修改，下一步立即可用。</p></div></div><figcaption>整体架构按职责与状态边界重绘，区别于逐步操作流程。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>环境状态与执行系统状态同时演化，必须保存各自时间线。不能把状态继承带来的进度差当作同初态配对收益。</p>",
+      "formulas": "<p>下面逐项注明原文关系、按方法改写或教学形式化。公式用于说明方法的目标、状态和选择规则，不代表存在全局最优或单调进步保证。</p><h3>原文§2至§3的组件记法</h3><div class=\"equation\">H<sub>t</sub> = (p<sub>t</sub>,G<sub>t</sub>,K<sub>t</sub>,M<sub>t</sub>)</div><p>分别表示提示、子智能体、技能与记忆，M在此不是模型权重。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><h3>原文§3.1的更新关系</h3><div class=\"equation\">H<sub>t+1</sub> = H<sub>t</sub> ⊕ Δ<sub>t</sub></div><p>⊕是对组件的受控更新，提示可替换，其他资产可创建、更新或删除，不是简单文字追加。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>H，p，G，K，M</td><td>执行系统及四类外部状态</td></tr><tr><td>Δ，⊕</td><td>修订操作与应用修订</td></tr><tr><td>t</td><td>连续任务内更新时刻</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>教学中删去一条过期策略并新增一条新状态规则，条目总数仍为10，但行为已经变化。状态数量不变不能证明没有学习。</p></div>",
+      "conclusions": "<ol><li><b>机制结论</b><p>核心是连续环境内修改执行方式。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>证据结论</b><p>固定模型与模型共同训练是不同实验路线。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b><p>进度、环境变化和修订作用需要各自记录。</p></li></ol>"
+    },
+    "sources": [
+      {
+        "id": "paper",
+        "title": "Continual Harness · 原论文全文",
+        "url": "https://arxiv.org/html/2605.09998",
+        "locator": "方法与算法部分、主要实验及限制，本文于2026年12月13日读取。公式具体章节或式号在正文标明。"
+      },
+      {
+        "id": "public",
+        "title": "作者关联代码或实现入口",
+        "url": "https://github.com/sethkarten/continual-harness",
+        "locator": "仅用于查阅实现与发布范围，开源/代码状态和许可证以页首核对记录为准，未安装复现。"
+      }
+    ],
+    "related": [
+      "tthe",
+      "adaptive-auto-harness",
+      "voyager"
+    ]
+  },
+  {
+    "id": "autoharness",
+    "title": "AutoHarness",
+    "subtitle": "把合法动作检查写成程序，让模型少撞环境规则",
+    "year": 2026,
+    "category": "代码约束",
+    "lead": "AutoHarness 从游戏环境反馈中迭代合成可执行代码，检查或限制模型动作，并另探索完整代码策略。",
+    "selection": "说明改进可以发生在模型输出与环境执行之间的程序层，而不仅是提示。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "为什么需要这种方法",
+        "html": "<p>模型可能理解游戏目标，却反复提交不合法动作。每次由环境报错后再修正，会浪费有限回合。</p><p>AutoHarness为任务环境自动写代码，把合法性与部分决策交给可执行程序。论文还将方法扩展到完整代码策略，这与给模型加一道动作检查要分别解释。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "mechanism",
+        "title": "核心机制怎样工作",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>生成代码假设</b><p>让模型根据规则与环境经验提出辅助程序。</p></div><div class=\"step\"><b>运行并反馈</b><p>在实际环境中检查程序效果与错误。</p></div><div class=\"step\"><b>树上选择与修复</b><p>保留不同代码路线，依据反馈选择值得继续修订的分支。</p></div></div><figcaption>方法流程按原文机制整理，具体实现配置以选定版本为准。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>原文使用树结构保存代码假设，并用Thompson sampling管理探索。不是一次生成脚本就宣称掌握所有规则。</p><p>动作合法仅是底线。合法但无助于目标的动作仍然会失败，评价还要看任务回报。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "example",
+        "title": "用一个虚构案例走一遍",
+        "html": "<p>虚构月报工具禁止覆盖原始表，模型却不断把结果写回输入文件。</p><div class=\"table-wrap\"><table><thead><tr><th>观察与操作</th><th>教学过程</th></tr></thead><tbody><tr><td>提取边界</td><td>辅助代码检查输出路径与输入路径是否冲突。</td></tr><tr><td>实际验证</td><td>用允许与不允许的路径调用，观察是否拦截。</td></tr><tr><td>保留目标</td><td>检查不应误阻合法输出，也不能把能写文件当成计算正确。</td></tr></tbody></table></div><figure><div class=\"comparison\"><div><b>需要警惕的做法</b><p>所有写入都禁止，规避风险却无法交付。</p></div><div><b>对应机制的做法</b><p>把具体路径约束写成检查，合法操作仍可执行。</p></div></div><figcaption>教学类比，非论文新增实验。案例中的数字、文件和行为均不构成实测证据。</figcaption></figure><p>这个例子只解释方法怎样利用信息和改变状态。是否改善真实任务，需要在相同初态、模型和资源边界下重新执行。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "原理与简化伪代码",
+        "html": "<p>将环境规则下沉为代码能减少部分语言判断，但程序的覆盖范围和正确性决定收益。完整代码策略改变了模型与程序的分工，不能把它的所有收益归给检查器。</p><pre><code>初始化程序候选树\n生成一个环境辅助程序\n在任务环境执行并记录回报和错误\n按树选择策略选取待修分支\n给模型反馈并产生修订程序\n预算结束选择已测程序，分开报告检查器和完整策略</code></pre><p>以上为机制级教学伪代码，省略工程回执、环境恢复和错误处理。它不是完整复现程序，论文具体数据切分、门槛和预算仍需随实现固定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "results",
+        "title": "作者报告了什么效果",
+        "html": "<p>作者另在16个TextArena单人游戏中研究完整代码策略，其平均奖励超过所列较大模型对照。这项结果来自完整策略设置，应与仅检查非法动作的实验分开。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><p>评估时应同时查看原版、简单强对照、选择过程和总预算。开发集中的最高分存在择优偏差，模型、题集、权限或评分变化后，不能拼接前后成绩。本篇没有独立运行该算法。</p>"
+      },
+      {
+        "id": "limits",
+        "title": "适用边界与失败方式",
+        "html": "<ol><li>检查器可能遗漏规则，或过度禁止合法行动。</li><li>程序遇到新状态时可能出现运行错误。</li><li>环境规则很复杂时，代码生成和测试成本会显著增加。</li></ol><p>缺失轨迹或评分应保留未知。工具执行错误、用户任务失败和基础设施故障是不同状态，不能自动用同一个零分替代。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "怎样做一项可解释的小实验",
+        "html": "<ol><li>先选择明确可执行的约束，保存允许与拒绝两类测试。</li><li>保持原任务评分和动作预算，比较带检查器与直接模型执行。</li><li>若测试完整代码策略，单列其运行时和模型调用方式。</li></ol>"
+      },
+      {
+        "id": "future",
+        "title": "下一步研究什么",
+        "html": "<p>如何用覆盖率估计检查器尚未测试的状态。</p><p>何时应该保留模型判断，何时可以把整个策略编译成代码。</p><p>研究方向应落实为能证伪的对照。预先说明什么结果支持保留方法，什么结果说明简单方案已经足够，并把负结果和实际开销一起报告。</p>"
+      }
+    ],
+    "technical": {
+      "summary": "AutoHarness 从游戏环境反馈中迭代合成可执行代码，检查或限制模型动作，并另探索完整代码策略。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>环境与基础模型</b><p>规则、状态及动作接口组成固定执行条件。</p></div></div><div class=\"arch-arrow\">↓ 输入与允许反馈进入工作模块</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>代码候选树</b><p>生成、修复与评估多种检查器或策略。</p></div></div><div class=\"arch-arrow\">↓ 经过检查的资产或结果进入下一阶段</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>部署程序</b><p>按所选设置在动作提交前检查，或独立执行完整代码策略。</p></div></div><figcaption>整体架构按职责与状态边界重绘，区别于逐步操作流程。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>将环境规则下沉为代码能减少部分语言判断，但程序的覆盖范围和正确性决定收益。完整代码策略改变了模型与程序的分工，不能把它的所有收益归给检查器。</p>",
+      "formulas": "<p>下面逐项注明原文关系、按方法改写或教学形式化。公式用于说明方法的目标、状态和选择规则，不代表存在全局最优或单调进步保证。</p><h3>程序搜索目标的教学形式化</h3><div class=\"equation\">c* ∈ arg max<sub>c∈C</sub> E[Return(Execute(M,c,E))]</div><p>C为可生成程序空间，回报来自环境，不是程序自己打分。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><h3>动作准入的教学形式化</h3><div class=\"equation\">a<sub>exec</sub> = a 若 Check<sub>c</sub>(state,a)=允许，否则按环境协议处理</div><p>这条规则只概括检查器设置，不能覆盖完整代码策略的全部行为。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>c，C，M，E</td><td>程序、搜索空间、固定模型与环境</td></tr><tr><td>Return，Check</td><td>环境回报与动作检查</td></tr><tr><td>a，state</td><td>候选动作与当前状态</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>教学中10次动作原有3次因路径冲突被拒，检查器事前拦住这3次并不等于完成率提高30个百分点，还要看能否提出替代合法动作并正确交付。</p></div>",
+      "conclusions": "<ol><li><b>机制结论</b><p>合法性可以部分程序化，任务正确性仍需评价。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>证据结论</b><p>检查辅助程序与完整策略是不同干预范围。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b><p>作者游戏结果不能直接外推到开放式办公任务。</p></li></ol>"
+    },
+    "sources": [
+      {
+        "id": "paper",
+        "title": "AutoHarness · 原论文全文",
+        "url": "https://arxiv.org/html/2603.03329",
+        "locator": "方法与算法部分、主要实验及限制，本文于2026年12月13日读取。公式具体章节或式号在正文标明。"
+      },
+      {
+        "id": "public",
+        "title": "AutoHarness · 论文摘要与版本记录",
+        "url": "https://arxiv.org/abs/2603.03329",
+        "locator": "同一论文的摘要与版本元数据，不作为第二份独立效果证据。"
+      }
+    ],
+    "related": [
+      "live-swe-agent",
+      "agentoptimizer",
+      "voyager"
+    ]
+  },
+  {
+    "id": "self-harness",
+    "title": "Self-Harness",
+    "subtitle": "让执行模型针对自己的薄弱环节改进运行系统",
+    "year": 2026,
+    "category": "执行系统",
+    "lead": "Self-Harness 用同一固定模型分析失败模式、提出有限组件改动，并经评估与回归筛选更新。",
+    "selection": "关注模型特定短板，适合研究无需更强外部提案者时能改善到哪一步。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "为什么需要这种方法",
+        "html": "<p>不同模型会在不同环节失败。一个模型需要更明确的输入发现，另一个可能主要缺少补丁验证。通用长提示不一定对所有模型合适。</p><p>Self-Harness让当前模型既执行任务，也在提案职责下依据结构化失败模式改周边系统。它保留原成功行为，要求有限修改接受真实运行检查。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "mechanism",
+        "title": "核心机制怎样工作",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>挖掘弱点</b><p>聚合被评价为失败的记录，按行为模式分组。</p></div><div class=\"step\"><b>并行提案</b><p>同一模型在当前系统下提出多种小改动与解释。</p></div><div class=\"step\"><b>测试与合入</b><p>实际评估候选，保留符合条件的修改并记录拒绝版本。</p></div></div><figcaption>方法流程按原文机制整理，具体实现配置以选定版本为准。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>模型相同不等于会话职责和信息相同。提案阶段可以看到经允许整理的结果证据，但不应混入封存答案。</p><p>论文将held-in和held-out分区用于它的回归流程。若某分区参与反复选择，在实验中应称开发验证区，最终仍需另有封存确认。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "example",
+        "title": "用一个虚构案例走一遍",
+        "html": "<p>虚构模型总在写完JSON后停止，遇到截断输出却没有发现。</p><div class=\"table-wrap\"><table><thead><tr><th>观察与操作</th><th>教学过程</th></tr></thead><tbody><tr><td>聚合模式</td><td>不同题都出现文件不可解析，确定是共同交付问题。</td></tr><tr><td>提出局部方案</td><td>候选只增加写后解析检查，不重写任务推理。</td></tr><tr><td>测回归</td><td>检查复杂输出是否改善，简单满分题是否多耗预算。</td></tr></tbody></table></div><figure><div class=\"comparison\"><div><b>需要警惕的做法</b><p>把所有失败都归因于不够仔细，全面增加检查。</p></div><div><b>对应机制的做法</b><p>只对可观察的截断或解析风险增加相关验证。</p></div></div><figcaption>教学类比，非论文新增实验。案例中的数字、文件和行为均不构成实测证据。</figcaption></figure><p>这个例子只解释方法怎样利用信息和改变状态。是否改善真实任务，需要在相同初态、模型和资源边界下重新执行。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "原理与简化伪代码",
+        "html": "<p>自修改的是执行系统组件，模型与评价器固定。收窄修改可以帮助解释，不过模型采样和环境变化仍会影响前后结果。</p><pre><code>用当前系统完成开发任务\n把失败转为结构化弱点组\n生成K个有限候选与行为解释\n执行候选并检查回归\n按声明规则合入接纳候选\n记录没有接纳时的空更新，继续或停止</code></pre><p>以上为机制级教学伪代码，省略工程回执、环境恢复和错误处理。它不是完整复现程序，论文具体数据切分、门槛和预算仍需随实现固定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "results",
+        "title": "作者报告了什么效果",
+        "html": "<p>作者报告最终执行系统在其域内与留出设置上均有改善，最高相对增幅达132%。这是相对变化，不是加132个百分点，也不代表所有任务都有该幅度。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><p>评估时应同时查看原版、简单强对照、选择过程和总预算。开发集中的最高分存在择优偏差，模型、题集、权限或评分变化后，不能拼接前后成绩。本篇没有独立运行该算法。</p>"
+      },
+      {
+        "id": "limits",
+        "title": "适用边界与失败方式",
+        "html": "<ol><li>同一模型的诊断也可能重复其执行时的偏差。</li><li>多候选并行增加筛选预算，需给直接重试同等机会。</li><li>频繁复用验证分区会形成适应，不能一直称最终未见。</li></ol><p>缺失轨迹或评分应保留未知。工具执行错误、用户任务失败和基础设施故障是不同状态，不能自动用同一个零分替代。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "怎样做一项可解释的小实验",
+        "html": "<ol><li>固定一种模型与一个清楚故障机制，开放最窄组件修改。</li><li>同等预算比较自提案、简单人工提示和无修改多试。</li><li>冻结后独立新题确认，成功题的回归与成本另外报告。</li></ol>"
+      },
+      {
+        "id": "future",
+        "title": "下一步研究什么",
+        "html": "<p>如何预测模型特定修复的跨模型迁移。</p><p>如何减少结构化故障摘要遗漏关键原因。</p><p>研究方向应落实为能证伪的对照。预先说明什么结果支持保留方法，什么结果说明简单方案已经足够，并把负结果和实际开销一起报告。</p>"
+      }
+    ],
+    "technical": {
+      "summary": "Self-Harness 用同一固定模型分析失败模式、提出有限组件改动，并经评估与回归筛选更新。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>执行与固定评价</b><p>模型和评分保持固定，收集任务输出、过程与结果。</p></div></div><div class=\"arch-arrow\">↓ 输入与允许反馈进入工作模块</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>弱点库与提案</b><p>结构化故障、应保留的成功行为和旧尝试支持有限修改。</p></div></div><div class=\"arch-arrow\">↓ 经过检查的资产或结果进入下一阶段</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>当前组件版本</b><p>接纳候选合入执行系统，拒绝记录留档但不改变激活状态。</p></div></div><figcaption>整体架构按职责与状态边界重绘，区别于逐步操作流程。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>自修改的是执行系统组件，模型与评价器固定。收窄修改可以帮助解释，不过模型采样和环境变化仍会影响前后结果。</p>",
+      "formulas": "<p>下面逐项注明原文关系、按方法改写或教学形式化。公式用于说明方法的目标、状态和选择规则，不代表存在全局最优或单调进步保证。</p><h3>原文§3.2失败集合</h3><div class=\"equation\">F<sub>t</sub> = {r<sub>i</sub>∈R<sub>t</sub> | z<sub>i</sub>=fail}</div><p>选择失败进行诊断，但原成功记录仍需用于回归。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><h3>按原文算法1改写</h3><div class=\"equation\">P<sub>t</sub> = {(Δ<sub>j</sub>,a<sub>j</sub>)}<sub>j=1…K</sub><br>H<sub>t+1</sub> = Merge(H<sub>t</sub>, accepted(P<sub>t</sub>))</div><p>Δ是改动，a为解释，是否接纳来自实际评估，不由解释流畅度决定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>R，r，z，F</td><td>记录集、单次记录、评价结果和失败子集</td></tr><tr><td>P，Δ，a，K</td><td>候选集、修改、解释与候选数</td></tr><tr><td>H，t，j</td><td>执行系统、轮次和候选索引</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>教学中8条记录有3条失败，其中2条是JSON截断。该模式可以优先调查，但不能把2/8直接当作补丁未来收益，因为检查可能无效或伤害其他题。</p></div>",
+      "conclusions": "<ol><li><b>机制结论</b><p>同一模型可以承担执行和提案职责，角色材料仍需隔离。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>证据结论</b><p>作者最高收益是特定设置下相对变化。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b><p>原成功保护和最终未见确认是不同验证阶段。</p></li></ol>"
+    },
+    "sources": [
+      {
+        "id": "paper",
+        "title": "Self-Harness · 原论文全文",
+        "url": "https://arxiv.org/html/2606.09498",
+        "locator": "方法与算法部分、主要实验及限制，本文于2026年12月13日读取。公式具体章节或式号在正文标明。"
+      },
+      {
+        "id": "public",
+        "title": "作者关联代码或实现入口",
+        "url": "https://github.com/qzzqzzb/Self-Harness",
+        "locator": "仅用于查阅实现与发布范围，开源/代码状态和许可证以页首核对记录为准，未安装复现。"
+      }
+    ],
+    "related": [
+      "ahe",
+      "sica",
+      "gepa"
+    ]
+  },
+  {
+    "id": "harnessevolve",
+    "title": "HarnessEvolve",
+    "subtitle": "把失败步骤和参考过程对齐，再形成可保留的修复",
+    "year": 2026,
+    "category": "参考轨迹学习",
+    "lead": "HarnessEvolve 将失败轨迹与真值引导参考轨迹对齐并聚类，提出系统修改，再经质量与性能门禁选版。",
+    "selection": "提供有训练监督时的系统修复路线，也清楚体现参考答案可见性如何改变方法。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "为什么需要这种方法",
+        "html": "<p>只看最终错了，很难判断漏在哪一步。若训练材料允许用真值构造参考过程，可以把失败与正确路径对齐，提炼重复的执行缺口。</p><p>HarnessEvolve使用执行、评价、优化与门禁职责形成循环。它依赖训练阶段的真值信息，不能在完全无监督环境中照搬相同条件。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "mechanism",
+        "title": "核心机制怎样工作",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>执行与评价</b><p>用当前系统产生轨迹，按冻结评价识别失败。</p></div><div class=\"step\"><b>参考对齐</b><p>借助获准真值构造参考步骤，与失败过程对照并聚类。</p></div><div class=\"step\"><b>优化与门禁</b><p>针对共性提出组件更新，排查泄漏、提示膨胀及性能退步。</p></div></div><figcaption>方法流程按原文机制整理，具体实现配置以选定版本为准。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>参考轨迹不是唯一正确解法。它帮助诊断，不能要求执行者机械复刻每一步。</p><p>门禁同时约束质量与成本，轮末再按留出验证选择版本。参与选择的数据不应再当最终确认集。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "example",
+        "title": "用一个虚构案例走一遍",
+        "html": "<p>虚构教学题允许给出正确净额，参考过程先核对退款状态，失败过程直接扣减。</p><div class=\"table-wrap\"><table><thead><tr><th>观察与操作</th><th>教学过程</th></tr></thead><tbody><tr><td>对齐分歧</td><td>发现缺少口径确认，而不是简单数字算错。</td></tr><tr><td>聚类共性</td><td>多个训练题都有同类状态判断遗漏。</td></tr><tr><td>生成通用改动</td><td>补充状态核验，拒绝把题目金额和答案写入技能。</td></tr></tbody></table></div><figure><div class=\"comparison\"><div><b>需要警惕的做法</b><p>把所有失败题和真值直接塞进提示，开发分大涨。</p></div><div><b>对应机制的做法</b><p>只提炼可部署时执行的核验条件，再在新输入上测试。</p></div></div><figcaption>教学类比，非论文新增实验。案例中的数字、文件和行为均不构成实测证据。</figcaption></figure><p>这个例子只解释方法怎样利用信息和改变状态。是否改善真实任务，需要在相同初态、模型和资源边界下重新执行。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "原理与简化伪代码",
+        "html": "<p>真值用于构建更有信息的诊断，但会带来更强的泄题风险。质量门禁检查内容范围，性能门禁检查运行代价和回归，两者不能相互抵销。</p><pre><code>运行训练批次并识别失败\n用授权训练真值生成参考过程\n对齐并聚类错误步骤\n提出可复用组件修改\n检查答案泄漏与上下文膨胀\n验证质量和性能条件\n完成轮次后按预定验证集选版并冻结</code></pre><p>以上为机制级教学伪代码，省略工程回执、环境恢复和错误处理。它不是完整复现程序，论文具体数据切分、门槛和预算仍需随实现固定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "results",
+        "title": "作者报告了什么效果",
+        "html": "<p>论文在开放与企业任务、不同模型框架下比较该方法，报告相对对照改善。本篇不将不同任务指标合成统一增益。其监督条件与无标签RHO、TTHE不同。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><p>评估时应同时查看原版、简单强对照、选择过程和总预算。开发集中的最高分存在择优偏差，模型、题集、权限或评分变化后，不能拼接前后成绩。本篇没有独立运行该算法。</p>"
+      },
+      {
+        "id": "limits",
+        "title": "适用边界与失败方式",
+        "html": "<ol><li>参考轨迹可能把错误路径误判为必要步骤。</li><li>优化器有训练真值后更容易生成题目特化规则。</li><li>多重门禁会增加评估成本，也可能拒绝有效联动修改。</li></ol><p>缺失轨迹或评分应保留未知。工具执行错误、用户任务失败和基础设施故障是不同状态，不能自动用同一个零分替代。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "怎样做一项可解释的小实验",
+        "html": "<ol><li>先确认哪些训练答案确实授权给提案端，物理隔离封存材料。</li><li>分别比较只看结果、读失败轨迹与读参考对照三组。</li><li>新候选仍用原生评分新执行，门禁不替代最终未见确认。</li></ol>"
+      },
+      {
+        "id": "future",
+        "title": "下一步研究什么",
+        "html": "<p>如何减少真值参考的构造成本。</p><p>如何让对齐保留多种正确解法而非强迫单一路径。</p><p>研究方向应落实为能证伪的对照。预先说明什么结果支持保留方法，什么结果说明简单方案已经足够，并把负结果和实际开销一起报告。</p>"
+      }
+    ],
+    "technical": {
+      "summary": "HarnessEvolve 将失败轨迹与真值引导参考轨迹对齐并聚类，提出系统修改，再经质量与性能门禁选版。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>训练侧监督</b><p>公开任务、训练真值与当前失败记录。</p></div></div><div class=\"arch-arrow\">↓ 输入与允许反馈进入工作模块</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>分工模块</b><p>执行者、评价者、优化者及独立门禁处理不同材料。</p></div></div><div class=\"arch-arrow\">↓ 经过检查的资产或结果进入下一阶段</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>冻结部署版</b><p>只带通用组件，参考答案和裁判内部材料留在训练端。</p></div></div><figcaption>整体架构按职责与状态边界重绘，区别于逐步操作流程。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>真值用于构建更有信息的诊断，但会带来更强的泄题风险。质量门禁检查内容范围，性能门禁检查运行代价和回归，两者不能相互抵销。</p>",
+      "formulas": "<p>下面逐项注明原文关系、按方法改写或教学形式化。公式用于说明方法的目标、状态和选择规则，不代表存在全局最优或单调进步保证。</p><h3>按方法对齐过程的教学形式化</h3><div class=\"equation\">e = Align(τ<sup>fail</sup>, τ<sup>ref</sup>)</div><p>e表示对齐得到的错误证据，不是把参考轨迹当唯一合法路径。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><h3>按门禁逻辑的教学形式化</h3><div class=\"equation\">Admit(Δ) = G<sub>scope</sub>(Δ) ∧ G<sub>quality</sub>(Δ) ∧ G<sub>cost</sub>(Δ)</div><p>三个条件都要满足。具体泄漏、提示和性能阈值来自选定实现，应在运行前固定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>τfail，τref，e</td><td>失败轨迹、真值引导参考与错误证据</td></tr><tr><td>Δ，G，∧</td><td>修改、门禁判断与同时满足</td></tr><tr><td>Admit</td><td>允许进入接纳流程的条件，不等于最终测试获胜</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>教学中候选把选择分提高0.05，但新增示例超出已定上限，Gscope为假，仍应拒绝。高分不能补偿泄漏或越界。</p></div>",
+      "conclusions": "<ol><li><b>机制结论</b><p>方法受益于训练参考过程，监督边界是关键条件。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>证据结论</b><p>质量与性能门禁共同控制修改，不保证绝无泄漏。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b><p>最终迁移必须用不参与提案和选择的新任务检验。</p></li></ol>"
+    },
+    "sources": [
+      {
+        "id": "paper",
+        "title": "HarnessEvolve · 原论文全文",
+        "url": "https://arxiv.org/html/2609.00829",
+        "locator": "方法与算法部分、主要实验及限制，本文于2026年12月13日读取。公式具体章节或式号在正文标明。"
+      },
+      {
+        "id": "public",
+        "title": "HarnessEvolve · 论文摘要与版本记录",
+        "url": "https://arxiv.org/abs/2609.00829",
+        "locator": "同一论文的摘要与版本元数据，不作为第二份独立效果证据。"
+      }
+    ],
+    "related": [
+      "trace",
+      "self-harness",
+      "transharness"
+    ]
+  },
+  {
+    "id": "harnesscompass",
+    "title": "HarnessCompass",
+    "subtitle": "让执行者说出难用之处，再分组件验证改动",
+    "year": 2026,
+    "category": "组件演化",
+    "lead": "HarnessCompass 结合轨迹与执行者反馈定位问题，约束通用编辑，先分组件优化再整合。",
+    "selection": "关注演化过拟合与组件相互干扰，补足仅看最终分数的诊断信息。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "为什么需要这种方法",
+        "html": "<p>执行者能感到工具接口模糊，却未必在最终输出中明确表现出来。另一方面，两个单独有效的组件一起加载，也可能相互冲突。</p><p>HarnessCompass把第一人称反馈加到执行证据里，同时限制改动面向通用能力。分组件试改之后再组装，避免一次改很多处却说不清作用。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "mechanism",
+        "title": "核心机制怎样工作",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>收集两类反馈</b><p>轨迹记录做了什么，执行者自述记录哪里难以使用。</p></div><div class=\"step\"><b>受约束组件搜索</b><p>针对单一组件提出通用改动，排查任务特化。</p></div><div class=\"step\"><b>整合与迁移</b><p>组合已测组件，检查交互及未参与搜索的任务表现。</p></div></div><figcaption>方法流程按原文机制整理，具体实现配置以选定版本为准。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>自述提供额外线索，不是可信根因标签。应对照工具返回和行为记录。</p><p>分组件只能降低部分混杂。整合后仍需完整新执行，不能把各自分差简单相加。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "example",
+        "title": "用一个虚构案例走一遍",
+        "html": "<p>虚构执行者抱怨退款工具的参数名含糊，同时常把金额单位弄错。</p><div class=\"table-wrap\"><table><thead><tr><th>观察与操作</th><th>教学过程</th></tr></thead><tbody><tr><td>核实自述</td><td>对照调用确认确有单位歧义。</td></tr><tr><td>分别试改</td><td>一组只改工具说明，另一组只加单位检查。</td></tr><tr><td>合并复验</td><td>检查两项同时出现是否重复转换金额。</td></tr></tbody></table></div><figure><div class=\"comparison\"><div><b>需要警惕的做法</b><p>把所有抱怨都写成系统规则，可能重复或矛盾。</p></div><div><b>对应机制的做法</b><p>把线索对应到组件，用行为证据逐项验证。</p></div></div><figcaption>教学类比，非论文新增实验。案例中的数字、文件和行为均不构成实测证据。</figcaption></figure><p>这个例子只解释方法怎样利用信息和改变状态。是否改善真实任务，需要在相同初态、模型和资源边界下重新执行。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "原理与简化伪代码",
+        "html": "<p>反馈拓宽诊断信息，约束收窄编辑空间，组件试验减少干扰。三者都可能贡献收益，需要分项消融才知道哪一环重要。</p><pre><code>收集当前系统轨迹和执行者反馈\n逐组件形成受约束候选\n验证每个组件改动\n整合有支持的组件\n重新执行完整任务与跨模型测试\n冻结版本并保留拒绝和组合失败</code></pre><p>以上为机制级教学伪代码，省略工程回执、环境恢复和错误处理。它不是完整复现程序，论文具体数据切分、门槛和预算仍需随实现固定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "results",
+        "title": "作者报告了什么效果",
+        "html": "<p>作者在GPT-5.4、SWE-bench Verified设置下报告，五轮演化后Pass@1从54%提高到66%，并评估留出任务和其他模型。该成绩属于具体编辑与预算方案。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><p>评估时应同时查看原版、简单强对照、选择过程和总预算。开发集中的最高分存在择优偏差，模型、题集、权限或评分变化后，不能拼接前后成绩。本篇没有独立运行该算法。</p>"
+      },
+      {
+        "id": "limits",
+        "title": "适用边界与失败方式",
+        "html": "<ol><li>执行者自述可能是事后解释，与真实原因不一致。</li><li>组件优化顺序可能影响后续结果。</li><li>通用约束无法自动证明没有基准特化。</li></ol><p>缺失轨迹或评分应保留未知。工具执行错误、用户任务失败和基础设施故障是不同状态，不能自动用同一个零分替代。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "怎样做一项可解释的小实验",
+        "html": "<ol><li>记录原始反馈并给出支持或反驳它的事件。</li><li>同预算比较无自述、带自述和不同组件组合。</li><li>将整合后的版本单独冻结，在独立题族新跑。</li></ol>"
+      },
+      {
+        "id": "future",
+        "title": "下一步研究什么",
+        "html": "<p>如何自动识别不可靠的自述。</p><p>如何预测组件交互，减少大规模组合搜索。</p><p>研究方向应落实为能证伪的对照。预先说明什么结果支持保留方法，什么结果说明简单方案已经足够，并把负结果和实际开销一起报告。</p>"
+      }
+    ],
+    "technical": {
+      "summary": "HarnessCompass 结合轨迹与执行者反馈定位问题，约束通用编辑，先分组件优化再整合。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>执行模型与环境</b><p>固定权重，记录过程及主动反馈。</p></div></div><div class=\"arch-arrow\">↓ 输入与允许反馈进入工作模块</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>组件优化器</b><p>按组件限定修改，使用任务无关约束检查。</p></div></div><div class=\"arch-arrow\">↓ 经过检查的资产或结果进入下一阶段</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>整合版本</b><p>把组件合成完整执行系统，单独验证组合与迁移。</p></div></div><figcaption>整体架构按职责与状态边界重绘，区别于逐步操作流程。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>反馈拓宽诊断信息，约束收窄编辑空间，组件试验减少干扰。三者都可能贡献收益，需要分项消融才知道哪一环重要。</p>",
+      "formulas": "<p>下面逐项注明原文关系、按方法改写或教学形式化。公式用于说明方法的目标、状态和选择规则，不代表存在全局最优或单调进步保证。</p><h3>组件表示的教学形式化</h3><div class=\"equation\">H = (c₁,…,cₘ)， c′<sub>j</sub> = Evolve(c<sub>j</sub>, E,F)</div><p>E是执行证据，F是执行者反馈，其他组件在该轮对照中固定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><h3>整合验证的教学形式化</h3><div class=\"equation\">ΔJ<sub>joint</sub> = J(Combine(c′₁,…)) − J(H)</div><p>组合分差必须实际测量，一般不能设成ΣjΔJj。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>H，c，m，j</td><td>完整系统、组件、组件数及索引</td></tr><tr><td>E，F，J</td><td>轨迹证据、自述反馈与任务评价</td></tr><tr><td>Combine，ΔJ</td><td>组合操作及分数变化</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>教学中单独改工具说明涨2分，单独单位检查涨1分，合并后也可能只涨1分甚至下降。2+1只是算术，不能替代组合试验。</p></div>",
+      "conclusions": "<ol><li><b>机制结论</b><p>第一人称反馈是诊断材料，需要行为证据核验。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>证据结论</b><p>组件独立有效不保证整合后收益可相加。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b><p>作者结果表明该设计在所选编码设置下有价值。</p></li></ol>"
+    },
+    "sources": [
+      {
+        "id": "paper",
+        "title": "HarnessCompass · 原论文全文",
+        "url": "https://arxiv.org/html/2608.01918",
+        "locator": "方法与算法部分、主要实验及限制，本文于2026年12月13日读取。公式具体章节或式号在正文标明。"
+      },
+      {
+        "id": "public",
+        "title": "HarnessCompass · 论文摘要与版本记录",
+        "url": "https://arxiv.org/abs/2608.01918",
+        "locator": "同一论文的摘要与版本元数据，不作为第二份独立效果证据。"
+      }
+    ],
+    "related": [
+      "ahe",
+      "ecdysis",
+      "meta-harness"
+    ]
+  },
+  {
+    "id": "starharness",
+    "title": "StarHarness",
+    "subtitle": "按失败行为抽题，把搜索、选版和最终评价分开",
+    "year": 2026,
+    "category": "企业执行系统",
+    "lead": "StarHarness 按基线失败行为分层构建演化题，用可见搜索证据提案，再通过隐藏选择集筛选企业任务执行系统。",
+    "selection": "强调企业工具环境中的接口适配和数据切分，适合研究开发收益能否跨题保留。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "为什么需要这种方法",
+        "html": "<p>企业任务涉及查询、工具约定和操作知识。随机抽到的开发题可能只覆盖一种故障，修改后对另一类错误毫无帮助。</p><p>StarHarness先按原版失败模式组织任务，再把提案可见的搜索题、提案不可见的选版题和最终留出题分开。它也给不同环境配置使用不同搜索策略。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "mechanism",
+        "title": "核心机制怎样工作",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>失败分层</b><p>按工具误用、上下文丢失、证据缺失等行为选取开发材料。</p></div><div class=\"step\"><b>候选检查</b><p>限制补丁范围，验证接口和单任务试验。</p></div><div class=\"step\"><b>隐藏选择</b><p>在不向提案者暴露轨迹的选择题上判定晋级，再测独立留出。</p></div></div><figcaption>方法流程按原文机制整理，具体实现配置以选定版本为准。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>不同配置可采用树搜索或较直接的代码改动流程，不能把所有分支描述成同一选择器。</p><p>持久账本关联补丁、会话与评价，允许后续提案利用已获准的结果摘要。隐藏选择集若长期被反馈选版，仍有自适应过拟合风险。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "example",
+        "title": "用一个虚构案例走一遍",
+        "html": "<p>虚构企业报表中，一类失败是工具名称误用，一类是提前停止。只抽计算错误题，修复方向会偏掉。</p><div class=\"table-wrap\"><table><thead><tr><th>观察与操作</th><th>教学过程</th></tr></thead><tbody><tr><td>分层抽样</td><td>分别选择接口误用与漏交付代表。</td></tr><tr><td>单点试验</td><td>候选先在指定开发题证明目标行为有变化。</td></tr><tr><td>隔离选择</td><td>隐藏选择题评价是否全面改善，提案端不读该题过程。</td></tr></tbody></table></div><figure><div class=\"comparison\"><div><b>需要警惕的做法</b><p>用同一道触发题同时发现、选版和宣称迁移。</p></div><div><b>对应机制的做法</b><p>给发现、选择与最终验证不同职责。</p></div></div><figcaption>教学类比，非论文新增实验。案例中的数字、文件和行为均不构成实测证据。</figcaption></figure><p>这个例子只解释方法怎样利用信息和改变状态。是否改善真实任务，需要在相同初态、模型和资源边界下重新执行。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "原理与简化伪代码",
+        "html": "<p>分层采样让优化者接触多种缺口，隐藏选择提高筛选独立性。它不自动使富集失败题成为日常任务的代表样本。</p><pre><code>运行原版并记录失败行为\n构建搜索、选择和留出分区\n从获准搜索证据提出受限补丁\n通过范围与运行检查\n执行该配置声明的试验和选择评价\n按选版规则保留并更新账本\n预算结束后评估未参与演化题</code></pre><p>以上为机制级教学伪代码，省略工程回执、环境恢复和错误处理。它不是完整复现程序，论文具体数据切分、门槛和预算仍需随实现固定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "results",
+        "title": "作者报告了什么效果",
+        "html": "<p>作者在ITBench SRE、EnterpriseOps-Gym ITSM和AutomationBench Finance三个企业环境报告相对默认系统增加20至35个百分点，并单列未参与演化题和跨模型迁移。数字受环境与协议限制。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><p>评估时应同时查看原版、简单强对照、选择过程和总预算。开发集中的最高分存在择优偏差，模型、题集、权限或评分变化后，不能拼接前后成绩。本篇没有独立运行该算法。</p>"
+      },
+      {
+        "id": "limits",
+        "title": "适用边界与失败方式",
+        "html": "<ol><li>失败富集数据不等同真实工作分布。</li><li>单任务试验可能筛掉需要联动才能生效的改动。</li><li>反复选择也会间接泄露选择集偏好，最终确认仍需封存。</li></ol><p>缺失轨迹或评分应保留未知。工具执行错误、用户任务失败和基础设施故障是不同状态，不能自动用同一个零分替代。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "怎样做一项可解释的小实验",
+        "html": "<ol><li>先确定故障分层的可观察定义，保留未知类别。</li><li>物理隔离选择轨迹，候选只读授权搜索证据。</li><li>冻结策略和阈值后，报告各层胜平负与完整任务成本。</li></ol>"
+      },
+      {
+        "id": "future",
+        "title": "下一步研究什么",
+        "html": "<p>如何动态调整分层又保持实验解释性。</p><p>如何降低选择集长期复用带来的过拟合。</p><p>研究方向应落实为能证伪的对照。预先说明什么结果支持保留方法，什么结果说明简单方案已经足够，并把负结果和实际开销一起报告。</p>"
+      }
+    ],
+    "technical": {
+      "summary": "StarHarness 按基线失败行为分层构建演化题，用可见搜索证据提案，再通过隐藏选择集筛选企业任务执行系统。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>分层开发数据</b><p>搜索、选择和最终留出拥有不同可见性。</p></div></div><div class=\"arch-arrow\">↓ 输入与允许反馈进入工作模块</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>提案与校验</b><p>当前版本、可见搜索轨迹和历史账本驱动受限改动。</p></div></div><div class=\"arch-arrow\">↓ 经过检查的资产或结果进入下一阶段</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>选择与提交</b><p>按声明规则评估候选，获准版本成为下一轮起点。</p></div></div><figcaption>整体架构按职责与状态边界重绘，区别于逐步操作流程。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>分层采样让优化者接触多种缺口，隐藏选择提高筛选独立性。它不自动使富集失败题成为日常任务的代表样本。</p>",
+      "formulas": "<p>下面逐项注明原文关系、按方法改写或教学形式化。公式用于说明方法的目标、状态和选择规则，不代表存在全局最优或单调进步保证。</p><h3>按原文§3算法改写的晋级规则</h3><div class=\"equation\">Promote = valid ∧ [s′ &gt; s 或 (s′=s 且可用附加指标改善)]</div><p>附加指标只在该设置实际存在时使用，不能临时添加有利条件。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><h3>分层抽样的教学形式化</h3><div class=\"equation\">D<sub>search</sub> = ⋃<sub>k</sub> Sample(F<sub>k</sub>,n<sub>k</sub>)</div><p>Fk是某类失败，nk是预定样本数。分层覆盖不是总体收益估计。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>s，s′，valid</td><td>当前与候选选择分、候选合法性</td></tr><tr><td>Fₖ，nₖ，Dsearch</td><td>失败分层、各层样本数和可见搜索集</td></tr><tr><td>Promote</td><td>获得晋级资格的逻辑判断</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>教学中两个候选选择均分都是0.8，只有预先允许的附加验证率从0.7到0.75时才可按平局规则晋级。若没有该指标，不能事后拿耗时或某一题胜负改规则。</p></div>",
+      "conclusions": "<ol><li><b>机制结论</b><p>搜索材料覆盖和选择独立性是关键设计。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>证据结论</b><p>作者企业实验显示较大改善，需保留各环境条件。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b><p>隐藏选择并不替代最终未见确认。</p></li></ol>"
+    },
+    "sources": [
+      {
+        "id": "paper",
+        "title": "StarHarness · 原论文全文",
+        "url": "https://arxiv.org/html/2608.24804",
+        "locator": "方法与算法部分、主要实验及限制，本文于2026年12月13日读取。公式具体章节或式号在正文标明。"
+      },
+      {
+        "id": "public",
+        "title": "作者关联代码或实现入口",
+        "url": "https://github.com/ServiceNow/StarHarness",
+        "locator": "仅用于查阅实现与发布范围，开源/代码状态和许可证以页首核对记录为准，未安装复现。"
+      }
+    ],
+    "related": [
+      "active-saddler",
+      "ahe",
+      "rrsi"
+    ]
+  },
+  {
+    "id": "autosaddler",
+    "title": "AutoSaddler",
+    "subtitle": "从一批失败里深查根因，留下能帮助未来的代码补丁",
+    "year": 2026,
+    "category": "执行系统",
+    "lead": "AutoSaddler 从小批次失败轨迹诊断根因，生成结构化执行系统补丁，并用验证数据筛选可持续保留的更新。",
+    "selection": "把深度诊断、针对性代码修改和泛化选版联系起来，适合作为系统优化对照。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "为什么需要这种方法",
+        "html": "<p>修好一条旧轨迹往往只需要临时提示，形成能长期保留的组件修改却需要了解一批失败的共同原因。</p><p>AutoSaddler把执行系统看成可学习程序，强调深入调查、受约束补丁与验证选择。优化目标是后续任务表现，不能只看触发补丁的那一题。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "mechanism",
+        "title": "核心机制怎样工作",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>小批次取证</b><p>固定任务环境运行当前系统并整理失败。</p></div><div class=\"step\"><b>深入诊断与补丁</b><p>编程智能体按需阅读长轨迹，定位可修改代码。</p></div><div class=\"step\"><b>验证选版</b><p>完整评估有希望的候选，记录回归并选定可保留版本。</p></div></div><figcaption>方法流程按原文机制整理，具体实现配置以选定版本为准。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>长轨迹通过文件工具按需读取，避免一次粗摘要丢掉关键上下文。读取能力也需要预算。</p><p>搜索预算按真实rollout计量，所有生成、筛选、失败和重试应保留。单次最终执行便宜不等于优化总成本低。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "example",
+        "title": "用一个虚构案例走一遍",
+        "html": "<p>虚构文件读取器为省上下文截断在前100行，较长退款表总是遗漏后半部分。</p><div class=\"table-wrap\"><table><thead><tr><th>观察与操作</th><th>教学过程</th></tr></thead><tbody><tr><td>跨题看共同点</td><td>不同金额题都在100行后漏项。</td></tr><tr><td>定向改代码</td><td>读取器改成按需求完整聚合，不改任务答案或评分。</td></tr><tr><td>验证边界</td><td>用短表、长表及空表检查，记录用量和正确性。</td></tr></tbody></table></div><figure><div class=\"comparison\"><div><b>需要警惕的做法</b><p>对某张表硬加后半段的已知总额。</p></div><div><b>对应机制的做法</b><p>修复读取策略后用全新长度和金额的表检查。</p></div></div><figcaption>教学类比，非论文新增实验。案例中的数字、文件和行为均不构成实测证据。</figcaption></figure><p>这个例子只解释方法怎样利用信息和改变状态。是否改善真实任务，需要在相同初态、模型和资源边界下重新执行。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "原理与简化伪代码",
+        "html": "<p>论文把提示、工具和中间件作为优化参数。任务质量通过有限样本估计，最后选的是已预算内测试过的候选，不是宣称找到全局最优程序。</p><pre><code>收集预定小批次执行证据\n深入定位共性失败原因\n生成结构化、有限代码补丁\n在开发任务上检查候选和回归\n记录所有消耗的执行次数\n从预算内完整评价候选中选择并冻结</code></pre><p>以上为机制级教学伪代码，省略工程回执、环境恢复和错误处理。它不是完整复现程序，论文具体数据切分、门槛和预算仍需随实现固定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "results",
+        "title": "作者报告了什么效果",
+        "html": "<p>作者在GAIA2、SWE-Bench Pro和Terminal-Bench 2.0上报告相对基础系统分别增加9.0、9.6和10.0个百分点，并通过消融研究深入诊断、定向修改与泛化选择的作用。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><p>评估时应同时查看原版、简单强对照、选择过程和总预算。开发集中的最高分存在择优偏差，模型、题集、权限或评分变化后，不能拼接前后成绩。本篇没有独立运行该算法。</p>"
+      },
+      {
+        "id": "limits",
+        "title": "适用边界与失败方式",
+        "html": "<ol><li>训练故障可能来自环境或题面，未必应修改执行系统。</li><li>开发选版仍可能因多次尝试而过拟合。</li><li>代码补丁需要独立运行验证，文字解释不能代替接口测试。</li></ol><p>缺失轨迹或评分应保留未知。工具执行错误、用户任务失败和基础设施故障是不同状态，不能自动用同一个零分替代。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "怎样做一项可解释的小实验",
+        "html": "<ol><li>优先一个跨任务重复故障，复用原有执行评分接口。</li><li>把同预算浅反思、深诊断和直接重试作为对照。</li><li>保存候选源码和加载证据，独立测未见与原成功任务。</li></ol>"
+      },
+      {
+        "id": "future",
+        "title": "下一步研究什么",
+        "html": "<p>怎样判断何时停止深查，避免诊断成本超过收益。</p><p>怎样在多个故障之间分配下一轮训练机会。</p><p>研究方向应落实为能证伪的对照。预先说明什么结果支持保留方法，什么结果说明简单方案已经足够，并把负结果和实际开销一起报告。</p>"
+      }
+    ],
+    "technical": {
+      "summary": "AutoSaddler 从小批次失败轨迹诊断根因，生成结构化执行系统补丁，并用验证数据筛选可持续保留的更新。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>固定模型与题集</b><p>训练、开发、测试分区各有职责。</p></div></div><div class=\"arch-arrow\">↓ 输入与允许反馈进入工作模块</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>诊断与编辑工作区</b><p>失败轨迹、当前源码及补丁构成可审查证据链。</p></div></div><div class=\"arch-arrow\">↓ 经过检查的资产或结果进入下一阶段</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>候选与开发选择</b><p>保存各版结果，按开发表现导出后在测试题独立评价。</p></div></div><figcaption>整体架构按职责与状态边界重绘，区别于逐步操作流程。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>论文把提示、工具和中间件作为优化参数。任务质量通过有限样本估计，最后选的是已预算内测试过的候选，不是宣称找到全局最优程序。</p>",
+      "formulas": "<p>下面逐项注明原文关系、按方法改写或教学形式化。公式用于说明方法的目标、状态和选择规则，不代表存在全局最优或单调进步保证。</p><h3>原文§3的参数定义</h3><div class=\"equation\">θ = (θ<sub>prompt</sub>,θ<sub>tool</sub>,θ<sub>middleware</sub>)</div><p>θ表示外部组件，非冻结语言模型的权重。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><h3>原文开发选择式</h3><div class=\"equation\">θ̂ = arg max<sub>θ∈V<sub>K,dev</sub></sub> Ĵ<sub>Ddev</sub>(θ)</div><p>只在预算K内且已完成开发评估的候选里选择。实际均分按任务及重复次数定义。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>θ，Vₖ,dev</td><td>组件配置和预算内开发已测候选集</td></tr><tr><td>K，Ddev，Ĵ</td><td>执行预算、开发数据和经验指标</td></tr><tr><td>prompt，tool，middleware</td><td>提示、工具和中间件的可编辑部分</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>教学中预算只够测5版，版本3开发分最高，就从这5版中选。不能把版本6尚未完成的局部高分当完整候选，也不能丢掉已消耗预算的失败版。</p></div>",
+      "conclusions": "<ol><li><b>机制结论</b><p>目标是长期可保留的系统修复，不只修一次轨迹。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>证据结论</b><p>作者在三类任务报告改善，同时强调诊断和选择设计。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b><p>开发最优只描述已测范围，泛化与回归需要另验。</p></li></ol>"
+    },
+    "sources": [
+      {
+        "id": "paper",
+        "title": "AutoSaddler · 原论文全文",
+        "url": "https://arxiv.org/html/2608.23041",
+        "locator": "方法与算法部分、主要实验及限制，本文于2026年12月13日读取。公式具体章节或式号在正文标明。"
+      },
+      {
+        "id": "public",
+        "title": "作者关联代码或实现入口",
+        "url": "https://github.com/microsoft/AutoSaddler",
+        "locator": "仅用于查阅实现与发布范围，开源/代码状态和许可证以页首核对记录为准，未安装复现。"
+      }
+    ],
+    "related": [
+      "active-saddler",
+      "meta-harness",
+      "self-harness"
+    ]
+  },
+  {
+    "id": "ecdysis",
+    "title": "Ecdysis",
+    "subtitle": "先确认跨任务反复发生，再讨论系统该怎样修",
+    "year": 2026,
+    "category": "失败协作分析",
+    "lead": "Ecdysis 汇聚跨任务重复失败，通过工程者与批评者协作细化修改，再实际验证执行系统更新。",
+    "selection": "强调区分系统缺陷和模型偶发失误，避免为单次错误堆叠永久规则。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "为什么需要这种方法",
+        "html": "<p>某题一次没有读附件，可能是随机疏忽。许多不同任务都在同样位置漏附件，才更像系统性缺口。</p><p>Ecdysis先聚合批次失败，再通过协作分析明确修复规格。它希望减少为特定模型兜底的碎片化规则，形成可迁移的运行机制。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "mechanism",
+        "title": "核心机制怎样工作",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>批次聚合</b><p>保留任务身份、终止原因、工具过程与必要上下文。</p></div><div class=\"step\"><b>协作精炼</b><p>工程者提方案，批评者检查触发过宽、误阻与回归风险。</p></div><div class=\"step\"><b>候选验证</b><p>把讨论转成可执行改动，实际评分后保留或恢复。</p></div></div><figcaption>方法流程按原文机制整理，具体实现配置以选定版本为准。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>跨任务组通常优先包含至少两个不同任务，单任务组可留作辅助证据。频度不是唯一优先级，损失大的罕见故障仍值得调查。</p><p>论文中的“模型特定适配”与“系统修复”分解用于分析，不是一个能够自动准确测出比例的判别器。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "example",
+        "title": "用一个虚构案例走一遍",
+        "html": "<p>虚构三个任务都在读取返回为空后立即结束，其中一个输入确实为空，另两个只是工具范围写错。</p><div class=\"table-wrap\"><table><thead><tr><th>观察与操作</th><th>教学过程</th></tr></thead><tbody><tr><td>区分证据</td><td>不把相同表面报错直接当成同一根因。</td></tr><tr><td>协作缩小条件</td><td>批评者指出“空返回就停”会误伤可恢复情况。</td></tr><tr><td>试改</td><td>只在范围已核实且无可读输入时终止，其他情况允许有限修正。</td></tr></tbody></table></div><figure><div class=\"comparison\"><div><b>需要警惕的做法</b><p>永久禁止重试，错误少了但未交付更多。</p></div><div><b>对应机制的做法</b><p>区分真实缺输入和可恢复工具错误，测两类反例。</p></div></div><figcaption>教学类比，非论文新增实验。案例中的数字、文件和行为均不构成实测证据。</figcaption></figure><p>这个例子只解释方法怎样利用信息和改变状态。是否改善真实任务，需要在相同初态、模型和资源边界下重新执行。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "原理与简化伪代码",
+        "html": "<p>重复失败提高诊断线索密度，协作批评约束修复范围。最终接纳仍依真实任务表现，讨论达成一致不构成效果证据。</p><pre><code>运行训练批次并聚合失败\n优先检查跨任务重复模式\nEngineer形成修复提案\nCritic提出风险和反例，保留未决问题\n实现有限候选并真实评估\n按声明规则保留或恢复，记录下一轮反馈</code></pre><p>以上为机制级教学伪代码，省略工程回执、环境恢复和错误处理。它不是完整复现程序，论文具体数据切分、门槛和预算仍需随实现固定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "results",
+        "title": "作者报告了什么效果",
+        "html": "<p>作者报告相比已有演化方法推理准确率提升18.56%，并研究训练效率与跨模型泛化。这一汇总数受具体对照和聚合口径影响，不应改写成所有任务加18.56个百分点。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><p>评估时应同时查看原版、简单强对照、选择过程和总预算。开发集中的最高分存在择优偏差，模型、题集、权限或评分变化后，不能拼接前后成绩。本篇没有独立运行该算法。</p>"
+      },
+      {
+        "id": "limits",
+        "title": "适用边界与失败方式",
+        "html": "<ol><li>高频故障可能被同模板任务重复放大。</li><li>协作分析者仍可能共享同一误解。</li><li>严格训练提分会漏掉短期无收益但对迁移有用的候选。</li></ol><p>缺失轨迹或评分应保留未知。工具执行错误、用户任务失败和基础设施故障是不同状态，不能自动用同一个零分替代。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "怎样做一项可解释的小实验",
+        "html": "<ol><li>先按题族而非日志条数统计重复模式。</li><li>为每个修复同时构造会触发和不应触发的开发反例。</li><li>比较单人诊断与协作诊断总成本及最终新题收益。</li></ol>"
+      },
+      {
+        "id": "future",
+        "title": "下一步研究什么",
+        "html": "<p>如何在频度、损失和可干预性间确定优先顺序。</p><p>如何减少协作意见趋同而保留真正有价值的异议。</p><p>研究方向应落实为能证伪的对照。预先说明什么结果支持保留方法，什么结果说明简单方案已经足够，并把负结果和实际开销一起报告。</p>"
+      }
+    ],
+    "technical": {
+      "summary": "Ecdysis 汇聚跨任务重复失败，通过工程者与批评者协作细化修改，再实际验证执行系统更新。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>失败批次</b><p>按多任务行为模式聚合的记录。</p></div></div><div class=\"arch-arrow\">↓ 输入与允许反馈进入工作模块</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>协作诊断</b><p>Engineer与Critic保留共识、分歧和待澄清事项。</p></div></div><div class=\"arch-arrow\">↓ 经过检查的资产或结果进入下一阶段</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>执行系统版本</b><p>将修订规格实现为候选，再保留实际评估记录。</p></div></div><figcaption>整体架构按职责与状态边界重绘，区别于逐步操作流程。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>重复失败提高诊断线索密度，协作批评约束修复范围。最终接纳仍依真实任务表现，讨论达成一致不构成效果证据。</p>",
+      "formulas": "<p>下面逐项注明原文关系、按方法改写或教学形式化。公式用于说明方法的目标、状态和选择规则，不代表存在全局最优或单调进步保证。</p><h3>原文§3.1的概念分解</h3><div class=\"equation\">ΔH = tΔH<sub>MSA</sub> + (1−t)ΔH<sub>HLR</sub>，t∈[0,1]</div><p>这是模型特定适配与系统修复的概念拆分，不可把t当作已经观测到的精确占比。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><h3>原文§3.2接纳关系</h3><div class=\"equation\">H<sub>i</sub> = H<sub>i</sub><sup>c</sup> 若 J<sub>train</sub>(H<sub>i</sub><sup>c</sup>) &gt; J<sub>train</sub>(H<sub>i−1</sub>)，否则保留旧版</div><p>训练严格提分控制状态，但未见任务的泛化仍独立检查。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>H，ΔH</td><td>执行系统与整体改动</td></tr><tr><td>MSA，HLR，t</td><td>模型特定适配、系统修复与概念混合权重</td></tr><tr><td>i，c，Jtrain</td><td>轮次、候选标记和训练评价</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>教学中某失败组来自5次运行但只有一个任务，不能称“五个独立任务证明系统缺陷”。若来自三个不同题族，诊断覆盖更广，但仍不能直接推断因果。</p></div>",
+      "conclusions": "<ol><li><b>机制结论</b><p>跨任务聚合能减少单例驱动的永久修补。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>证据结论</b><p>协作讨论必须落到可验证规格与真实执行。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b><p>概念分解与训练提分都不等于已经证实迁移。</p></li></ol>"
+    },
+    "sources": [
+      {
+        "id": "paper",
+        "title": "Ecdysis · 原论文全文",
+        "url": "https://arxiv.org/html/2609.11677",
+        "locator": "方法与算法部分、主要实验及限制，本文于2026年12月13日读取。公式具体章节或式号在正文标明。"
+      },
+      {
+        "id": "public",
+        "title": "作者关联代码或实现入口",
+        "url": "https://github.com/cuiyu-ai/Ecdysis",
+        "locator": "仅用于查阅实现与发布范围，开源/代码状态和许可证以页首核对记录为准，未安装复现。"
+      }
+    ],
+    "related": [
+      "harnesscompass",
+      "ahe",
+      "active-saddler"
+    ]
+  },
+  {
+    "id": "active-saddler",
+    "title": "ActiveSaddler",
+    "subtitle": "不只学怎么改，也学下一轮该练哪类题",
+    "year": 2026,
+    "category": "训练课程优化",
+    "lead": "ActiveSaddler 把失败模式当作动态学习机会，根据近期改进反馈调整训练课程并继续发现新模式。",
+    "selection": "把选训练题的策略纳入优化，适合比较同一优化器为何得到不同结果。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "为什么需要这种方法",
+        "html": "<p>优化器能力不变时，训练题序仍会显著改变它看到的失败。一直练已修好的问题浪费预算，只练最难题又可能长期没有进展。</p><p>ActiveSaddler固定执行系统优化器，动态选择下一轮场景。它按故障模式组织学习机会，利用进展估计平衡重访旧弱点和发现新弱点。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "mechanism",
+        "title": "核心机制怎样工作",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>发现模式</b><p>从当前执行失败中建立或更新场景组。</p></div><div class=\"step\"><b>估计学习价值</b><p>结合近期优化反馈判断继续投入哪类问题更有希望。</p></div><div class=\"step\"><b>选择与回写</b><p>挑选训练场景交给固定优化器，更新结果反过来影响课程。</p></div></div><figcaption>方法流程按原文机制整理，具体实现配置以选定版本为准。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>课程选择发生在提案前，影响优化器获得哪些经验。它不同于候选已经提出后再挑验证题。</p><p>模式和系统会一起变化，早期值得练的题后面可能已经饱和，所以这是非平稳预算分配。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "example",
+        "title": "用一个虚构案例走一遍",
+        "html": "<p>虚构退款问题已稳定修好，但课程仍反复抽普通退款，模型没机会接触跨币种新错误。</p><div class=\"table-wrap\"><table><thead><tr><th>观察与操作</th><th>教学过程</th></tr></thead><tbody><tr><td>评估进展</td><td>记录继续练退款已很少产生有效修改。</td></tr><tr><td>探索新场景</td><td>分配少量机会调查跨币种与跨月冲销。</td></tr><tr><td>更新课程</td><td>新故障若可学习，提高其优先级，同时抽查旧能力。</td></tr></tbody></table></div><figure><div class=\"comparison\"><div><b>需要警惕的做法</b><p>固定按文件顺序一直优化同一类题。</p></div><div><b>对应机制的做法</b><p>根据近期进展重排机会，但保留探索和旧能力检查。</p></div></div><figcaption>教学类比，非论文新增实验。案例中的数字、文件和行为均不构成实测证据。</figcaption></figure><p>这个例子只解释方法怎样利用信息和改变状态。是否改善真实任务，需要在相同初态、模型和资源边界下重新执行。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "原理与简化伪代码",
+        "html": "<p>优化结果同时取决于提案器如何用经验，以及课程如何供给经验。比较课程时保持优化器和总rollout预算一致，才更能解释题目选择的作用。</p><pre><code>初始化训练场景和失败模式\n按当前课程政策选择本轮场景\n用当前系统执行并交给固定优化器\n完成补丁与开发选择\n回写该模式的近期学习反馈\n探索新模式或重访旧模式，直到统一预算结束</code></pre><p>以上为机制级教学伪代码，省略工程回执、环境恢复和错误处理。它不是完整复现程序，论文具体数据切分、门槛和预算仍需随实现固定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "results",
+        "title": "作者报告了什么效果",
+        "html": "<p>作者在同一优化器下比较固定课程，GAIA2和Terminal-Bench 2.0测试Pass@1分别增加4.4和7.5个百分点。比较强调共享rollout预算，不能靠一组多执行来复制结论。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><p>评估时应同时查看原版、简单强对照、选择过程和总预算。开发集中的最高分存在择优偏差，模型、题集、权限或评分变化后，不能拼接前后成绩。本篇没有独立运行该算法。</p>"
+      },
+      {
+        "id": "limits",
+        "title": "适用边界与失败方式",
+        "html": "<ol><li>学习进展估计噪声大时，可能频繁切换场景。</li><li>罕见重要故障可能被短期高收益模式挤掉。</li><li>动态课程会改变曝光，需要完整记录抽样和来源。</li></ol><p>缺失轨迹或评分应保留未知。工具执行错误、用户任务失败和基础设施故障是不同状态，不能自动用同一个零分替代。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "怎样做一项可解释的小实验",
+        "html": "<ol><li>把现有优化器保持不变，先比较固定顺序、随机顺序和动态课程。</li><li>统一总提案与执行预算，记录每类场景消耗和产出。</li><li>最终候选在相同封存题上新执行，原成功题另测。</li></ol>"
+      },
+      {
+        "id": "future",
+        "title": "下一步研究什么",
+        "html": "<p>如何给严重低频故障保留最低探索机会。</p><p>如何区分近期进步来自课程，还是优化器的随机波动。</p><p>研究方向应落实为能证伪的对照。预先说明什么结果支持保留方法，什么结果说明简单方案已经足够，并把负结果和实际开销一起报告。</p>"
+      }
+    ],
+    "technical": {
+      "summary": "ActiveSaddler 把失败模式当作动态学习机会，根据近期改进反馈调整训练课程并继续发现新模式。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>训练与评估分区</b><p>训练场景提供经验，开发数据选版，测试留到最后。</p></div></div><div class=\"arch-arrow\">↓ 输入与允许反馈进入工作模块</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>课程管理器</b><p>失败模式、近期进展和探索历史决定下批场景。</p></div></div><div class=\"arch-arrow\">↓ 经过检查的资产或结果进入下一阶段</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>固定优化器</b><p>使用选中轨迹提出补丁并按相同验证流程更新系统。</p></div></div><figcaption>整体架构按职责与状态边界重绘，区别于逐步操作流程。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>优化结果同时取决于提案器如何用经验，以及课程如何供给经验。比较课程时保持优化器和总rollout预算一致，才更能解释题目选择的作用。</p>",
+      "formulas": "<p>下面逐项注明原文关系、按方法改写或教学形式化。公式用于说明方法的目标、状态和选择规则，不代表存在全局最优或单调进步保证。</p><h3>原文§3式(5)</h3><div class=\"equation\">X<sub>t</sub> ∼ π(· | I<sub>&lt;t</sub>)，X<sub>t</sub>⊆D<sub>train</sub></div><p>课程只能用选择时已知信息，不能读取未来测试结果。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><h3>原文§3式(6)</h3><div class=\"equation\">π* ∈ arg max<sub>π</sub> E[J(θ̂<sub>π</sub>)]</div><p>在相同执行预算下，比较课程最终带来的已选执行系统质量。θ在这里是外部组件参数。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>X，π，I</td><td>训练场景、课程策略和先前信息</td></tr><tr><td>Dtrain，θ̂π，J</td><td>训练池、该课程产生的选定版本与任务评价</td></tr><tr><td>t</td><td>课程决策轮次</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>教学中两种课程各花100次执行，一种用80次练已熟悉错误，另一种用40次并探索新问题。只有最终新题成绩及回归证据，才能判断机会分配是否更划算。</p></div>",
+      "conclusions": "<ol><li><b>机制结论</b><p>训练场景选择是可优化对象。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>证据结论</b><p>作者在等rollout预算下报告相对固定课程的提升。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b><p>动态课程必须保留曝光与预算账本，避免事后挑题。</p></li></ol>"
+    },
+    "sources": [
+      {
+        "id": "paper",
+        "title": "ActiveSaddler · 原论文全文",
+        "url": "https://arxiv.org/html/2610.00906",
+        "locator": "方法与算法部分、主要实验及限制，本文于2026年12月13日读取。公式具体章节或式号在正文标明。"
+      },
+      {
+        "id": "public",
+        "title": "作者关联代码或实现入口",
+        "url": "https://github.com/microsoft/AutoSaddler/tree/feat/activesaddler",
+        "locator": "仅用于查阅实现与发布范围，开源/代码状态和许可证以页首核对记录为准，未安装复现。"
+      }
+    ],
+    "related": [
+      "autosaddler",
+      "cobra-skills",
+      "starharness"
+    ]
+  },
+  {
+    "id": "sica",
+    "title": "SICA",
+    "subtitle": "编程智能体把自己的实现也当成待修的代码",
+    "year": 2025,
+    "category": "源码自修改",
+    "lead": "SICA 用基准执行反馈指导编程智能体修改自身实现，归档版本后再评估，以改进后续任务能力。",
+    "selection": "是源码自修改的代表，关注上下文组织、异步监督与工具如何共同演化。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "为什么需要这种方法",
+        "html": "<p>执行者能修改项目代码，却常不能修改决定自己如何读文件、维护上下文和调用工具的实现。运行方式的限制因此长期存在。</p><p>SICA把智能体自身源码开放为优化对象。系统依据任务成绩和过程记录自修改，再验证新实现，底层模型权重保持不变。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "mechanism",
+        "title": "核心机制怎样工作",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>建立原版证据</b><p>在固定开发任务上运行当前实现并保存结果与过程。</p></div><div class=\"step\"><b>读取与自改</b><p>分析上下文和工具行为，编写新的智能体代码。</p></div><div class=\"step\"><b>归档再评估</b><p>独立运行新版本，比较后续任务表现与成本。</p></div></div><figcaption>方法流程按原文机制整理，具体实现配置以选定版本为准。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>初始系统的上下文布局影响缓存和读取成本。论文也包含异步监督者，向执行过程提供反馈。</p><p>修改自身实现应与修改评分器、任务和模型配置分开。通过编译不代表仍满足原运行契约。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "example",
+        "title": "用一个虚构案例走一遍",
+        "html": "<p>虚构智能体每改文件都重发全部旧内容，窗口逐渐挤满，最后遗漏退款口径。</p><div class=\"table-wrap\"><table><thead><tr><th>观察与操作</th><th>教学过程</th></tr></thead><tbody><tr><td>确认开销</td><td>查看文件视图和追加记录如何增长。</td></tr><tr><td>自改上下文</td><td>以差异表示文件变更，按规则重新合并。</td></tr><tr><td>复验</td><td>检查多文件任务中的信息保真、成本和结果。</td></tr></tbody></table></div><figure><div class=\"comparison\"><div><b>需要警惕的做法</b><p>只把提示写短，旧视图仍重复。</p></div><div><b>对应机制的做法</b><p>改变上下文维护实现，同时检查陈旧内容。</p></div></div><figcaption>教学类比，非论文新增实验。案例中的数字、文件和行为均不构成实测证据。</figcaption></figure><p>这个例子只解释方法怎样利用信息和改变状态。是否改善真实任务，需要在相同初态、模型和资源边界下重新执行。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "原理与简化伪代码",
+        "html": "<p>外部程序既影响求解，也影响下一次自修改可用的信息。递归性不意味着外层预算和评价自动成为可改对象。</p><pre><code>冻结基础版本与评价\n用当前实现执行并保存过程\n读取授权结果和自身源码\n生成新实现并检查运行接口\n相同条件重新评估\n归档所有版本并独立测试所选实现</code></pre><p>以上为机制级教学伪代码，省略工程回执、环境恢复和错误处理。它不是完整复现程序，论文具体数据切分、门槛和预算仍需随实现固定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "results",
+        "title": "作者报告了什么效果",
+        "html": "<p>作者在SWE-bench Verified随机子集报告表现从17%提高到53%，并研究其他任务。子集与全量基准不同，不能改写成全量排名或独立复现。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><p>评估时应同时查看原版、简单强对照、选择过程和总预算。开发集中的最高分存在择优偏差，模型、题集、权限或评分变化后，不能拼接前后成绩。本篇没有独立运行该算法。</p>"
+      },
+      {
+        "id": "limits",
+        "title": "适用边界与失败方式",
+        "html": "<ol><li>源码改动可能同时改变多个机制。</li><li>压缩上下文可能省成本却丢关键信息。</li><li>若能接触评测实现，就可能改变测量条件。</li></ol><p>缺失轨迹或评分应保留未知。工具执行错误、用户任务失败和基础设施故障是不同状态，不能自动用同一个零分替代。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "怎样做一项可解释的小实验",
+        "html": "<ol><li>使用隔离源码副本，固定任务、裁判、模型和预算只读。</li><li>从单一机制开始，保存编译产物和实际执行身份。</li><li>测未见题及原成功回归，分列一次性成本。</li></ol>"
+      },
+      {
+        "id": "future",
+        "title": "下一步研究什么",
+        "html": "<p>如何让自修改保持契约与恢复能力。</p><p>如何区分编程能力提高和权限变宽的收益。</p><p>研究方向应落实为能证伪的对照。预先说明什么结果支持保留方法，什么结果说明简单方案已经足够，并把负结果和实际开销一起报告。</p>"
+      }
+    ],
+    "technical": {
+      "summary": "SICA 用基准执行反馈指导编程智能体修改自身实现，归档版本后再评估，以改进后续任务能力。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>固定评测与模型</b><p>任务、评分和模型权重是对照边界。</p></div></div><div class=\"arch-arrow\">↓ 输入与允许反馈进入工作模块</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>可编辑源码</b><p>提示构造、工具、上下文维护与监督等实现可被研究。</p></div></div><div class=\"arch-arrow\">↓ 经过检查的资产或结果进入下一阶段</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>历史版本</b><p>保存源码身份、运行结果和谱系，从明确版本开始下一轮。</p></div></div><figcaption>整体架构按职责与状态边界重绘，区别于逐步操作流程。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>外部程序既影响求解，也影响下一次自修改可用的信息。递归性不意味着外层预算和评价自动成为可改对象。</p>",
+      "formulas": "<p>下面逐项注明原文关系、按方法改写或教学形式化。公式用于说明方法的目标、状态和选择规则，不代表存在全局最优或单调进步保证。</p><h3>按源码搜索机制的教学形式化</h3><div class=\"equation\">A<sub>t+1</sub> = Modify(A<sub>t</sub>,Logs<sub>t</sub>,Feedback<sub>t</sub>)</div><p>A是智能体程序，修改信息来自允许记录，不涉及更新底模。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><h3>效果定义的教学形式化</h3><div class=\"equation\">ΔJ = J<sub>new-execution</sub>(A′) − J<sub>new-execution</sub>(A)</div><p>两版均需新执行，不能用候选局部演示代替完整对照。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>A，A′，t</td><td>当前实现、候选与轮次</td></tr><tr><td>Logs，Feedback，Modify</td><td>过程、反馈与源码编辑</td></tr><tr><td>J，ΔJ</td><td>任务指标及差值</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>教学中四题通过数从1变2，通过率25%到50%。小样本且用于开发，只能报告观察，不能宣布总体通过率翻倍。</p></div>",
+      "conclusions": "<ol><li><b>机制结论</b><p>改动对象是运行程序，不仅是答案。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>证据结论</b><p>编码子集收益不能作为全量结论。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b><p>更宽编辑面需要更清晰的版本与测量边界。</p></li></ol>"
+    },
+    "sources": [
+      {
+        "id": "paper",
+        "title": "Self-Improving Coding Agent (SICA) · 原论文全文",
+        "url": "https://arxiv.org/html/2504.15228",
+        "locator": "方法与算法部分、主要实验及限制，本文于2026年12月13日读取。公式具体章节或式号在正文标明。"
+      },
+      {
+        "id": "public",
+        "title": "作者关联代码或实现入口",
+        "url": "https://github.com/MaximeRobeyns/self_improving_coding_agent",
+        "locator": "仅用于查阅实现与发布范围，开源/代码状态和许可证以页首核对记录为准，未安装复现。"
+      }
+    ],
+    "related": [
+      "darwin-godel-machine",
+      "live-swe-agent",
+      "meta-harness"
+    ]
+  },
+  {
+    "id": "verse",
+    "title": "VERSE",
+    "subtitle": "负责提案的优化器，也能修自己的工具与工作方法",
+    "year": 2026,
+    "category": "优化器演化",
+    "lead": "VERSE 让优化器在固定验证与预算下同时改进执行者系统和自身提示、技能、工具、Hook与笔记。",
+    "selection": "直接研究优化过程本身的自改进，与只搜索目标系统的路线互补。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "为什么需要这种方法",
+        "html": "<p>优化器也会看错失败段、忘记回归，或反复生成没有信息的候选。只改执行者，没有修复这些优化缺陷。</p><p>VERSE允许优化器建设自己的工作资产，同时固定执行模型、外层评价与每轮预算，研究它是否更会诊断和筛选。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "mechanism",
+        "title": "核心机制怎样工作",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>观察优化失败</b><p>回放失败与旧候选，识别工作流程缺口。</p></div><div class=\"step\"><b>建设自身能力</b><p>编辑提示、技能、工具、Hook和笔记。</p></div><div class=\"step\"><b>验证后使用</b><p>检查新资产能运行，再生成并验证目标修改。</p></div></div><figcaption>方法流程按原文机制整理，具体实现配置以选定版本为准。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>资产可以只是笔记，也可以是自动执行的Hook。文件存在不证明被调用，更不证明改善。</p><p>训练、验证和测试分开，最佳版由验证选出，测试结果不能回流更新。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "example",
+        "title": "用一个虚构案例走一遍",
+        "html": "<p>虚构优化器连续修好退款题，却忘记复测无退款订单，制造新的扣减错误。</p><div class=\"table-wrap\"><table><thead><tr><th>观察与操作</th><th>教学过程</th></tr></thead><tbody><tr><td>发现优化失误</td><td>笔记显示回归重复出现。</td></tr><tr><td>创建自身工具</td><td>新增逐题差异脚本和回归提醒Hook。</td></tr><tr><td>验证过程改进</td><td>在新故障上比较有无工具的候选与采纳质量。</td></tr></tbody></table></div><figure><div class=\"comparison\"><div><b>需要警惕的做法</b><p>工具写好了就宣称更聪明。</p></div><div><b>对应机制的做法</b><p>证明实际执行，并测下一轮提案与选择质量。</p></div></div><figcaption>教学类比，非论文新增实验。案例中的数字、文件和行为均不构成实测证据。</figcaption></figure><p>这个例子只解释方法怎样利用信息和改变状态。是否改善真实任务，需要在相同初态、模型和资源边界下重新执行。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "原理与简化伪代码",
+        "html": "<p>执行者分数与优化器能力不同。后者要在新问题上同预算产生更好改动，不能只多测同一个补丁。</p><pre><code>固定外层协议与预算\n读取授权训练过程\n编辑自身工作资产\n验证资产与目标候选可运行\n评估修改并追踪修复和退步\n按验证选版，测试阶段冻结双方</code></pre><p>以上为机制级教学伪代码，省略工程回执、环境恢复和错误处理。它不是完整复现程序，论文具体数据切分、门槛和预算仍需随实现固定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "results",
+        "title": "作者报告了什么效果",
+        "html": "<p>作者最佳验证选定系统在留出SWE-rebench与新分布任务上准确率42.3%、37.7%，最强基线39.2%、29.3%。这些是所选版本成绩，不表示每次自修改都提高。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><p>评估时应同时查看原版、简单强对照、选择过程和总预算。开发集中的最高分存在择优偏差，模型、题集、权限或评分变化后，不能拼接前后成绩。本篇没有独立运行该算法。</p>"
+      },
+      {
+        "id": "limits",
+        "title": "适用边界与失败方式",
+        "html": "<ol><li>双方同时变化会增加归因困难。</li><li>优化器笔记也会积累错误诊断和特例。</li><li>Hook增加的调用必须计入实际预算。</li></ol><p>缺失轨迹或评分应保留未知。工具执行错误、用户任务失败和基础设施故障是不同状态，不能自动用同一个零分替代。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "怎样做一项可解释的小实验",
+        "html": "<ol><li>先只允许新增一个可撤销工具，固定目标编辑面。</li><li>保存自身资产摘要和调用证据。</li><li>用新故障比较提案与筛选能力，回归另列。</li></ol>"
+      },
+      {
+        "id": "future",
+        "title": "下一步研究什么",
+        "html": "<p>哪些优化经验值得跨任务保留。</p><p>如何证明复杂工作资产带来了增量价值。</p><p>研究方向应落实为能证伪的对照。预先说明什么结果支持保留方法，什么结果说明简单方案已经足够，并把负结果和实际开销一起报告。</p>"
+      }
+    ],
+    "technical": {
+      "summary": "VERSE 让优化器在固定验证与预算下同时改进执行者系统和自身提示、技能、工具、Hook与笔记。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>固定外层规则</b><p>执行、选择与回合预算保持不变。</p></div></div><div class=\"arch-arrow\">↓ 输入与允许反馈进入工作模块</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>可变优化器系统</b><p>五类工作资产改变如何提案和自检。</p></div></div><div class=\"arch-arrow\">↓ 经过检查的资产或结果进入下一阶段</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>目标执行系统</b><p>候选及其修复、回归证据独立留档。</p></div></div><figcaption>整体架构按职责与状态边界重绘，区别于逐步操作流程。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>执行者分数与优化器能力不同。后者要在新问题上同预算产生更好改动，不能只多测同一个补丁。</p>",
+      "formulas": "<p>下面逐项注明原文关系、按方法改写或教学形式化。公式用于说明方法的目标、状态和选择规则，不代表存在全局最优或单调进步保证。</p><h3>双对象更新的教学形式化</h3><div class=\"equation\">(R<sub>t+1</sub>,H<sub>t+1</sub>) = Evolve(R<sub>t</sub>,H<sub>t</sub>,E<sub>t</sub>;protocol,B)</div><p>R是优化器外部系统，H为目标系统，外层协议和预算B固定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><h3>方法比较的教学形式化</h3><div class=\"equation\">Gain = J(H<sub>new-R</sub>) − J(H<sub>old-R</sub>)</div><p>新旧优化器从共同起点、同预算生成版本，再独立比较，不把旧补丁价值算作方法普遍有效。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>R，H，E，t</td><td>优化器资产、执行者资产、证据与轮次</td></tr><tr><td>B，protocol</td><td>固定预算和外层评价协议</td></tr><tr><td>J，Gain</td><td>任务评价与方法带来的差值</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>教学中两优化器各可测试10个候选。新检查工具省掉2次无效提交，应分别报告节省和最终质量，少两次失败不等于涨2分。</p></div>",
+      "conclusions": "<ol><li><b>机制结论</b><p>优化器周围的系统也可被修改。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>证据结论</b><p>外层评价和预算固定是解释双层改进的条件。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b><p>方法收益需在新机制上重新优化验证。</p></li></ol>"
+    },
+    "sources": [
+      {
+        "id": "paper",
+        "title": "VERSE · 原论文全文",
+        "url": "https://arxiv.org/html/2610.02616",
+        "locator": "方法与算法部分、主要实验及限制，本文于2026年12月13日读取。公式具体章节或式号在正文标明。"
+      },
+      {
+        "id": "public",
+        "title": "作者关联代码或实现入口",
+        "url": "https://github.com/wzekai/VERSE",
+        "locator": "仅用于查阅实现与发布范围，开源/代码状态和许可证以页首核对记录为准，未安装复现。"
+      }
+    ],
+    "related": [
+      "harness2",
+      "stop",
+      "meta-context-engineering"
+    ]
+  },
+  {
+    "id": "stop",
+    "title": "STOP",
+    "subtitle": "让改程序的程序，递归改进自己",
+    "year": 2023,
+    "category": "优化器演化",
+    "lead": "STOP 把调用语言模型改写程序的优化器自身作为输入，用下游效用检验下一代优化程序。",
+    "selection": "保持模型固定的优化器递归改写早期代表，目标程序与改写器的区别很清楚。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "为什么需要这种方法",
+        "html": "<p>多次写代码的收益取决于外层如何搜索。随机重试、树搜索和组合变体不同，搜索程序也存在改进空间。</p><p>STOP从简单improver开始，接收程序与效用函数，再把improver自己作为待改对象。新优化器价值由其后续产生的程序效用判断。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "mechanism",
+        "title": "核心机制怎样工作",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>种子改写器</b><p>调用模型生成变体，按效用选优。</p></div><div class=\"step\"><b>递归调用</b><p>当前改写器尝试修改自己的实现。</p></div><div class=\"step\"><b>下游验收</b><p>用固定任务和预算检验新改写器。</p></div></div><figcaption>方法流程按原文机制整理，具体实现配置以选定版本为准。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>生成策略可能包含束搜索、遗传变异、退火或分解。不同策略的模型和评价调用需要统一资源上限。</p><p>论文讨论生成代码越过沙箱的问题。资源控制与裁判应放在改写程序的权限之外。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "example",
+        "title": "用一个虚构案例走一遍",
+        "html": "<p>虚构改写器随机生成五个退款脚本，却总得到相同类型错误。</p><div class=\"table-wrap\"><table><thead><tr><th>观察与操作</th><th>教学过程</th></tr></thead><tbody><tr><td>看搜索缺陷</td><td>生成没有利用测试失败。</td></tr><tr><td>改写自身</td><td>新优化器先诊断再围绕两种根因生成。</td></tr><tr><td>另题验收</td><td>对其他程序问题重新搜索，排除只会退款题。</td></tr></tbody></table></div><figure><div class=\"comparison\"><div><b>需要警惕的做法</b><p>一个脚本变好，就称优化器全面进步。</p></div><div><b>对应机制的做法</b><p>让新优化器在未见程序上同预算重新搜索。</p></div></div><figcaption>教学类比，非论文新增实验。案例中的数字、文件和行为均不构成实测证据。</figcaption></figure><p>这个例子只解释方法怎样利用信息和改变状态。是否改善真实任务，需要在相同初态、模型和资源边界下重新执行。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "原理与简化伪代码",
+        "html": "<p>优化器由其产出的下游程序获得效用。递归作用于外部代码，作者明确这不等同不受限制的完整递归智能提升。</p><pre><code>定义种子improver与外部效用\n把当前improver源码作为待改对象\n调用固定模型产生自身变体\n按预算评价下游效用\n选择并归档下一代\n用未参与搜索任务检查迁移</code></pre><p>以上为机制级教学伪代码，省略工程回执、环境恢复和错误处理。它不是完整复现程序，论文具体数据切分、门槛和预算仍需随实现固定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "results",
+        "title": "作者报告了什么效果",
+        "html": "<p>COLM 2024版本在小规模下游算法任务上观察GPT-4形成多种搜索策略，改进改写器表现。它没有证明任意任务可以无限递归提升，底模权重未变。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><p>评估时应同时查看原版、简单强对照、选择过程和总预算。开发集中的最高分存在择优偏差，模型、题集、权限或评分变化后，不能拼接前后成绩。本篇没有独立运行该算法。</p>"
+      },
+      {
+        "id": "limits",
+        "title": "适用边界与失败方式",
+        "html": "<ol><li>效用函数可能被取巧。</li><li>递归增加调试与执行成本。</li><li>少量下游任务可能让优化器过拟合。</li></ol><p>缺失轨迹或评分应保留未知。工具执行错误、用户任务失败和基础设施故障是不同状态，不能自动用同一个零分替代。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "怎样做一项可解释的小实验",
+        "html": "<ol><li>用纯函数任务，把裁判和资源控制放在外层。</li><li>给多采样、固定搜索与自改相同预算。</li><li>保存每代代码、异常与全部调用。</li></ol>"
+      },
+      {
+        "id": "future",
+        "title": "下一步研究什么",
+        "html": "<p>怎样预测递归何时应停。</p><p>如何在更多任务分布中验证搜索方法迁移。</p><p>研究方向应落实为能证伪的对照。预先说明什么结果支持保留方法，什么结果说明简单方案已经足够，并把负结果和实际开销一起报告。</p>"
+      }
+    ],
+    "technical": {
+      "summary": "STOP 把调用语言模型改写程序的优化器自身作为输入，用下游效用检验下一代优化程序。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>下游问题</b><p>初始程序、任务分布、固定模型与效用。</p></div></div><div class=\"arch-arrow\">↓ 输入与允许反馈进入工作模块</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>improver源码</b><p>决定怎样生成、测试和选择程序。</p></div></div><div class=\"arch-arrow\">↓ 经过检查的资产或结果进入下一阶段</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>递归版本</b><p>每代实现与外部验收记录留档。</p></div></div><figcaption>整体架构按职责与状态边界重绘，区别于逐步操作流程。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>优化器由其产出的下游程序获得效用。递归作用于外部代码，作者明确这不等同不受限制的完整递归智能提升。</p>",
+      "formulas": "<p>下面逐项注明原文关系、按方法改写或教学形式化。公式用于说明方法的目标、状态和选择规则，不代表存在全局最优或单调进步保证。</p><h3>按原算法的教学形式化</h3><div class=\"equation\">I<sub>t+1</sub> = I<sub>t</sub>(U<sub>meta</sub>,I<sub>t</sub>)</div><p>I接收效用与程序，此处程序就是自己，接口细节依实现。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><h3>元效用的教学形式化</h3><div class=\"equation\">U<sub>meta</sub>(I) = E<sub>(u,p)∼D</sub>[u(I(u,p))]</div><p>评价优化器对下游程序p的改进质量，不是自身源码文字的优美程度。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>I，t</td><td>改写器及代数</td></tr><tr><td>u，p，D</td><td>下游效用、初始程序及问题分布</td></tr><tr><td>Umeta，E</td><td>元效用与期望</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>教学中新优化器三题效用0.7、0.8、0.6，均值0.7。若调用数是原版两倍，不能只比均值而不对齐资源。</p></div>",
+      "conclusions": "<ol><li><b>机制结论</b><p>修改的是外围优化代码。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>证据结论</b><p>优化器价值需由下游搜索效果证明。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b><p>小规模结果不能推出无界能力增长。</p></li></ol>"
+    },
+    "sources": [
+      {
+        "id": "paper",
+        "title": "STOP · COLM 2024论文全文",
+        "url": "https://arxiv.org/pdf/2310.02304",
+        "locator": "方法与算法部分、主要实验及限制，本文于2026年12月13日读取。公式具体章节或式号在正文标明。"
+      },
+      {
+        "id": "public",
+        "title": "作者关联代码或实现入口",
+        "url": "https://github.com/microsoft/stop",
+        "locator": "仅用于查阅实现与发布范围，开源/代码状态和许可证以页首核对记录为准，未安装复现。"
+      }
+    ],
+    "related": [
+      "promptbreeder",
+      "verse",
+      "darwin-godel-machine"
+    ]
+  },
+  {
+    "id": "meta-context-engineering",
+    "title": "Meta Context Engineering",
+    "subtitle": "既改上下文，也改构建上下文的技能",
+    "year": 2026,
+    "category": "双层上下文优化",
+    "lead": "MCE 在上层演化上下文工程技能，由下层按技能构建文件和代码式上下文，再以验证结果更新历史。",
+    "selection": "双层上下文优化代表，区分内容资产与构建方法。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "为什么需要这种方法",
+        "html": "<p>固定手册适合一些任务，但另一些更需要检索、过滤和动态组合。只在一种表示中搜索，可能限制效果。</p><p>MCE把如何表示和学习上下文写成技能。上层改技能，下层读技能与轨迹构建上下文函数，两层均可操作文件和代码。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "mechanism",
+        "title": "核心机制怎样工作",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>元层提技能</b><p>参考历史成绩，提出新的构建办法。</p></div><div class=\"step\"><b>基础层构建</b><p>读取技能、旧资产与训练轨迹，修改文件和代码。</p></div><div class=\"step\"><b>验证与记忆</b><p>评价新函数，记录技能历史并保留最佳资产。</p></div></div><figcaption>方法流程按原文机制整理，具体实现配置以选定版本为准。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>上下文函数可含静态知识，也可含检索过滤操作，不局限于更长提示。</p><p>只改知识库不能证明构建方法本身进步，需分开确认两个层次。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "example",
+        "title": "用一个虚构案例走一遍",
+        "html": "<p>虚构多团队报表历史混有多套账期规则，全部塞入提示会冲突。</p><div class=\"table-wrap\"><table><thead><tr><th>观察与操作</th><th>教学过程</th></tr></thead><tbody><tr><td>换构建办法</td><td>上层要求按团队和日期选择资料。</td></tr><tr><td>下层实现</td><td>编写过滤检索代码并整理规则文件。</td></tr><tr><td>验证</td><td>在新任务检查适用性和过期知识。</td></tr></tbody></table></div><figure><div class=\"comparison\"><div><b>需要警惕的做法</b><p>只加“注意日期”，资料仍然无组织。</p></div><div><b>对应机制的做法</b><p>把日期与团队条件进入上下文构建函数。</p></div></div><figcaption>教学类比，非论文新增实验。案例中的数字、文件和行为均不构成实测证据。</figcaption></figure><p>这个例子只解释方法怎样利用信息和改变状态。是否改善真实任务，需要在相同初态、模型和资源边界下重新执行。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "原理与简化伪代码",
+        "html": "<p>双层目标理想上先求技能下最佳上下文，再用验证表现选技能。实际是有限轮次搜索，不保证内外层全局最优。</p><pre><code>初始化技能历史与最佳资产\n元智能体提出技能\n生成当前训练反馈\n基础智能体按技能更新上下文\n用验证数据评价\n记录历史并保留更好资产\n冻结资产与对应技能</code></pre><p>以上为机制级教学伪代码，省略工程回执、环境恢复和错误处理。它不是完整复现程序，论文具体数据切分、门槛和预算仍需随实现固定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "results",
+        "title": "作者报告了什么效果",
+        "html": "<p>作者在五领域、离线及在线设置中报告相对增幅5.6%至53.8%，相对增幅均值16.9%。这些不是同一任务上的统一百分点收益。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><p>评估时应同时查看原版、简单强对照、选择过程和总预算。开发集中的最高分存在择优偏差，模型、题集、权限或评分变化后，不能拼接前后成绩。本篇没有独立运行该算法。</p>"
+      },
+      {
+        "id": "limits",
+        "title": "适用边界与失败方式",
+        "html": "<ol><li>两层同时变化增加归因困难。</li><li>技能也会对验证集过拟合。</li><li>任意代码函数增加接口和维护复杂度。</li></ol><p>缺失轨迹或评分应保留未知。工具执行错误、用户任务失败和基础设施故障是不同状态，不能自动用同一个零分替代。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "怎样做一项可解释的小实验",
+        "html": "<ol><li>固定下层权限和资产大小，对比固定与演化技能。</li><li>上层不读封存结果，绑定技能与生成资产身份。</li><li>在新题测质量及构建读取成本。</li></ol>"
+      },
+      {
+        "id": "future",
+        "title": "下一步研究什么",
+        "html": "<p>哪些任务值得动态函数。</p><p>如何迁移工程技能而不继承旧答案。</p><p>研究方向应落实为能证伪的对照。预先说明什么结果支持保留方法，什么结果说明简单方案已经足够，并把负结果和实际开销一起报告。</p>"
+      }
+    ],
+    "technical": {
+      "summary": "MCE 在上层演化上下文工程技能，由下层按技能构建文件和代码式上下文，再以验证结果更新历史。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>数据职责</b><p>训练生成反馈，验证选版，测试封存。</p></div></div><div class=\"arch-arrow\">↓ 输入与允许反馈进入工作模块</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>元智能体</b><p>演化工程技能，维护跨轮历史。</p></div></div><div class=\"arch-arrow\">↓ 经过检查的资产或结果进入下一阶段</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>基础智能体</b><p>执行技能，构造部署所需静态资产与动态函数。</p></div></div><figcaption>整体架构按职责与状态边界重绘，区别于逐步操作流程。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>双层目标理想上先求技能下最佳上下文，再用验证表现选技能。实际是有限轮次搜索，不保证内外层全局最优。</p>",
+      "formulas": "<p>下面逐项注明原文关系、按方法改写或教学形式化。公式用于说明方法的目标、状态和选择规则，不代表存在全局最优或单调进步保证。</p><h3>原文§3.1式(1)</h3><div class=\"equation\">c(x) = (F<sub>k</sub>∘…∘F₁)(x;ρ)</div><p>ρ为静态组件，F为动态检索、过滤和组合。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><h3>原文§3.1式(3)</h3><div class=\"equation\">s* = arg max<sub>s</sub> J<sub>val</sub>(c*<sub>s</sub>)<br>c*<sub>s</sub> = arg max<sub>cₛ</sub> J<sub>train</sub>(c<sub>s</sub>;s)</div><p>上层选工程技能，下层按技能构建，训练与验证分工不同。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>c，x，ρ，F</td><td>上下文函数、任务、静态资产及动态算子</td></tr><tr><td>s，cₛ，J</td><td>工程技能、生成的上下文与评价</td></tr><tr><td>train，val，k，∘</td><td>训练、验证、算子数及函数复合</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>教学中A构建全文提示，B构建日期检索，两者训练接近而B验证更好，可以选B。代码更复杂本身不是泛化证据。</p></div>",
+      "conclusions": "<ol><li><b>机制结论</b><p>内容和工程方法是两类对象。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>证据结论</b><p>多领域相对收益不能拼成统一百分点。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b><p>有限双层搜索仍需独立确认。</p></li></ol>"
+    },
+    "sources": [
+      {
+        "id": "paper",
+        "title": "Meta Context Engineering (MCE) · 原论文全文",
+        "url": "https://arxiv.org/html/2601.21557",
+        "locator": "方法与算法部分、主要实验及限制，本文于2026年12月13日读取。公式具体章节或式号在正文标明。"
+      },
+      {
+        "id": "public",
+        "title": "作者关联代码或实现入口",
+        "url": "https://github.com/metaevo-ai/meta-context-engineering",
+        "locator": "仅用于查阅实现与发布范围，开源/代码状态和许可证以页首核对记录为准，未安装复现。"
+      }
+    ],
+    "related": [
+      "harness2",
+      "verse",
+      "ace"
+    ]
+  },
+  {
+    "id": "hyperharness",
+    "title": "HyperHarness",
+    "subtitle": "先学会为用户造程序，再给新人一次生成",
+    "year": 2026,
+    "category": "个性化生成器",
+    "lead": "HyperHarness 用训练用户任务成绩优化共享生成器，冻结后从新用户历史构建可复用的个性化程序。",
+    "selection": "把逐用户反复搜索变成共享生成器学习，研究个性化和成本摊销。",
+    "sections": [
+      {
+        "id": "background",
+        "title": "为什么需要这种方法",
+        "html": "<p>每个新用户都做多轮有评分优化成本高，也未必拿得到任务答案。直接塞入全部历史又容易超窗口。</p><p>HyperHarness跨训练用户优化生成器，由它把历史变成检索和回答指导代码。新用户阶段不根据目标评分搜索。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "mechanism",
+        "title": "核心机制怎样工作",
+        "html": "<figure><div class=\"flow\"><div class=\"step\"><b>训练共享方法</b><p>按训练用户任务表现改生成规范。</p></div><div class=\"step\"><b>构建个人程序</b><p>冻结生成器读取新用户允许历史。</p></div><div class=\"step\"><b>复用服务</b><p>个人程序检索证据并生成指导，交给固定回答模型。</p></div></div><figcaption>方法流程按原文机制整理，具体实现配置以选定版本为准。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>宿主控制数据、预算、允许语法和评分，不允许生成器修改这些边界。</p><p>一次构建可能包含多次受限调用，不等于只请求一次模型。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "example",
+        "title": "用一个虚构案例走一遍",
+        "html": "<p>虚构两团队分别用自然月和财务账期。生成器需要从各自历史识别习惯。</p><div class=\"table-wrap\"><table><thead><tr><th>观察与操作</th><th>教学过程</th></tr></thead><tbody><tr><td>跨用户学习</td><td>用训练任务检验生成的口径选择。</td></tr><tr><td>新人构建</td><td>只读新团队允许历史，生成日期检索代码。</td></tr><tr><td>持续复用</td><td>每月新输入使用同一程序，不回读隐藏分数调参。</td></tr></tbody></table></div><figure><div class=\"comparison\"><div><b>需要警惕的做法</b><p>用新用户目标答案搜索多轮。</p></div><div><b>对应机制的做法</b><p>冻结共享方法，仅凭允许历史构建。</p></div></div><figcaption>教学类比，非论文新增实验。案例中的数字、文件和行为均不构成实测证据。</figcaption></figure><p>这个例子只解释方法怎样利用信息和改变状态。是否改善真实任务，需要在相同初态、模型和资源边界下重新执行。</p>"
+      },
+      {
+        "id": "principle",
+        "title": "原理与简化伪代码",
+        "html": "<p>训练开销可跨用户摊销，构建与回答开销也要区分。用户程序受宿主语法和操作范围约束，并非任意代理代码。</p><pre><code>训练用户上评价共享生成器\n固定预算优化和选版\n冻结生成规范与宿主接口\n为未见用户构建个人程序\n每次请求按程序检索与组织指导\n评测新用户而不回流成绩</code></pre><p>以上为机制级教学伪代码，省略工程回执、环境恢复和错误处理。它不是完整复现程序，论文具体数据切分、门槛和预算仍需随实现固定。</p><a class=\"cite\" href=\"#s-paper\">[1]</a>"
+      },
+      {
+        "id": "results",
+        "title": "作者报告了什么效果",
+        "html": "<p>作者在三种回答模型的九种设置中，七种综合分最高，另外两种第二，并研究未见用户迁移。共享生成器优化和回答模型固定是条件。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><p>评估时应同时查看原版、简单强对照、选择过程和总预算。开发集中的最高分存在择优偏差，模型、题集、权限或评分变化后，不能拼接前后成绩。本篇没有独立运行该算法。</p>"
+      },
+      {
+        "id": "limits",
+        "title": "适用边界与失败方式",
+        "html": "<ol><li>少见用户偏好可能缺乏训练覆盖。</li><li>过期或冲突历史会污染个人程序。</li><li>成本是否回本取决于真实复用次数。</li></ol><p>缺失轨迹或评分应保留未知。工具执行错误、用户任务失败和基础设施故障是不同状态，不能自动用同一个零分替代。</p>"
+      },
+      {
+        "id": "practice",
+        "title": "怎样做一项可解释的小实验",
+        "html": "<ol><li>按用户完整隔离训练与测试，保留历史可见时间。</li><li>固定宿主操作，禁止读取隐藏评分。</li><li>分别记共享训练、个人构建和每次服务开销。</li></ol>"
+      },
+      {
+        "id": "future",
+        "title": "下一步研究什么",
+        "html": "<p>何时重建个人程序最划算。</p><p>如何适应用户偏好变化并保留复用优势。</p><p>研究方向应落实为能证伪的对照。预先说明什么结果支持保留方法，什么结果说明简单方案已经足够，并把负结果和实际开销一起报告。</p>"
+      }
+    ],
+    "technical": {
+      "summary": "HyperHarness 用训练用户任务成绩优化共享生成器，冻结后从新用户历史构建可复用的个性化程序。",
+      "architecture": "<figure><div class=\"arch-layer\"><div class=\"arch-node\"><b>训练侧</b><p>生成器、训练用户历史与允许成绩。</p></div></div><div class=\"arch-arrow\">↓ 输入与允许反馈进入工作模块</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>构建侧</b><p>冻结生成器为未见用户产生个人程序。</p></div></div><div class=\"arch-arrow\">↓ 经过检查的资产或结果进入下一阶段</div><div class=\"arch-layer\"><div class=\"arch-node\"><b>服务侧</b><p>recall与apply等入口处理请求，个人状态按协议存储。</p></div></div><figcaption>整体架构按职责与状态边界重绘，区别于逐步操作流程。<a class=\"cite\" href=\"#s-paper\">[1]</a></figcaption></figure><p>训练开销可跨用户摊销，构建与回答开销也要区分。用户程序受宿主语法和操作范围约束，并非任意代理代码。</p>",
+      "formulas": "<p>下面逐项注明原文关系、按方法改写或教学形式化。公式用于说明方法的目标、状态和选择规则，不代表存在全局最优或单调进步保证。</p><h3>原文§2.3式(4)等价排版</h3><div class=\"equation\">J(S) = (1/|U<sub>tr</sub>|)Σ<sub>u∈Utr</sub>E<sub>h∼Gₛ(Hᵤ)</sub>[m<sub>u</sub>(h)]</div><p>S是共享规范，优化其生成程序在训练用户上的表现。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><h3>原文部署关系改写</h3><div class=\"equation\">h<sub>v</sub> ∼ G<sub>Ŝ</sub>(H<sub>v</sub>)，v∉U<sub>tr</sub></div><p>测试用户不进入有评分的生成器搜索。</p><a class=\"cite\" href=\"#s-paper\">[1]</a><div class=\"table-wrap\"><table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td>S，Gₛ，Ŝ</td><td>共享规范、生成器与冻结规范</td></tr><tr><td>Utr，u，v，H</td><td>训练用户集、训练与测试用户和允许历史</td></tr><tr><td>h，m，J</td><td>个人程序、用户指标和聚合目标</td></tr></tbody></table></div><div class=\"callout\"><b>教学算例</b><p>教学中共享优化花100单位，单用户构建花2，服务每次省0.1，1000次可省100。还需分摊训练与构建，不能只看回答token就宣布回本。</p></div>",
+      "conclusions": "<ol><li><b>机制结论</b><p>对象是跨用户共享生成器。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>证据结论</b><p>部署不根据测试任务分数逐用户搜索。</p><a class=\"cite\" href=\"#s-paper\">[1]</a></li><li><b>适用边界</b><p>个人历史边界和复用量决定价值。</p></li></ol>"
+    },
+    "sources": [
+      {
+        "id": "paper",
+        "title": "HyperHarness · 原论文全文",
+        "url": "https://arxiv.org/html/2611.29062",
+        "locator": "方法与算法部分、主要实验及限制，本文于2026年12月13日读取。公式具体章节或式号在正文标明。"
+      },
+      {
+        "id": "public",
+        "title": "作者关联代码或实现入口",
+        "url": "https://github.com/TamSiuhin/hyperharness-code",
+        "locator": "仅用于查阅实现与发布范围，开源/代码状态和许可证以页首核对记录为准，未安装复现。"
+      }
+    ],
+    "related": [
+      "meta-context-engineering",
+      "adaptive-auto-harness",
+      "reasoningbank"
+    ]
+  }
+]

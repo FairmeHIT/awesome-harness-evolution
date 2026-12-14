@@ -1,0 +1,30 @@
+.one-sentence{padding:23px 26px;background:#142b4e;border-radius:9px;color:white;margin:26px 0 38px;scroll-margin-top:95px}
+.one-sentence>span{font-size:12px;letter-spacing:.08em;color:#a9c8ff;font-weight:700}
+.one-sentence>p{font-size:19px;font-weight:600;line-height:1.85;margin:9px 0 17px}
+.technical-links{display:flex;flex-wrap:wrap;gap:9px 22px;font-size:13px;font-weight:600}
+.technical-links a{color:#b9d3ff}
+.influence{border:1px solid #c9d6e8;border-radius:8px;background:white;padding:20px 23px;margin:0 0 27px;font-size:14px;line-height:1.85}
+.signal-head,.signal-counts{display:flex;gap:12px 17px;align-items:center;flex-wrap:wrap}.signal-head strong{font-size:16px}.priority{display:inline-block;font:700 12px/1.4 var(--mono);padding:4px 8px;border-radius:4px}.p0{color:#a13d0b;background:#ffead8}.p1{color:#174fda;background:#e7eeff}.p2{color:#3e625e;background:#e7f2ef}.code-status{font-weight:700;color:var(--teal);font-size:13px;margin-left:auto}.signal-counts{font-size:12px;margin:13px 0;color:var(--muted)}.influence p{font-size:13px;color:var(--muted);margin:10px 0}.policy-link{font-size:12px}.influence+.scope{margin-top:0}
+.arch-layer{display:flex;align-items:stretch;gap:13px;margin:8px 0}
+.arch-node{flex:1;min-width:0;background:var(--pale);border:1px solid #d0dcf8;border-radius:7px;padding:15px 17px;font-size:14px;line-height:1.75}
+.arch-node>b,.arch-node>strong{display:block;font-size:15px;color:var(--blue);margin:4px 0 8px}
+.arch-node p{font-size:13px;margin:0;color:var(--muted)}
+.arch-node small{font-size:11px;font-weight:700;color:var(--teal)}
+.arch-layer:last-of-type .arch-node{background:#e9f6f2;border-color:#c7e4db}
+.arch-arrow{font-size:13px;line-height:1.65;text-align:center;padding:7px 12px;color:var(--blue);font-weight:600}
+.arch-boundary{border:1px dashed #a9bedf;border-radius:7px;padding:15px;margin:12px 0;background:#f9fbff}
+.arch-label{display:block;font-size:12px;font-weight:700;color:var(--blue);margin-bottom:9px}
+.equation{margin:17px 0;padding:18px 21px;background:white;border:1px solid #c9d6ec;border-left:4px solid var(--blue);border-radius:6px;font:18px/2.1 "Cambria Math","STIX Two Math","Times New Roman","Microsoft YaHei",serif;letter-spacing:.01em;overflow-wrap:anywhere;min-width:0}
+.equation sub,.equation sup{font-size:.72em;line-height:0}
+.equation .eq-line+.eq-line{margin-top:8px;padding-top:6px;border-top:1px solid #edf1f7}
+.equation>small,.equation>span.provenance{display:block;font:12px/1.7 "Segoe UI","Microsoft YaHei",sans-serif;color:var(--muted);margin-bottom:8px;letter-spacing:0}
+#key-formulas h3{font-size:19px;margin-top:27px}
+#key-formulas .table-wrap td:first-child{font-family:"Cambria Math",var(--mono),"Microsoft YaHei",serif}
+#key-conclusions>ol{counter-reset:conclusion;list-style:none;padding:0}
+#key-conclusions>ol>li{padding:17px 19px 17px 54px;margin:12px 0;border:1px solid var(--line);border-radius:7px;background:white;position:relative}
+#key-conclusions>ol>li:before{counter-increment:conclusion;content:counter(conclusion,decimal-leading-zero);font:700 15px var(--mono);position:absolute;left:16px;top:22px;color:var(--blue)}
+#key-conclusions li>strong,#key-conclusions li>b{color:var(--blue)}
+@media(max-width:780px){.one-sentence{padding:20px}.one-sentence>p{font-size:17px}.equation{font-size:17px;padding:16px}.arch-node{padding:13px;font-size:13px}.arch-layer{gap:9px}.arch-node>b,.arch-node>strong{font-size:14px}}
+@media(max-width:480px){.one-sentence{padding:17px;margin:24px 0}.one-sentence>p{font-size:16px}.technical-links{font-size:12px;gap:8px 15px}.arch-layer{flex-direction:column}.arch-node{padding:13px}.arch-boundary{padding:10px}.equation{font-size:16px;padding:13px 12px;line-height:2.2}.equation .eq-line{overflow-wrap:anywhere}.arch-arrow{font-size:12px}#key-conclusions>ol>li{padding:14px 13px 14px 43px;font-size:15px}#key-conclusions>ol>li:before{left:12px;top:20px;font-size:13px}}
+@media(max-width:480px){.influence{padding:16px}.code-status{margin-left:0;flex-basis:100%}.signal-counts{gap:8px 13px}.signal-head{gap:10px}}
+@media print{.one-sentence,.equation,.arch-layer{break-inside:avoid}.technical-links{display:none}.one-sentence>p{font-size:12pt}.equation{font-size:11pt}#key-conclusions>ol>li{break-inside:avoid}.arch-layer{display:flex;flex-direction:row}.arch-node{flex:1}}

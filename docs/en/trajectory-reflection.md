@@ -10,6 +10,8 @@ How do successful and failed trajectories become reusable knowledge?
 
 Treats context as an evolving playbook, using generation, reflection, and curation with structured incremental updates. Addresses loss of detailed knowledge through repeated summarization and rewriting. · [code](https://github.com/ace-agent/ace)
 
+[Chinese report](../../guide/algorithms/ace.html) · [Algorithm guide](algorithms.md)
+
 <details>
 <summary>Sources and verification</summary>
 
@@ -24,6 +26,8 @@ Treats context as an evolving playbook, using generation, reflection, and curati
 
 Distills generalizable reasoning strategies from self-judged successful and failed experiences, retrieves them for new tasks, and writes back new lessons. Memory-aware test-time scaling diversifies the experience used for distillation. · [code](https://github.com/google-research/reasoning-bank)
 
+[Chinese report](../../guide/algorithms/reasoningbank.html) · [Algorithm guide](algorithms.md)
+
 <details>
 <summary>Sources and verification</summary>
 
@@ -36,6 +40,8 @@ Distills generalizable reasoning strategies from self-judged successful and fail
 ## 📄 [Reflexion](https://arxiv.org/abs/2303.11366) (2023)
 
 Stores verbal reflections on task feedback in episodic memory to influence later trials. A foundational experience-feedback pattern without model-weight updates, not by itself evidence of optimizer-level RSI.
+
+[Chinese report](../../guide/algorithms/reflexion.html) · [Algorithm guide](algorithms.md)
 
 <details>
 <summary>Sources and verification</summary>
@@ -50,6 +56,8 @@ Stores verbal reflections on task feedback in episodic memory to influence later
 
 Combines an automatic curriculum, an executable skill library, and iterative code improvement from environment feedback and self-verification. Demonstrates skill accumulation in Minecraft rather than a general deployment recipe.
 
+[Chinese report](../../guide/algorithms/voyager.html) · [Algorithm guide](algorithms.md)
+
 <details>
 <summary>Sources and verification</summary>
 
@@ -62,6 +70,8 @@ Combines an automatic curriculum, an executable skill library, and iterative cod
 ## 📄 [Self-Refine](https://arxiv.org/abs/2303.17651) (2023)
 
 Uses the same model to generate, critique, and refine an output at test time without extra training. Included as a precursor feedback pattern: refining one answer is not the same as persistently changing a harness.
+
+[Chinese report](../../guide/algorithms/self-refine.html) · [Algorithm guide](algorithms.md)
 
 <details>
 <summary>Sources and verification</summary>
@@ -76,6 +86,8 @@ Uses the same model to generate, critique, and refine an output at test time wit
 
 A bi-level approach that co-evolves context-engineering skills and context artifacts. A meta-agent searches skill histories, executions, and evaluations, while a base agent uses those skills and training rollouts to construct context as files and code.
 
+[Chinese report](../../guide/algorithms/meta-context-engineering.html) · [Algorithm guide](algorithms.md)
+
 <details>
 <summary>Sources and verification</summary>
 
@@ -89,6 +101,8 @@ A bi-level approach that co-evolves context-engineering skills and context artif
 
 Compiles noisy, single-shot execution contexts into reusable skill harnesses for a frozen agent across sequential tasks. Studies online harness learning as cross-task knowledge retention rather than repeatedly solving the same episode.
 
+[Chinese report](../../guide/algorithms/evo-harness.html) · [Algorithm guide](algorithms.md)
+
 <details>
 <summary>Sources and verification</summary>
 
@@ -101,6 +115,8 @@ Compiles noisy, single-shot execution contexts into reusable skill harnesses for
 ## 📄 [HyperHarness](https://arxiv.org/abs/2611.29062) (2026)
 
 Optimizes a shared history-to-harness generator using training-user task scores, then freezes it to emit personalized retrieval and answer-guidance code for unseen users in one pass. The answering model is unchanged, and deployment avoids per-user task-scored search.
+
+[Chinese report](../../guide/algorithms/hyperharness.html) · [Algorithm guide](algorithms.md)
 
 <details>
 <summary>Sources and verification</summary>

@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="用一份漏算退款的月报，图解智能体的递归自我改进。并排比较 52 种方法，核对 PenguinHarness 的 10 个工具包与 Awesome Harness Evolution 目录。">
+<title>智能体如何自我改进？｜RSI 算法图解 · 第一期</title>
+<style>:root{--bg:#f8f9f6;--white:#fff;--ink:#102139;--blue:#164fdc;--pale:#ebf1ff;--muted:#51627b;--line:#d5dce4;--orange:#b7491a;--teal:#006e65;--mint:#e5f6f2;--mono:Consolas,"Courier New",monospace;--head:"Microsoft YaHei UI","PingFang SC",sans-serif}
+*{box-sizing:border-box}
+html{scroll-padding-top:88px}
+body{background:var(--bg);color:var(--ink);font:16px/1.78 "Segoe UI","Microsoft YaHei","PingFang SC",Arial,sans-serif;margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+h1,h2,h3,h4,p,figure{margin:0}
+h1,h2,h3,h4{line-height:1.32;font-family:var(--head);text-wrap:balance}
+small,.note{font-size:13px;color:var(--muted);line-height:1.7}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:.22em}
+button,select,input{font:inherit;color:inherit;border:1px solid #c6d0de;background:white;min-width:0;border-radius:6px;padding:6px 12px}
+button,select,summary,input[type=range]{cursor:pointer}
+button{font-size:14px;line-height:1.6}
+button:hover,select:hover{border-color:var(--blue);color:var(--blue)}
+:focus-visible{outline:3px solid #f48a50;outline-offset:3px}
+.wrap{width:min(1110px,90%);margin:auto}
+header{position:sticky;top:0;z-index:10;border-bottom:1px solid var(--line);background:var(--bg)}
+#progress{height:2px;background:var(--blue);position:absolute;bottom:-1px}
+.top,nav,.brand,.actions,.tag,.num,.scope,#print,.count,footer{display:flex;align-items:center}
+.top{height:68px;justify-content:space-between;gap:20px}
+.brand{font-size:23px;color:var(--ink);font-weight:800;gap:9px;letter-spacing:.02em}
+.brand span{font-weight:600;font-size:15px;border-left:1px solid #b6c2d0;padding-left:12px;margin-left:3px;line-height:1.12}
+nav{gap:clamp(15px,2.5vw,36px);font-size:14px}
+nav a{color:var(--muted);white-space:nowrap;font-weight:600}
+nav a.active{color:var(--blue)}
+#print{gap:7px;background:transparent}
+.hero{display:grid;grid-template-columns:47% 53%;align-items:center;padding:58px 0 46px}
+.tag,.num{color:var(--blue);gap:12px;font-weight:700;font-size:14px;letter-spacing:.08em}
+.tag b{background:var(--ink);padding:3px 9px;color:white;font:700 13px/1.45 var(--mono);letter-spacing:.04em}
+.tag i{width:5px;height:5px;border-radius:50%;background:#ff7747}
+h1{font-size:clamp(56px,5.6vw,82px);letter-spacing:-.06em;margin:24px 0;line-height:1.13;font-weight:900}
+h1 em{font-style:normal;color:var(--blue)}
+.lead,.sub{color:#3d506a;font-size:18px;line-height:1.85;max-width:820px}
+.lead{max-width:440px}
+.actions{margin-top:30px;gap:26px;font-size:15px;font-weight:600}
+.actions a{display:flex;align-items:center;gap:14px}
+.actions span{font-size:20px}
+.primary{padding:8px 21px;color:white;background:var(--blue);border-radius:6px}
+.primary:hover{background:#123aa5;text-decoration:none}
+.art svg{display:block;width:100%}
+.scope{border-block:1px solid var(--ink);padding:17px 0;justify-content:space-between;font-size:14px;gap:8px}
+.scope b{font:700 19px var(--mono);color:var(--blue)}
+section{padding:88px 0 0;max-width:1010px;margin:auto}
+section+section{margin-top:78px;border-top:1px solid #b3bdca;padding-top:65px}
+.num{font-size:15px}
+.num i{width:33px;height:2px;background:currentColor}
+h2{font-size:clamp(32px,3.2vw,46px);letter-spacing:-.04em;margin:13px 0 17px}
+h3{font-size:21px}
+.big{font-size:clamp(23px,2.3vw,30px);letter-spacing:-.025em;margin:12px 0 14px}
+h4{font-size:18px;margin-bottom:10px}
+.sub{margin-bottom:32px}
+.ledger{display:flex;align-items:center;justify-content:space-between;padding:26px 34px;border-radius:12px;background:#142746;color:white}
+.ledger div{min-width:16%;padding:12px}
+.ledger b{display:block;font:700 clamp(24px,2.5vw,34px)/1.4 var(--mono)}
+.ledger small,.ledger p{color:#c2d1e7}
+.ledger span{font-size:32px;font-weight:300}
+.ledger .miss{border:1px dashed #ff9b67;color:#ffad79;background:#392f39;border-radius:7px}
+.miss small{color:inherit}
+.ledger s{color:#a9bbd6;text-decoration-color:#ff9063}
+.ledger p{font-size:13px;border-left:1px solid #5e6e85;padding-left:26px}
+.steps,.split3,.twocol,.loop,.experiment,#kitlist,.budget,.picker,.pairrow,.filters,.lane,.research>div{display:grid;gap:24px}
+.steps{grid-template-columns:repeat(4,1fr);margin:38px 0;gap:0}
+.steps>div{display:flex;flex-direction:column;padding:0 23px;border-left:1px solid var(--line)}
+.steps>div:first-child{border:0;padding-left:0}
+.steps>div:last-child{padding-right:0}
+.steps b,.steps svg{color:var(--blue)}
+.steps svg{width:33px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round;margin-bottom:16px}
+.steps b{font-size:14px;margin-top:5px}
+.steps p{flex:1;font-size:15px;margin:12px 0 18px}
+.explain,.callout,.negative{padding:22px 28px;border-left:4px solid var(--blue);background:var(--pale);margin:28px 0}
+.explain h3,.negative b{margin-bottom:7px}
+.loop{grid-template-columns:repeat(5,1fr);margin-top:40px;gap:30px}
+.loop>div{border:1px solid #bccbe6;background:white;border-radius:7px;padding:15px;position:relative}
+.loop small{display:block;color:var(--blue);font-weight:700}
+.loop>div+div:before{position:absolute;content:'→';left:-27px;top:21%;color:var(--blue);font-size:23px}
+.back{width:82%;margin:auto auto 34px;border:1px dashed #7298ef;border-top:0;text-align:center;height:28px;color:var(--blue)}
+.back span{background:var(--bg);position:relative;top:14px;font-size:14px;padding:0 12px}
+.lane{grid-template-columns:205px 184px 1fr;gap:15px;align-items:center;padding:18px 0;border-top:1px solid var(--line)}
+.lane small{font:700 14px var(--mono);color:var(--blue);margin-right:15px}
+.lane b{font-size:18px}
+.lane p{color:var(--muted);font-size:14px}
+.mapline{color:var(--blue);font-size:14px;font-weight:600}
+.chips,.presets{display:flex;gap:7px;flex-wrap:wrap}
+.chips button,.presets button{padding:5px 10px;font-weight:600}
+sup{font:bold 10px var(--mono);color:var(--blue);vertical-align:4px;margin-left:4px}
+.reading{margin-top:38px;padding:30px 32px;background:#13294a;color:white;border-radius:10px}
+.reading>b{font-size:20px}
+.split3,.experiment,#kitlist{grid-template-columns:repeat(3,minmax(0,1fr))}
+.split3{margin:22px 0;font-size:15px}
+.split3 strong{display:block;margin:6px 0;font-size:17px}
+.reading .split3>div{border-top:1px solid #5a749b;padding:17px 0 0}
+.reading small{color:#ffb18a;font-weight:700}
+.reading .note{color:#bbcee8}
+.presets{margin-bottom:18px}
+.presets [aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.twocol,.picker,.pairrow,.budget{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+.picker,.pairrow{gap:0}
+.picker{position:sticky;top:68px;z-index:4}
+.picker label{display:flex;align-items:center;background:var(--blue);color:white;padding:14px 21px;gap:12px;border-radius:10px 0 0}
+.picker label+label{background:var(--teal);border-radius:0 10px 0 0}
+.picker select{background:transparent;color:white;width:100%;font-size:20px;font-weight:700;border-color:#ffffff70}
+.picker option,.picker optgroup{color:var(--ink)}
+.picker span{font:700 16px var(--mono)}
+#duo{border:1px solid var(--line);border-top:0;background:white}
+.pairrow>div{padding:17px 24px;border-bottom:1px solid var(--line)}
+.pairrow>div+div{border-left:1px solid var(--line)}
+.pairrow small{display:block;margin-bottom:6px;color:var(--blue);font-weight:700}
+.pairrow>div+div small{color:var(--teal)}
+.flow{display:flex;align-items:stretch;gap:19px;font-size:14px}
+.flow b{flex:1;position:relative;padding:10px;border-radius:6px;background:var(--pale);display:grid;place-items:center;text-align:center;line-height:1.55}
+.flow b+b:before{content:'→';position:absolute;left:-17px;top:calc(50% - 10px)}
+.flowline>div+div b{background:var(--mint)}
+.example{background:#fcfaf4}
+.refs a,.record a{margin-right:1em;font-size:14px}
+.key{background:#f0f3f7;padding:20px 24px}
+.key strong,.callout strong{display:block;font-size:17px;margin-bottom:5px}
+.divider{height:36px}
+#kitlist{margin:24px 0;gap:16px}
+#kitlist>div{border-top:2px solid var(--blue);padding-top:14px}
+#kitlist button{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;background:transparent;padding:10px 0;gap:6px}
+#kitlist span{font-size:13px;color:var(--muted);margin-left:auto}
+#kitlist i{color:var(--blue)}
+.callout{margin-bottom:0}
+.plot{margin:26px 0;padding:34px;background:white;border:1px solid var(--line);border-radius:12px}
+.plot .note{padding-top:16px;border-top:1px solid var(--line);margin-top:22px}
+.plot h4{margin-top:18px}
+table{width:100%;border-collapse:separate;border-spacing:4px;text-align:center;margin:18px 0;line-height:1.5;font-family:var(--mono),var(--head)}
+th,td{padding:10px 6px;border-radius:4px}
+th{font-family:var(--head);font-weight:600;font-size:14px}
+th:first-child{text-align:left}
+td{font-weight:700;font-size:17px}
+.heat td:last-child{color:var(--teal);background:var(--mint)}
+.bar{display:grid;grid-template-columns:112px 1fr 62px;align-items:center;gap:10px;margin:12px 0;font-size:14px}
+.bar>div{height:13px;background:#f1f4fa;border-radius:3px;overflow:hidden}
+.bar i{height:100%;display:block}
+.bar b{text-align:right;font-family:var(--mono);font-size:16px}
+.legend{display:flex;gap:22px;font-size:14px;margin-top:24px;color:var(--blue);font-weight:700}
+.range{display:grid;align-items:center;grid-template-columns:78px 1fr 100px;gap:15px;margin:23px 0}
+.range>div{height:50px;background:linear-gradient(#d4dce7,#d4dce7) center/100% 2px no-repeat,repeating-linear-gradient(90deg,#e1e8f4 0 1px,transparent 1px 25%);position:relative}
+.spanbar{display:block;height:5px;position:absolute;top:calc(50% - 2px);background:var(--blue);color:var(--blue);font:bold 15px var(--mono)}
+.spanbar:before,.spanbar:after{content:'';position:absolute;width:12px;height:12px;top:-6px;border-radius:50%;border:2px solid var(--blue)}
+.spanbar:before{left:-8px;background:var(--blue)}
+.spanbar:after{right:-8px;background:white}
+.spanbar strong,.spanbar em{position:absolute;white-space:nowrap;font-style:normal}
+.spanbar strong{left:-11px;top:-27px;transform:translateX(-55%)}
+.spanbar em{right:0;top:12px;transform:translateX(38%)}
+.range small{text-align:right}
+.ruler{display:flex;justify-content:space-between;margin:-10px 110px 0 90px;font:13px var(--mono);color:var(--muted)}
+.costs>div{border-left:3px solid var(--line);padding-left:16px}
+.costs strong{font:bold 21px var(--mono)}
+.costs div:first-child strong{color:var(--teal)}
+.costs div+div strong,.negative b{color:var(--orange)}
+.bench p{margin:15px 0}
+.negative{border-color:var(--orange);background:#fff1e6}
+.negative b{display:block;font-size:20px}
+.negative a{font-size:14px}
+.matrix td{background:var(--mint);color:var(--teal)}
+.matrix td.na{background:repeating-linear-gradient(-45deg,#e8edf3 0 2px,#f5f6fa 2px 6px);font:14px var(--head);color:var(--muted)}
+.experiment>div{background:white;padding:22px;border-block:2px solid var(--blue)}
+.experiment>div:first-child{border-color:var(--ink)}
+.experiment>div:last-child{border-color:var(--teal)}
+.experiment b,.tests strong{font:700 31px var(--mono);color:var(--blue);margin-right:13px}
+.experiment>div:first-child b{color:var(--ink)}
+.experiment>div:last-child b{color:var(--teal)}
+.experiment span,.tests b{display:block;margin:8px 0}
+.fold{text-align:center;padding:20px;color:var(--muted);font-size:14px}
+.tests{gap:14px;margin-bottom:15px}
+.tests>div{padding:22px 28px;background:var(--pale)}
+.tests>div+div{background:var(--mint)}
+.tests>div+div strong{color:var(--teal)}
+.budget{background:#142746;color:white;margin:40px 0 15px;padding:32px;align-items:center;border-radius:12px}
+.budget .tag{color:#ffab79}
+.budget h3{margin:10px 0}
+.budget p{font-size:15px;color:#c5d4ed;margin-bottom:25px}
+.budget label{display:grid;grid-template-columns:100px 1fr 28px;gap:12px;font-size:14px;align-items:center;margin:10px 0}
+.budget input{width:100%;padding:0;accent-color:#91b4ff}
+.budget output{text-align:right;font:bold 18px var(--mono)}
+.total{text-align:center;font-family:var(--mono),var(--head)}
+.total b{font-size:62px;line-height:1.3}
+.total small{color:#c6dafb}
+#segments{display:flex;gap:5px;margin:26px auto 10px;width:88%}
+#segments i{height:16px;flex:1;background:#82cdbf;border-radius:3px}
+#segments i:first-child{background:#94abc9}
+#segments i:nth-child(2){background:#7fa6ff}
+#next .big{margin-top:52px}
+.research>div{grid-template-columns:40px 1fr 1.35fr 1.05fr;border-bottom:1px solid var(--line);padding:22px 0;font-size:15px}
+.research span{color:var(--blue);font:700 24px var(--mono)}
+.research p+p{color:var(--muted)}
+.research+.note{margin-top:15px}
+.filters{grid-template-columns:2fr 1fr 1fr auto;gap:12px}
+.filters input{width:100%}
+.count,footer{justify-content:space-between;font-size:14px;color:var(--muted);padding:16px 0}
+.count button{border:0;background:none;padding-right:0;color:var(--blue)}
+details{border-top:1px solid var(--line)}
+details[open]{background:white}
+summary{display:grid;grid-template-columns:135px 1fr 108px 24px;gap:15px;align-items:center;padding:14px 10px;line-height:1.45}
+summary:hover,details[open] b:first-of-type{color:var(--blue)}
+summary span{font-size:13px;color:var(--muted);text-align:right}
+summary:after{content:'+';color:var(--blue);font:22px var(--mono)}
+details[open] summary:after{content:'−'}
+.record{padding:0 40px 26px 160px;font-size:15px}
+.record p{margin-bottom:10px}
+.record button{background:var(--pale);color:var(--blue)}
+.sourcebox{margin:50px 0;padding:25px 30px;background:#edf1f4;font-size:14px}
+.sourcebox p{margin-top:12px}
+footer{border-top:1px solid var(--ink);padding:24px 0 40px}
+@media(max-width:1000px){
+.wrap{width:92%}.top{gap:10px}.hero{padding:42px 0;grid-template-columns:50% 50%}.lead{font-size:16px}
+.lane{grid-template-columns:205px 1fr;gap:5px 16px}.mapline{grid-area:2 / 1}.chips{grid-column:2;grid-row:1 / 3}
+.flow{flex-direction:column;gap:14px}.flow b+b:before{left:50%;top:-18px;transform:rotate(90deg)}
+.costs strong{font-size:17px}
+.steps>div{padding:0 14px}.loop>div{padding:12px 8px}.loop b{font-size:14px}.plot{padding:25px}
+}
+@media(max-width:820px){
+.top{height:auto;display:grid;grid-template-columns:1fr auto;gap:0;padding:8px 0 0}.brand{font-size:18px}.brand svg{width:29px;height:29px}
+nav{grid-row:2;grid-column:1/-1;overflow-x:auto;padding:9px 0;font-size:13px;gap:18px;scrollbar-width:none}
+#print{padding:3px 7px;font-size:13px}.picker{top:79px}.scope{flex-wrap:wrap}.scope strong{display:none}
+.steps{grid-template-columns:1fr 1fr;gap:22px}.steps>div{padding:0;border:0}
+.ledger{padding:16px}.ledger p{display:none}
+#kitlist{grid-template-columns:1fr}.split3,.experiment{gap:12px}.costs strong{font-size:15px}
+.research>div{grid-template-columns:36px 1fr 1fr;gap:10px}.research>div>div{grid-column:span 2}.research p:first-of-type{grid-column:2}
+.filters{grid-template-columns:1fr 1fr auto}.filters input{grid-column:1/-1}
+.budget{padding:25px;gap:15px}.twocol{gap:18px}.tag{font-size:12px;gap:8px}
+}
+@media(max-width:700px){
+body{font-size:15px}.hero{display:flex;flex-direction:column;align-items:start;padding:34px 0 24px}.art{max-width:470px;width:100%;align-self:center;margin-top:24px}
+h1{font-size:clamp(46px,12vw,64px);margin:19px 0}.lead,.sub{font-size:16px}
+.actions{margin-top:20px;gap:14px;font-size:14px}.actions a{gap:6px}.primary{padding:7px 14px}
+.scope{display:grid;gap:5px;font-size:13px}.scope b{font-size:15px}.scope span:first-of-type,.scope span:nth-of-type(2){grid-column:1 / -1}
+section,section+section{padding-top:35px}section+section{margin-top:43px}h2{font-size:28px}
+.ledger{gap:3px;padding:13px 8px}.ledger div{padding:5px}.ledger b{font-size:clamp(17px,4vw,25px)}.ledger small{font-size:11px;display:block}.ledger span{font-size:16px}
+.steps{margin:24px 0}.steps p{font-size:14px}.steps small{font-size:11px}.steps h3{font-size:19px}.explain,.reading,.callout,.negative{padding:18px}
+.loop,.split3,.twocol,.lane,.budget{grid-template-columns:1fr}.loop{gap:15px;margin:20px 0 0}.loop>div{display:flex;align-items:center;justify-content:space-around;padding:10px}.loop>div+div:before{content:'↓';top:-24px;left:49%;font-size:19px}
+.lane{gap:9px}.lane p{display:inline;margin-left:10px}.mapline,.chips{grid-area:auto}
+.chips button,.presets button{font-size:13px}.reading .split3{gap:19px}
+.picker label{padding:9px 6px;gap:5px}.picker select{padding:6px 2px;font-size:14px}.picker span{font-size:12px}.pairrow>div{padding:12px 9px;font-size:14px;line-height:1.68}
+.flow b{font-size:13px;padding:8px 4px}.refs a{display:block;margin-right:0}.key{padding:15px}
+.plot{padding:18px 13px;margin-inline:-4px}.plot h3{font-size:22px}
+table{border-spacing:2px}td,th{font-size:clamp(10px,2.65vw,14px);padding:8px 2px}.matrix td,.matrix th,.matrix td.na{font-size:12px}
+.range{grid-template-columns:52px 1fr 64px;gap:7px;font-size:12px}.range small{font-size:11px}.ruler{margin-left:56px;margin-right:65px;font-size:11px}.legend{font-size:12px;gap:12px}
+.spanbar{font-size:12px}.spanbar:before,.spanbar:after{width:7px;height:7px;top:-3px}.spanbar:before{left:-5px}.spanbar:after{right:-5px}
+.costs strong{font-size:19px}.experiment{grid-template-columns:1fr;gap:7px}.experiment>div{padding:9px 13px;border-bottom:0}.experiment b{font-size:21px}.experiment span{display:inline;margin-left:13px;font-size:14px}
+.tests>div{padding:16px}.tests strong{font-size:25px}
+.budget{padding:20px}.budget label{margin:16px 0}.total b{font-size:44px}.filters{gap:6px}.filters select,.filters button{font-size:13px;padding:7px}
+.research>div{display:block}.research span{float:left;margin-right:12px}.research p{margin-top:9px}.research h4{margin:0}
+summary{grid-template-columns:1fr 18px;gap:5px;padding:11px 4px}summary small{grid-area:1/1}summary b{grid-area:2/1}summary span{display:none}summary:after{grid-area:2/2}
+.record{padding:4px 12px 18px}.sourcebox{padding:16px}footer{font-size:12px}
+}
+@media print{
+@page{size:A4;margin:14mm}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-size:10pt;background:white}.wrap{width:100%}
+header,.actions,.presets,.filters,.count button,.record button,summary:after,footer,#progress{display:none}
+.picker{position:static}.picker select{appearance:none;color:white}
+section,section+section{break-before:page;margin-top:0;padding-top:10px;border:0}
+h1{font-size:44pt}h2{font-size:24pt}.hero{padding-top:10px}.sub,.lead{font-size:11pt}
+.plot,.negative,.lane,.pairrow,.research>div,.budget,.steps,.reading,.scope,.ledger,details,.sourcebox,.loop,.explain,.callout,.experiment,.tests,#kitlist{break-inside:avoid}
+h2,h3,h4,.num,.picker,.sub,summary{break-after:avoid}
+.record{padding:0 16px 10px;font-size:9pt}summary{padding:10px 5px}.record p{margin-bottom:4px}.flow{flex-direction:column}.flow b+b:before{display:none}
+}
+.trial{margin-top:26px;border:1px solid var(--line);background:white;padding:24px;border-radius:10px}
+.trial h4 span{font-size:13px;color:var(--muted);font-weight:400}
+.rounds{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;margin:18px auto;max-width:640px;gap:5px;font-size:14px}
+.rounds>*{padding:5px 0}.rounds b:nth-child(n+6){background:var(--pale);color:var(--blue);font:700 20px/1.3 var(--mono)}
+.rounds b:nth-child(n+10){background:var(--mint);color:var(--teal)}
+.trial label{display:flex;align-items:center;gap:10px;max-width:580px;margin:auto;font-size:14px}
+.trial input{flex:1;accent-color:var(--blue);padding:0}
+.trial strong{font-size:22px;color:var(--blue)}
+.trial .split3>div{border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:700px){nav{font-size:clamp(11px,3.1vw,13px);gap:0;justify-content:space-between}.trial{padding:15px}.trial .split3 strong{display:inline-block;margin:0 10px 0 0;font-size:17px}.trial .split3 small{display:block}.trial .split3{gap:10px}}
+@media print{.trial{break-inside:avoid}}
+/* algorithm-directory:start */
+.reading-link{display:block;border:1px solid #bdcceb;background:var(--pale);padding:12px 18px;border-radius:7px;font-size:15px;font-weight:700;margin-bottom:20px}
+.deep-group{margin-top:28px}.deep-group h3{font-size:20px;margin-bottom:15px}.deep-group h3>span{font:700 15px var(--mono);color:var(--blue);margin-right:14px}
+.deep-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.deep-grid>a{display:flex;flex-direction:column;padding:19px;background:white;border:1px solid var(--line);border-radius:7px}.deep-grid>a:hover{border-color:var(--blue);text-decoration:none;background:#f2f6ff}.deep-grid b{font-size:19px;margin:5px 0 8px;line-height:1.45}.deep-grid span{font-size:14px;line-height:1.7;color:var(--muted);flex:1}.deep-grid em{font-size:13px;font-weight:700;font-style:normal;margin-top:13px}
+.fullread{font-weight:700;display:inline-block}.method-chip{display:inline-flex;align-items:center;gap:0;background:white;border:1px solid #c6d0de;border-radius:6px}.method-chip button{border:0;background:transparent;padding-right:7px}.method-chip a{font-size:11px;padding:3px 7px;border-left:1px solid var(--line);white-space:nowrap}.refs .fullread{display:block;margin-bottom:8px}
+.priority{display:inline-block!important;font:700 12px/1.4 var(--mono)!important;padding:3px 7px;border-radius:4px;width:max-content;flex:0!important}.p0{color:#a13d0b!important;background:#ffead8}.p1{color:#174fda!important;background:#e7eeff}.p2{color:#3e625e!important;background:#e7f2ef}.deep-grid .code-summary{margin:12px 0 5px;color:#006e65;font-size:12px}.deep-grid [hidden],[hidden]{display:none!important}.deep-grid small span{font-size:12px}.inline-signal{display:block;font-size:12px;color:var(--muted);margin:5px 0 10px}
+.priority-guide{padding:25px;background:#edf2fa;border-radius:9px;margin:20px 0 24px;scroll-margin-top:90px}.priority-guide h3{font-size:21px}.priority-guide>p{font-size:14px;line-height:1.9;margin-top:17px}.priority-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}.priority-columns>div{border-top:1px solid #c8d4e5;padding-top:15px}.priority-columns b{display:block;margin:9px 0 5px;font-size:16px}.priority-columns p{font-size:13px;color:var(--muted)}.reading-filters{display:flex;align-items:end;gap:14px;flex-wrap:wrap;margin:25px 0}.reading-filters label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:5px}.reading-filters select{font-size:14px}.reading-filters>span{font-size:13px;color:var(--muted);margin-left:auto}.reading-filters button{height:38px}
+@media(max-width:820px){.deep-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.priority-columns{grid-template-columns:1fr;gap:12px}.priority-columns b{display:inline-block;margin:0 0 0 9px}.priority-columns p{margin-top:7px}.priority-guide{padding:18px}.reading-filters{gap:8px}.reading-filters select{font-size:12px}.reading-filters>span{margin-left:0}.reading-filters button{font-size:12px}}
+@media(max-width:480px){.deep-grid{grid-template-columns:1fr 1fr;gap:8px}.deep-grid>a{padding:12px}.deep-grid b{font-size:16px}.deep-grid span{font-size:12px}.deep-grid small{font-size:11px}.deep-group h3{font-size:18px}.reading-link{font-size:14px}}
+@media print{.deep-grid>a{break-inside:avoid}.method-chip a{display:none}}
+/* algorithm-directory:end */
+</style>
+</head>
+<body id="top">
+<header><div class="wrap top">
+<a class="brand" href="#top" aria-label="返回封面"><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true"><path fill="#1b50e4" d="M20 1 39 12 20 23 1 12zM1 20l6-3.5 13 7.6 13-7.6 6 3.5-19 11zM1 28l6-3.5 13 7.6 13-7.6 6 3.5-19 11z"/></svg>Harness <span>图解</span></a>
+<nav aria-label="章节"><a href="#intro">一次漏算</a><a href="#atlas">方法地图</a><a href="#reading">详解</a><a href="#compare">算法对比</a><a href="#proof">效果证据</a><a href="#next">研究方向</a><a href="#index">资料索引</a></nav>
+<button id="print" title="打印或另存为 PDF"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 9V3H18V9M6 17H2V9H22V17H18M6 14H18V22H6Z"/></svg>打印</button>
+</div><div id="progress"></div></header>
+<main class="wrap">
+<div class="hero">
+<div><div class="tag"><b>VOL. 01</b> RSI 算法对比研究 <i></i> 2026.12.13</div>
+<h1>智能体如何<br><em>自我改进？</em></h1>
+<p class="lead">这一次做错了，下一次能留下什么？<br>从改一句提示，到调整整套流程，再到改进自己的学习方法。</p>
+<div class="actions"><a href="#intro" class="primary">从例子读起 <span>↓</span></a><a href="#compare">直接比较算法 <span>↗</span></a></div></div>
+<figure class="art"><svg viewBox="0 0 580 432" role="img" aria-label="模型保持固定，向上叠加运行流程、技能与记忆、提示指令。执行结果回流，指导下一轮修改。">
+<defs>
+<pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.1" fill="#ced6e3"/></pattern>
+<pattern id="stripe" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V7" stroke="white" stroke-width="2" opacity=".28"/></pattern>
+<path id="surf" d="M0 0 158 -76 316 0 158 76Z"/>
+<path id="side" d="M0 0v15l158 76 158-76V0L158 76Z"/>
+<marker id="arr" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 6 3 0 6Z" fill="#ed622f"/></marker>
+</defs>
+<rect width="580" height="432" fill="url(#dots)"/>
+<g fill="none" stroke="#a6b5d6" stroke-dasharray="4 5"><path d="M93 109V318M251 34V242M409 109V318M251 185V394"/><path d="M59 334 251 426 443 334M59 92 251 0 443 92"/></g>
+<g transform="translate(93 309)" stroke="#172849" stroke-linejoin="round" stroke-width="1.7">
+<use href="#side" fill="#14264a"/><use href="#side" fill="url(#stripe)"/><use href="#surf" fill="#33466c"/>
+<g stroke="#a8bde2"><path d="M16 5 92-31M34 14 110-22M52 23 128-13M70 32 146-4M88 41 164 5M106 50 182 14M124 59 200 23M142 68 218 32"/></g>
+</g>
+<g transform="translate(93 242)" stroke="#1746c4" stroke-width="1.7" stroke-linejoin="round">
+<use href="#side" fill="#8faafa"/><use href="#side" fill="url(#stripe)"/><use href="#surf" fill="#d2dfff"/>
+<g fill="none" stroke-width="3"><path d="M29 0 84 27 148-4 209 25 283-10M149-5 192-25"/></g>
+<g fill="white"><ellipse cx="84" cy="27" rx="11" ry="6"/><ellipse cx="149" cy="-5" rx="11" ry="6"/><ellipse cx="209" cy="25" rx="11" ry="6"/></g></g>
+<g transform="translate(93 175)" stroke="#1746c4" stroke-width="1.7" stroke-linejoin="round">
+<use href="#side" fill="#376ae4"/><use href="#side" fill="url(#stripe)"/><use href="#surf" fill="#f7faff"/>
+<path d="m34 1 85-41 31 15-85 41zM79 23l85-41 31 15-85 41zM124 45l85-41 31 15-85 41z" fill="#b9ceff"/>
+<path d="M50 1 87-17M95 23 146-2M140 45 198 17" stroke-width="4"/></g>
+<g transform="translate(93 108)" stroke="#123aa9" stroke-linejoin="round" stroke-width="1.6">
+<use href="#side" fill="#113fb9"/><use href="#side" fill="url(#stripe)"/><use href="#surf" fill="#2055e6"/>
+<g transform="matrix(1 .48 -1 .48 158 -76)" fill="none" stroke="#f5f8ff" stroke-width="5">
+<path d="M37 52 54 69 37 86M65 86h30M38 105h74M38 121h47"/>
+<path d="M90 72 116 46 128 58 102 84 86 88Z" fill="#ff9560" stroke-width="3"/></g></g>
+<g fill="none" stroke="#ed622f" stroke-width="3" marker-end="url(#arr)"><path d="M93 318H65Q33 318 33 286V141Q33 115 63 115H84"/></g>
+<rect x="19" y="161" width="29" height="104" rx="14" fill="#fff1e8"/>
+<text x="33" y="178" text-anchor="middle" fill="#bd461c" font-size="15" font-weight="700">反<tspan x="33" dy="23">馈</tspan><tspan x="33" dy="23">修</tspan><tspan x="33" dy="23">订</tspan></text>
+<g font-size="17" font-weight="700" fill="#122340">
+<g transform="translate(409 108)"><path d="M0 0H24L40-17H62" stroke="#2055e6" fill="none" stroke-width="1.4"/><circle r="4" fill="#fff" stroke="#2055e6" stroke-width="2"/><text x="44" y="-27">提示指令</text><text x="44" y="1" fill="#60718e" font-size="13" font-weight="400">怎么说</text></g><g transform="translate(409 175)"><path d="M0 0H24L40-17H62" stroke="#2055e6" fill="none" stroke-width="1.4"/><circle r="4" fill="#fff" stroke="#2055e6" stroke-width="2"/><text x="44" y="-27">技能与记忆</text><text x="44" y="1" fill="#60718e" font-size="13" font-weight="400">记住什么</text></g><g transform="translate(409 242)"><path d="M0 0H24L40-17H62" stroke="#2055e6" fill="none" stroke-width="1.4"/><circle r="4" fill="#fff" stroke="#2055e6" stroke-width="2"/><text x="44" y="-27">执行流程</text><text x="44" y="1" fill="#60718e" font-size="13" font-weight="400">如何做</text></g><g transform="translate(409 309)"><path d="M0 0H24L40-17H62" stroke="#33466c" fill="none" stroke-width="1.4"/><circle r="4" fill="#fff" stroke="#33466c" stroke-width="2"/><text x="44" y="-27">固定模型</text><text x="44" y="1" fill="#60718e" font-size="13" font-weight="400">权重不变</text></g></g>
+</svg></figure>
+</div>
+<a href="#reading" class="reading-link">52 篇独立算法详解　按 P0 / P1 / P2 与代码状态阅读 →</a>
+<div class="scope"><strong>阅读范围</strong><span>目录 <b>73</b> 项</span><span>补充 <b>6</b> 项</span><a href="#index">资料索引 ↗</a></div>
+
+<section id="intro"><div class="num">01 <i></i> 从一次失误说起</div>
+<h2>月报漏扣了退款，改哪里？</h2>
+<p class="sub">假设一位智能体负责做月报。它读了收款表，却没打开退款表。今天可以直接纠正数字，下个月换一批订单，怎样让它少犯同样的错？</p>
+<div class="ledger"><div><small>收款表 · 两笔入账</small><b>100 + 60</b></div><span>−</span><div class="miss"><small>退款表 · 漏读一笔</small><b>20</b></div><span>=</span><div><small>本月净收入 / 元</small><b><s>160</s> 140</b></div><p>教学案例<br>数字和操作均为虚构</p></div>
+<div class="steps">
+<div><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M4 3h12l5 5v15H4zM15 3v6h6M8 13h9M8 17h6"/></svg><h3>改答案</h3><b>Self-Refine</b><p>重读题意，把这份月报的 160 改为 140。</p><small>影响范围　本次回答</small></div><div><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M2 5q6-3 10 0 4-3 10 0v15q-6-3-10 0-4-3-10 0zM12 5v15"/></svg><h3>改经验</h3><b>ACE · AWM</b><p>保存一条提醒，或记住“先关联两表，再计算净额”的步骤。</p><small>影响范围　下一次任务</small></div><div><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M2 3h8v6H2zM14 15h8v6h-8zM6 9v9h8M14 3h8v6h-8zM10 6h4"/></svg><h3>改流程</h3><b>AFlow · AHE</b><p>在计算前加一道检查，缺少所需表格就停下来说明。</p><small>影响范围　一类工作流程</small></div><div><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M20 9a8 8 0 0 0-15-2L3 10M3 4v6h6M4 15a8 8 0 0 0 15 2l2-3M21 20v-6h-6"/></svg><h3>改进优化器</h3><b>Harness² · VERSE</b><p>下次提案前先查读取记录，分清“漏读了”和“读了却算错”。</p><small>影响范围　未来的改进过程</small></div>
+</div>
+<div class="explain"><h3>哪里出现了“递归”？</h3><p>模型周围的指令、工具、记忆和流程合称 <b>Harness（执行系统）</b>。如果这轮的结果能改变下一轮的做法，系统就形成了反馈循环。更深一层的 RSI（递归自我改进），还会把<b>提出和筛选改动的方法</b>纳入改进范围。一次改稿、一次选优、长期自进化，证据要求各不相同。</p></div>
+<div class="loop"><div><small>01　执行</small><b>按现版本做题</b></div><div><small>02　观察</small><b>找出错误原因</b></div><div><small>03　提案</small><b>只改可疑环节</b></div><div><small>04　验证</small><b>同条件测新旧版</b></div><div><small>05　决策</small><b>留下或撤销</b></div></div>
+<div class="back"><span>↰　用选定版本开始下一轮</span></div>
+<p class="note">图 1　用于理解迭代优化的通用流程。有些方法直接积累经验，有些在当题结束时就停止。线上学习还需说明下一题是否继承了状态。</p>
+</section>
+
+<section id="atlas"><div class="num">02 <i></i> 方法地图</div>
+<h2>从出错的地方，找到可试的方法</h2>
+<p class="sub">先选最需要改变的环节。这里按主要改动对象分为七组，跨组方法只放一次。点方法名可把它放到下方并排比较。</p>
+<div id="map"></div>
+<div class="reading"><b>同样叫“反馈”，信息量差多少？</b><div class="split3">
+<div><small>只有一个分数</small><strong>“这版得了 60 分”</strong>可以比较指令优劣。OPRO 据此继续搜索，错在何处仍需猜测。</div>
+<div><small>还能看交付物</small><strong>“净额与毛额完全相同”</strong>能猜到漏扣退款。只看结果，仍分不清是没有读表，还是公式没用上。</div>
+<div><small>还能看执行轨迹</small><strong>“读取记录里没有退款表”</strong>在记录完整的前提下，可以优先查漏读。ACE、TRACE 能利用这类过程证据。</div>
+</div><p class="note">教学示意。轨迹（trace）是一次任务里发生的步骤、工具调用及返回。记录缺失时，不能据此认定某个动作没做。</p></div>
+</section>
+
+<!-- algorithm-directory:start -->
+<section id="reading"><div class="num">专题 <i></i> 逐篇详解</div><h2>52 个方法，每个都有独立详解</h2><p class="sub">一句话总结、整体架构、原理机制、主要公式与符号、核心结论，配合案例、伪代码、实验结果与研究方向。按阅读优先级和代码状态筛选，点击算法名进入独立报告。</p>
+<div id="priority-guide" class="priority-guide"><h3>阅读顺序与代码状态</h3><div class="priority-columns"><div><span class="priority p0">P0</span><b>优先阅读 · 19 篇</b><p>引用数≥500或方法专属仓库stars≥2000</p></div><div><span class="priority p1">P1</span><b>重要扩展 · 14 篇</b><p>未达P0，引用数≥50或方法专属仓库stars≥200</p></div><div><span class="priority p2">P2</span><b>专项与新近 · 19 篇</b><p>其余专项、新近或数据不足的方法</p></div></div>
+<p>2026-12-13 快照。OpenAlex匹配DOI或arXiv来源记录优先，未匹配时用Semantic Scholar，不跨记录累加。共享框架仓库stars不参与该方法门槛。未知保留null。 分级只用于安排阅读顺序，不能据此推断算法效果或代码质量。<a href="algorithms/influence.json">查看逐项来源 ↗</a></p></div>
+<div class="reading-filters"><label>阅读优先级<select id="reading-priority"><option value="all">全部 52 篇</option><option value="P0">P0 · 19 篇</option><option value="P1">P1 · 14 篇</option><option value="P2">P2 · 19 篇</option></select></label><label>代码状态<select id="reading-code"><option value="all">全部状态</option><option value="available">已核代码或工具包</option><option value="artifact">仅发布产物</option><option value="announced">代码待发布</option><option value="unverified">代码未核实</option></select></label><button id="reading-reset">重置</button><span id="reading-count" aria-live="polite">52 / 52 篇</span></div>
+<div class="deep-group"><h3><span>01</span>当前回答</h3><div class="deep-grid">
+<a data-priority="P0" data-code="official" href="algorithms/self-refine.html"><small><span class="priority p0">P0</span> 2023</small><b>Self-Refine</b><span>让同一个模型轮流当作者、审稿人和修改者</span><small class="code-summary">官方开源</small><em>阅读全文 ↗</em></a>
+<a data-priority="P0" data-code="official" href="algorithms/reflexion.html"><small><span class="priority p0">P0</span> 2023</small><b>Reflexion</b><span>把失败写成下一次能读懂的教训</span><small class="code-summary">官方开源</small><em>阅读全文 ↗</em></a>
+<a data-priority="P1" data-code="official" href="algorithms/live-swe-agent.html"><small><span class="priority p1">P1</span> 2025</small><b>Live-SWE-agent</b><span>在解决问题的途中，为自己制造更顺手的工具</span><small class="code-summary">官方开源</small><em>阅读全文 ↗</em></a>
+</div></div>
+<div class="deep-group"><h3><span>02</span>提示与示例</h3><div class="deep-grid">
+<a data-priority="P0" data-code="official" href="algorithms/ape.html"><small><span class="priority p0">P0</span> 2022</small><b>APE</b><span>从合格范例中反推指令，再让执行结果选优</span><small class="code-summary">官方开源</small><em>阅读全文 ↗</em></a>
+<a data-priority="P0" data-code="official" href="algorithms/opro.html"><small><span class="priority p0">P0</span> 2023</small><b>OPRO</b><span>把旧指令和得分写进提示，让模型继续找更好的方案</span><small class="code-summary">官方开源</small><em>阅读全文 ↗</em></a>
+<a data-priority="P0" data-code="framework" href="algorithms/apo.html"><small><span class="priority p0">P0</span> 2023</small><b>APO / ProTeGi</b><span>把错例变成文字批评，再沿相反方向改提示</span><small class="code-summary">框架内实现</small><em>阅读全文 ↗</em></a>
+<a data-priority="P0" data-code="official" href="algorithms/gepa.html"><small><span class="priority p0">P0</span> 2025</small><b>GEPA</b><span>从执行过程找改法，同时保留各有所长的提示</span><small class="code-summary">官方开源</small><em>阅读全文 ↗</em></a>
+<a data-priority="P0" data-code="official" href="algorithms/dspy.html"><small><span class="priority p0">P0</span> 2023</small><b>DSPy</b><span>把手写提示变成能编译、能测量的模块</span><small class="code-summary">官方开源</small><em>阅读全文 ↗</em></a>
+<a data-priority="P1" data-code="framework" href="algorithms/mipro.html"><small><span class="priority p1">P1</span> 2024</small><b>MIPRO</b><span>一起选择多步程序里的指令与示例</span><small class="code-summary">框架内实现</small><em>阅读全文 ↗</em></a>
+<a data-priority="P0" data-code="official" href="algorithms/textgrad.html"><small><span class="priority p0">P0</span> 2024</small><b>TextGrad</b><span>让文字批评沿计算过程找到该改的地方</span><small class="code-summary">官方开源</small><em>阅读全文 ↗</em></a>
+</div></div>
+<div class="deep-group"><h3><span>03</span>经验与记忆</h3><div class="deep-grid">
+<a data-priority="P0" data-code="official" href="algorithms/ace.html"><small><span class="priority p0">P0</span> 2025</small><b>ACE</b><span>把一次次执行变成一本能持续增补的规则手册</span><small class="code-summary">官方开源</small><em>阅读全文 ↗</em></a>
+<a data-priority="P0" data-code="official" href="algorithms/awm.html"><small><span class="priority p0">P0</span> 2024 · 补充</small><b>AWM</b><span>从成功经历里抽出下次还能用的一套步骤</span><small class="code-summary">官方开源</small><em>阅读全文 ↗</em></a>
+<a data-priority="P0" data-code="official" href="algorithms/reasoningbank.html"><small><span class="priority p0">P0</span> 2025</small><b>ReasoningBank</b><span>把成功与失败都提炼成下次能用的推理经验</span><small class="code-summary">官方开源</small><em>阅读全文 ↗</em></a>
+<a data-priority="P2" data-code="framework" href="algorithms/evo-harness.html"><small><span class="priority p2">P2</span> 2026</small><b>Evo-Harness</b><span>把一次性的执行上下文编译成下一题能用的技能</span><small class="code-summary">框架内实现</small><em>阅读全文 ↗</em></a>
+<a data-priority="P2" data-code="official" href="algorithms/transharness.html"><small><span class="priority p2">P2</span> 2026</small><b>TransHarness</b><span>从成功与失败的差别里，抽取能换题使用的干预</span><small class="code-summary">官方开源</small><em>阅读全文 ↗</em></a>
+</div></div>
+<div class="deep-group"><h3><span>04</span>技能与工具</h3><div class="deep-grid">
+<a data-priority="P0" data-code="official" href="algorithms/skillopt.html"><small><span class="priority p0">P0</span> 2026 · 补充</small><b>SkillOpt</b><span>给技能文档设置改动额度，再用另一批题决定是否留下</span><small class="code-summary">官方开源</small><em>阅读全文 ↗</em></a>
+<a data-priority="P2" data-code="official" href="algorithms/skilladam.html"><small><span class="priority p2">P2</span> 2026</small><b>SkillAdam</b><span>记住哪些修法失败过，再根据逐题波动决定下一次改多少</span><small class="code-summary">官方公开代码</small><em>阅读全文 ↗</em></a>
+<a data-priority="P2" data-code="announced" href="algorithms/openskill.html"><small><span class="priority p2">P2</span> 2026 · 补充</small><b>OpenSkill</b><span>没有成功样例和目标分数，先为自己找知识与可验证的练习</span><small class="code-summary">代码待发布</small><em>阅读全文 ↗</em></a>
+<a data-priority="P2" data-code="official" href="algorithms/trace.html"><small><span class="priority p2">P2</span> 2026 · 补充</small><b>TRACE</b><span>把用过同一技能的成功与失败放在一起，修订真正相关的行为</span><small class="code-summary">官方开源</small><em>阅读全文 ↗</em></a>
+<a data-priority="P0" data-code="official" href="algorithms/voyager.html"><small><span class="priority p0">P0</span> 2023</small><b>Voyager</b><span>自己选练习，把做成的事存成能再次执行的技能</span><small class="code-summary">官方开源</small><em>阅读全文 ↗</em></a>
+<a data-priority="P2" data-code="unverified" href="algorithms/skillsmith.html"><small><span class="priority p2">P2</span> 2026</small><b>SkillSmith</b><span>技能占用上下文，工具承接可重复执行的细节</span><small class="code-summary">代码未核实</small><em>阅读全文 ↗</em></a>
+<a data-priority="P2" data-code="official" href="algorithms/skillgrad.html"><small><span class="priority p2">P2</span> 2026</small><b>SkillGrad</b><span>先找错在哪一层，再给技能包打局部补丁</span><small class="code-summary">官方开源</small><em>阅读全文 ↗</em></a>
+<a data-priority="P2" data-code="official" href="algorithms/cobra-skills.html"><small><span class="priority p2">P2</span> 2026</small><b>COBRA-Skills</b><span>把有限测试用在最值得了解的技能变体上</span><small class="code-summary">官方开源</small><em>阅读全文 ↗</em></a>
+<a data-priority="P2" data-code="unverified" href="algorithms/skillplumber.html"><small><span class="priority p2">P2</span> 2026</small><b>SkillPlumber</b><span>把“规则写错”和“模型没照做”分开诊断</span><small class="code-summary">代码未核实</small><em>阅读全文 ↗</em></a>
+<a data-priority="P1" data-code="framework" href="algorithms/agentoptimizer.html"><small><span class="priority p1">P1</span> 2024</small><b>AgentOptimizer</b><span>把可调用函数变成能够训练的外部零件</span><small class="code-summary">框架内实现</small><em>阅读全文 ↗</em></a>
+</div></div>
+<div class="deep-group"><h3><span>05</span>流程与协作</h3><div class="deep-grid">
+<a data-priority="P0" data-code="official" href="algorithms/adas.html"><small><span class="priority p0">P0</span> 2024</small><b>ADAS</b><span>让模型写程序，搜索智能体该怎样组织工作</span><small class="code-summary">官方开源</small><em>阅读全文 ↗</em></a>
+<a data-priority="P0" data-code="official" href="algorithms/aflow.html"><small><span class="priority p0">P0</span> 2024</small><b>AFlow</b><span>沿着工作流的分支搜索，保留每次改动的经验</span><small class="code-summary">官方开源</small><em>阅读全文 ↗</em></a>
+<a data-priority="P1" data-code="official" href="algorithms/gptswarm.html"><small><span class="priority p1">P1</span> 2024</small><b>GPTSwarm</b><span>把协作拆成节点和连线，两处都能优化</span><small class="code-summary">官方开源</small><em>阅读全文 ↗</em></a>
+</div></div>
+<div class="deep-group"><h3><span>06</span>执行系统</h3><div class="deep-grid">
+<a data-priority="P2" data-code="toolkit" href="algorithms/default.html"><small><span class="priority p2">P2</span> 2026 · 补充</small><b>Penguin Default</b><span>先提一个可检验的原因，再决定留下还是撤销</span><small class="code-summary">Skill工具包</small><em>阅读全文 ↗</em></a>
+<a data-priority="P1" data-code="official" href="algorithms/rrsi.html"><small><span class="priority p1">P1</span> 2026 · 补充</small><b>RRSI</b><span>限制改动、校准波动、筛掉题目特例，让自我改进更能迁移</span><small class="code-summary">官方开源</small><em>阅读全文 ↗</em></a>
+<a data-priority="P0" data-code="artifact" href="algorithms/meta-harness.html"><small><span class="priority p0">P0</span> 2026</small><b>Meta-Harness</b><span>把过去的代码、分数和轨迹变成可检索的搜索经验</span><small class="code-summary">仅发布产物</small><em>阅读全文 ↗</em></a>
+<a data-priority="P1" data-code="official" href="algorithms/ahe.html"><small><span class="priority p1">P1</span> 2026</small><b>AHE</b><span>把每次修改变成能定位、能检验、能撤销的工程假设</span><small class="code-summary">官方开源</small><em>阅读全文 ↗</em></a>
+<a data-priority="P1" data-code="official" href="algorithms/adaptive-auto-harness.html"><small><span class="priority p1">P1</span> 2026</small><b>Adaptive Auto-Harness</b><span>任务分布变了，经验也要重新整理和选择</span><small class="code-summary">官方公开代码</small><em>阅读全文 ↗</em></a>
+<a data-priority="P2" data-code="official" href="algorithms/rho.html"><small><span class="priority p2">P2</span> 2026</small><b>RHO</b><span>没有外部评分时，回到旧任务中找改进线索</span><small class="code-summary">官方开源</small><em>阅读全文 ↗</em></a>
+<a data-priority="P2" data-code="official" href="algorithms/tthe.html"><small><span class="priority p2">P2</span> 2026</small><b>TTHE</b><span>在当前无标签测试批次上适应，并把程序带到下一批</span><small class="code-summary">官方开源</small><em>阅读全文 ↗</em></a>
+<a data-priority="P1" data-code="official" href="algorithms/continual-harness.html"><small><span class="priority p1">P1</span> 2026</small><b>Continual Harness</b><span>任务不能重启，也能在行动中修订执行方式</span><small class="code-summary">官方开源</small><em>阅读全文 ↗</em></a>
+<a data-priority="P1" data-code="unverified" href="algorithms/autoharness.html"><small><span class="priority p1">P1</span> 2026</small><b>AutoHarness</b><span>把合法动作检查写成程序，让模型少撞环境规则</span><small class="code-summary">代码未核实</small><em>阅读全文 ↗</em></a>
+<a data-priority="P1" data-code="official" href="algorithms/self-harness.html"><small><span class="priority p1">P1</span> 2026</small><b>Self-Harness</b><span>让执行模型针对自己的薄弱环节改进运行系统</span><small class="code-summary">官方公开代码</small><em>阅读全文 ↗</em></a>
+<a data-priority="P2" data-code="unverified" href="algorithms/harnessevolve.html"><small><span class="priority p2">P2</span> 2026</small><b>HarnessEvolve</b><span>把失败步骤和参考过程对齐，再形成可保留的修复</span><small class="code-summary">代码未核实</small><em>阅读全文 ↗</em></a>
+<a data-priority="P2" data-code="unverified" href="algorithms/harnesscompass.html"><small><span class="priority p2">P2</span> 2026</small><b>HarnessCompass</b><span>让执行者说出难用之处，再分组件验证改动</span><small class="code-summary">代码未核实</small><em>阅读全文 ↗</em></a>
+<a data-priority="P2" data-code="official" href="algorithms/starharness.html"><small><span class="priority p2">P2</span> 2026</small><b>StarHarness</b><span>按失败行为抽题，把搜索、选版和最终评价分开</span><small class="code-summary">官方开源</small><em>阅读全文 ↗</em></a>
+<a data-priority="P1" data-code="official" href="algorithms/autosaddler.html"><small><span class="priority p1">P1</span> 2026</small><b>AutoSaddler</b><span>从一批失败里深查根因，留下能帮助未来的代码补丁</span><small class="code-summary">官方开源</small><em>阅读全文 ↗</em></a>
+<a data-priority="P2" data-code="official" href="algorithms/ecdysis.html"><small><span class="priority p2">P2</span> 2026</small><b>Ecdysis</b><span>先确认跨任务反复发生，再讨论系统该怎样修</span><small class="code-summary">官方公开代码</small><em>阅读全文 ↗</em></a>
+<a data-priority="P2" data-code="framework" href="algorithms/active-saddler.html"><small><span class="priority p2">P2</span> 2026</small><b>ActiveSaddler</b><span>不只学怎么改，也学下一轮该练哪类题</span><small class="code-summary">框架已公开·分支待核</small><em>阅读全文 ↗</em></a>
+<a data-priority="P0" data-code="official" href="algorithms/darwin-godel-machine.html"><small><span class="priority p0">P0</span> 2025</small><b>Darwin Gödel Machine</b><span>让编程智能体修改自己，并保留多条进化路线</span><small class="code-summary">官方开源</small><em>阅读全文 ↗</em></a>
+<a data-priority="P1" data-code="official" href="algorithms/sica.html"><small><span class="priority p1">P1</span> 2025</small><b>SICA</b><span>编程智能体把自己的实现也当成待修的代码</span><small class="code-summary">官方开源</small><em>阅读全文 ↗</em></a>
+</div></div>
+<div class="deep-group"><h3><span>07</span>改进方法本身</h3><div class="deep-grid">
+<a data-priority="P0" data-code="official" href="algorithms/harness2.html"><small><span class="priority p0">P0</span> 2026</small><b>Harness²</b><span>这次把任务做好，下次把改进过程做好</span><small class="code-summary">官方开源</small><em>阅读全文 ↗</em></a>
+<a data-priority="P2" data-code="official" href="algorithms/verse.html"><small><span class="priority p2">P2</span> 2026</small><b>VERSE</b><span>负责提案的优化器，也能修自己的工具与工作方法</span><small class="code-summary">官方开源</small><em>阅读全文 ↗</em></a>
+<a data-priority="P0" data-code="unverified" href="algorithms/promptbreeder.html"><small><span class="priority p0">P0</span> 2023</small><b>Promptbreeder</b><span>同时改做题的提示，也改负责“怎样改提示”的提示</span><small class="code-summary">代码未核实</small><em>阅读全文 ↗</em></a>
+<a data-priority="P1" data-code="official" href="algorithms/stop.html"><small><span class="priority p1">P1</span> 2023</small><b>STOP</b><span>让改程序的程序，递归改进自己</span><small class="code-summary">官方开源</small><em>阅读全文 ↗</em></a>
+<a data-priority="P1" data-code="official" href="algorithms/meta-context-engineering.html"><small><span class="priority p1">P1</span> 2026</small><b>Meta Context Engineering</b><span>既改上下文，也改构建上下文的技能</span><small class="code-summary">官方开源</small><em>阅读全文 ↗</em></a>
+<a data-priority="P2" data-code="official" href="algorithms/hyperharness.html"><small><span class="priority p2">P2</span> 2026</small><b>HyperHarness</b><span>先学会为用户造程序，再给新人一次生成</span><small class="code-summary">官方公开代码</small><em>阅读全文 ↗</em></a>
+</div></div>
+</section>
+<!-- algorithm-directory:end -->
+<section id="compare"><div class="num">03 <i></i> 算法对比</div>
+<h2>两种方法，下一步会怎么做？</h2>
+<p class="sub">两边都能换。先看信息如何变成新版本，再用同一个月报例子理解差别。带 P 的条目按 Penguin 工具包讲选版，论文效果在下方单列。</p>
+<div class="presets" id="presets"></div>
+<div class="compareBox"><div class="picker"><label><span>A</span><select id="left" aria-label="对比方法 A"></select></label><label><span>B</span><select id="right" aria-label="对比方法 B"></select></label></div>
+<div id="duo" aria-live="polite"></div></div>
+<div class="divider"></div>
+<h3 class="big">Penguin 的十种做法，分歧在于留下哪一版</h3>
+<p>同一组训练结果，最后一轮、最高分那一轮和在另一批题上得分最高的一轮，可能是三个版本。选版规则直接决定交给用户的内容。</p>
+<div id="kitlist"></div>
+<div class="trial">
+<h4>试着选一版　<span>虚构数据 · 拖动最后一轮的训练分</span></h4>
+<p>假设三轮都生成了有效版本。上排是平时练习的得分，下排是另一批专门用来选版的题。最终验收的题始终封存。</p>
+<div class="rounds"><b></b><b>第 1 版</b><b>第 2 版</b><b>第 3 版</b>
+<span>训练题</span><b>68</b><b>91</b><b id="endvalue">78</b>
+<span>选版题</span><b>84</b><b>73</b><b>79</b></div>
+<label>第 3 版训练分<input type="range" min="60" max="100" value="78" id="lastscore"><output for="lastscore" id="lastval">78</output></label>
+<div class="split3" aria-live="polite"><div><small>取最终手册 · ACE</small><strong>第 3 版</strong>每次把新经验整理进去，最终冻结最后那本。</div><div><small>取训练最高 · OPRO</small><strong id="winner">第 2 版</strong>比较训练得分。同分时保留更早的版本。</div><div><small>选版题严格提分 · SkillOpt</small><strong>第 1 版</strong>以 84 分为已接纳起点。后两版均未超过它。</div></div>
+<p class="note">示意只演示三条决策规则。实际方法的候选来源和更新过程各异，ACE 训练中也不要求每一版都跑完整张分数表。哪版在未来任务上更好，需要另测。</p></div>
+<div class="callout"><strong>读懂平台边界</strong>工作台负责组织出题与评估，方法包指导如何改动。执行者做题，评估者按私有细则打分，优化器只应接触获准材料。文件改过、请求实际加载、执行者按它做、交付变好，四步要分别取证。</div>
+</section><section id="proof"><div class="num">04 <i></i> 效果证据</div>
+<h2>多花的力气，换来了什么？</h2>
+<p class="sub">先看同一实验表里的对照，再问能否迁移。下列图表按作者公开数据重绘。每张图的任务、模型和计分方式写在图旁，跨图数字不排高低。</p>
+<article class="plot">
+<div class="tag">论文数据　/　01　单份技能</div>
+<h3 class="big">同样改技能，两种改法差了几分？</h3>
+<p>比较 GPT-5.5 在五个短任务上的表现。颜色越深，得分越高。最后一列只计算 SkillAdam 减 SkillOpt，单位是百分点。</p>
+<table class="heat"><thead><tr><th>任务</th><th>无技能</th><th>GEPA</th><th>SkillOpt</th><th>SkillAdam</th><th>差值</th></tr></thead>
+<tbody><tr><th>SearchQA</th><td style="background:hsl(221 78% 55.717999999999996%);color:white">77.7</td><td style="background:hsl(221 78% 51.032%);color:white">84.8</td><td style="background:hsl(221 78% 49.382%);color:white">87.3</td><td style="background:hsl(221 78% 49.25%);color:white">87.5</td><td>+0.2</td></tr><tr><th>Spreadsheet</th><td style="background:hsl(221 78% 79.412%);color:#0d1d39">41.8</td><td style="background:hsl(221 78% 58.424%);color:white">73.6</td><td style="background:hsl(221 78% 53.73799999999999%);color:white">80.7</td><td style="background:hsl(221 78% 53.474000000000004%);color:white">81.1</td><td>+0.4</td></tr><tr><th>OfficeQA</th><td style="background:hsl(221 78% 85.154%);color:#0d1d39">33.1</td><td style="background:hsl(221 78% 64.826%);color:#0d1d39">63.9</td><td style="background:hsl(221 78% 59.414%);color:white">72.1</td><td style="background:hsl(221 78% 59.414%);color:white">72.1</td><td>0.0</td></tr><tr><th>DocVQA</th><td style="background:hsl(221 78% 54.992%);color:white">78.8</td><td style="background:hsl(221 78% 48.194%);color:white">89.1</td><td style="background:hsl(221 78% 46.80799999999999%);color:white">91.2</td><td style="background:hsl(221 78% 46.082%);color:white">92.3</td><td>+1.1</td></tr><tr><th>LiveMath</th><td style="background:hsl(221 78% 82.184%);color:#0d1d39">37.6</td><td style="background:hsl(221 78% 78.488%);color:#0d1d39">43.2</td><td style="background:hsl(221 78% 62.846%);color:#0d1d39">66.9</td><td style="background:hsl(221 78% 62.318%);color:white">67.7</td><td>+0.8</td></tr></tbody></table>
+<div class="twocol">
+<div><h4>短任务里，一项打平</h4><p>与没有技能相比，表格任务提升很大。但把 SkillOpt 换成 SkillAdam，五项差值只有 <b>0 到 1.1 个百分点</b>。只看这几次的分数，不能断言差异稳定。</p></div>
+<div><h4>长任务里，拆掉一个机制再看</h4>
+<div class="bar"><span>完整 SkillAdam</span><div><i style="width:94.33333333333334%;background:var(--blue)"></i></div><b>28.3%</b></div><div class="bar"><span>去掉自适应改幅</span><div><i style="width:72.33333333333333%;background:#7699ef"></i></div><b>21.7%</b></div><div class="bar"><span>再去掉问题记忆</span><div><i style="width:64%;background:#98a9be"></i></div><b>19.2%</b></div>
+<small>DeepPlanning 平均准确率，Claude Sonnet 4.5，图轴 0–30%。这里依次移除组件，不能据此判断两者各自独立贡献了多少。</small></div></div>
+<p class="note">图 2　<a href="https://arxiv.org/html/2609.08944">SkillAdam，表 2、3、4 ↗</a>　短任务基线沿用 SkillOpt 报告的无外层代理设置。长任务的消融对照用于追问机制，模型与短任务不同。</p>
+</article>
+<article class="plot">
+<div class="tag">论文数据　/　02　技能库</div>
+<h3 class="big">能做对一次，和每次都做对，相差多远？</h3>
+<p>车载助手面对含糊的请求，有时主动澄清，有时贸然执行。TRACE 把同一技能下的成功与失败放在一起找差别。每题跑三次，可以同时量出“至少一次成功”和“三次都成功”。</p>
+<div class="legend"><span>● 三次全对 Pass³</span><span>○ 至少一次对 Pass@3</span></div>
+<div class="range"><b>原版</b><div><span class="spanbar" style="left:59.9%;width:27.800000000000004%"><strong>59.9%</strong><em>87.7%</em></span></div><small>差 27.8 点</small></div><div class="range"><b>TRACE</b><div><span class="spanbar" style="left:94.5%;width:4%"><strong>94.5%</strong><em>98.5%</em></span></div><small>差 4.0 点</small></div>
+<div class="ruler"><span>0%</span><span>25</span><span>50</span><span>75</span><span>100%</span></div>
+<p class="note">图 3　<a href="https://arxiv.org/html/2608.22793">TRACE，表 1 ↗</a>　完整 CAR-bench，GPT-5.5 medium。三次全对率增加 34.6 个百分点，两项指标的差距从 27.8 缩至 4.0 个百分点。</p>
+<h4>换到官方隐藏集，稳定性和成本一起涨</h4>
+<div class="split3 costs">
+<div><small>三次全对率</small><strong>50% → 70%</strong>增加 20 个百分点</div><div><small>每次平均 token</small><strong>82,179 → 141,684</strong>增加 72.4%</div><div><small>每次估算费用</small><strong>$0.17 → $0.27</strong>增加约 59%</div></div>
+<p class="note">同文表 2，GPT-5.6-Sol。token 是模型处理文本时使用的计量单位。用量与费用是每次执行的开销，不含建库成本。模型和数据均与上图不同。Penguin 版的技能调度也有差异。</p>
+</article>
+<article class="plot">
+<div class="tag">论文数据　/　03　指令和经验</div>
+<h3 class="big">对照换了，故事就变了</h3>
+<div class="twocol bench">
+<div><h4>OPRO · GSM8K 零样本准确率</h4>
+<div class="bar"><span>空指令</span><div><i style="width:34%;background:#94a6bd"></i></div><b>34.0%</b></div><div class="bar"><span>人工逐步思考</span><div><i style="width:71.8%;background:#94a6bd"></i></div><b>71.8%</b></div><div class="bar"><span>搜到的最佳指令</span><div><i style="width:80.2%;background:var(--blue)"></i></div><b>80.2%</b></div>
+<p>与空指令比，多 46.2 个百分点。与常用的逐步思考提示比，多 8.4 个百分点。这还是搜索后的最佳指令。</p>
+<small><a href="https://arxiv.org/html/2309.03409">OPRO，表 1 ↗</a>　PaLM 2-L 执行，PaLM 2-L-IT 搜索。</small></div>
+<div><h4>ACE · AppWorld 离线综合均值</h4>
+<div class="bar"><span>原版 ReAct</span><div><i style="width:42.4%;background:#94a6bd"></i></div><b>42.4</b></div><div class="bar"><span>GEPA · 有标签</span><div><i style="width:46.4%;background:#94a6bd"></i></div><b>46.4</b></div><div class="bar"><span>ACE · 无标签</span><div><i style="width:57.2%;background:var(--blue)"></i></div><b>57.2</b></div><div class="bar"><span>ACE · 有标签</span><div><i style="width:59.4%;background:var(--blue)"></i></div><b>59.4</b></div>
+<p>无标签时也能利用执行反馈。要单独测轨迹的价值，还得固定规则保存方式和优化预算。</p>
+<small><a href="https://arxiv.org/html/2510.04618">ACE，表 1 ↗</a>　DeepSeek-V3.1-671B，标签指反思者能否看到真值。</small></div></div>
+<p class="note">图 4　两组条形图各从 0 到 100，分别在各自任务内读。两篇论文的量尺不同。</p>
+</article>
+<aside class="negative"><b>也有不值得改的场景</b><p>在 Terminal-Bench 2.1 上，研究者把反馈和推理预算对齐，自动演化未胜过把相同资源用于多试几次解题，泛化也有限。换到有密集反馈的长程游戏，研究发现了正收益。做实验时，给“直接多试几次”留一个位置。</p><a href="https://arxiv.org/abs/2607.12227">Rethinking the Evaluation of Harness Evolution for Agents ↗</a></aside>
+</section>
+
+<section id="next"><div class="num">05 <i></i> 未来研究方向</div>
+<h2>先测清楚，多看过程值不值</h2>
+<p class="sub">若一条更好的提示就能解决问题，读完整轨迹的额外代价是否划算？建议把“改动有效”和“找到改动的方法有效”拆成两个问题。</p>
+<div class="experiment">
+<div><b>B</b><strong>原版</strong><span>受管 OpenCode，保留现状</span></div>
+<div><b>O</b><strong>结果组</strong><span>依据授权任务、产物与反馈摘要提案</span></div>
+<div><b>T</b><strong>过程组</strong><span>在 O 的相同材料上增加经审查的轨迹</span></div>
+</div>
+<div class="fold">↓　冻结候选，同类题分组，同题交错顺序重新执行　↓</div>
+<div class="twocol tests"><div><strong>T − B</strong><b>补丁有没有用？</b>未见题族的原生得分差，原先做对的题另查退步。</div><div><strong>T − O</strong><b>轨迹多帮了多少？</b>提案次数、可改范围、总预算一致。改法相同时，比较找到它的成本。</div></div>
+<p class="note">研究建议，尚未执行。先做同配置重复测量估计波动，隔离工具和工作区，预先冻结题族切分、版本、最小有意义差异、回归容忍度与停止条件。保留全部失败与缺失，按题族等权汇总配对差及不确定区间。</p>
+<div class="budget"><div><div class="tag">可调算例　/　TRACE</div><h3>训练一遍，要做多少次题？</h3>
+<p>先用空技能库执行一批，再用初建库执行一批，之后每轮演化都重测全批。试着改变题数和轮数。</p>
+<label>训练题数 N <input id="n" type="range" min="1" max="100" value="20"><output id="on" for="n">20</output></label>
+<label>演化轮数 R <input id="r" type="range" min="0" max="8" value="2"><output id="or" for="r">2</output></label>
+<label>每题尝试 A <input id="a" type="range" min="1" max="5" value="2"><output id="oa" for="a">2</output></label></div>
+<div class="total" aria-live="polite"><small>执行者的训练会话</small><div><b id="total"></b> 次</div><span id="equation"></span><div id="segments"></div><small>空库　＋　初建库　＋　演化各轮</small></div></div>
+<p class="note">公式来自 <a href="https://raw.githubusercontent.com/Prism-Shadow/penguin-harness-rsi-platform/v0.2.0/plugins/trace-rsi-toolkit/skills/trace-rsi-toolkit/SKILL.md">TRACE 工具包的批次定义 ↗</a>。默认每题两次、两轮演化，20 题为示例。会话数不等于模型请求数，整理技能、裁判、重试与最终测试另计。</p>
+<h3 class="big">还有四个值得验证的问题</h3>
+<div class="research"><div><span>01</span><div><h4>能否用上学到的东西？</h4><small>SkillPlumber × ACE</small></div><p>同一条规则，分别放入提示和按需读取的技能。另加空技能对照，逐步查加载、触发、遵循、交付。</p><p>若没被读到，先修读取路径。若读了仍错，再查规则。</p></div><div><span>02</span><div><h4>什么时候该少改？</h4><small>SkillOpt × SkillAdam</small></div><p>固定问题记忆、训练顺序和总补丁预算，只切换每步固定额度与波动调节额度。</p><p>看多轮结果的分散程度、最差题族和筛选总费用。</p></div><div><span>03</span><div><h4>学到的经验能撑多久？</h4><small>AWM × RRSI</small></div><p>按时间留出新模板，比较只追加与允许删除过时流程。把早期成功题也带回测试。</p><p>若新任务变好但旧任务退步超过预设界限，暂不采用。</p></div><div><span>04</span><div><h4>优化器本身变好了吗？</h4><small>Harness² × VERSE</small></div><p>冻结同一起点，给旧、新优化器相同预算去改从未见过的任务族。再加等预算直接重试。</p><p>若换题后优势消失，只能说原任务的补丁有效。</p></div></div>
+<p class="note">以上借用论文中的机制设计对照，尚待实验验证。正式采纳还需要多个不同改进点上的重复验证、未见任务新执行与既有成功任务回归证据。</p>
+</section>
+
+<section id="index"><div class="num">06 <i></i> 资料索引</div>
+<h2>查方法、读原文</h2>
+<p class="sub">按改动对象或资源类型筛选。展开任意条目查看来源和边界。</p>
+<div class="filters"><input type="search" id="query" placeholder="搜名称、关键字或 arXiv 编号" aria-label="搜索资料"><select id="family" aria-label="按类别筛选"></select><select id="source" aria-label="按来源筛选"><option value="all">所有来源</option><option value="awesome">Awesome 收录</option><option value="penguin">Penguin 工具包</option><option value="both">两边都有</option></select><button id="reset">重置</button></div>
+<div class="count"><span id="count" aria-live="polite"></span><button id="expand" aria-expanded="false">展开全部</button></div>
+<div id="library"></div>
+<div class="sourcebox"><h3>范围与查证方式</h3>
+<p>目录收录 73 项。带「补充」的条目来自 PenguinHarness 工具包，单列为教学材料。方法分组、月报示例与风险提示属于编辑解读。效果数字来自各自论文，实验条件及出处见详解，未独立复现。</p>
+<p>工具包按 <a href="https://github.com/Prism-Shadow/penguin-harness-rsi-platform/releases/tag/v0.2.0">RSI Platform v0.2.0</a> 阅读。工具包实现与同名论文分开说明。阅读和交互可以离线使用，原文与代码链接需要联网。</p>
+</div>
+</section>
+<footer>Awesome Harness Evolution　 /　 RSI 算法图解　 ·　 第一期 <a href="#top">返回顶部 ↑</a></footer>
+</main>
+<script id="dataset" type="application/json">[{"id": "ape", "summary": "先给模型几份正确范例，让它猜出可能的任务说明。把每种说明交给执行模型去做另一组题，按实测成绩选一句。", "n": 49, "group": 1, "abbr": "APE", "input": "示例输入与输出", "edit": "反推出一批指令", "pick": "逐条实测选优", "example": "由几份合格月报反推「合计前扣除退款」等多个写法。", "risk": "示例同质时会把格式巧合写成规则。", "result": "论文 v2 第4节报告，Instruction Induction 的24项及整理后的BIG-Bench 21项任务中，分别有24/24、17/21达到或超过人工指令。早期摘要口径不同，详解固定v2。", "adapt": "论文还探索多轮采样。工具包一次生成一批，按选择集评分，高分胜出。基线单独测，即使它更好也不参与候选竞争。", "kit": "https://raw.githubusercontent.com/Prism-Shadow/penguin-harness-rsi-platform/v0.2.0/plugins/ape-rsi-toolkit/skills/ape-rsi-toolkit/SKILL.md", "extra": false, "name": "Automatic Prompt Engineer (APE)", "url": "https://arxiv.org/abs/2211.01910", "type": "paper", "year": 2022, "stage": "component-optimization", "english": "Treats instructions as programs: an LLM generates an instruction pool, a chosen score function evaluates candidates, and search selects instructions to steer a downstream model. A component-level precursor to broader harness search."}, {"id": "opro", "summary": "把旧指令和它们的得分排成一张表，让模型从中猜测什么写法更好。每试完一句，就多一条可供下一次参考的记录。", "n": 48, "group": 1, "abbr": "OPRO", "input": "旧指令与得分", "edit": "读历史再提新句", "pick": "保留训练最高分", "example": "看到「核对收支」得分低，尝试「分别汇总入账和退款」。每次实测后把指令和分数一起放回提示。", "risk": "分数指方向，却很难解释漏算发生在哪里。反复挑最优会放大运气。", "result": "GSM8K 零样本，PaLM 2-L 评分，表 1 中人工逐步思考指令 71.8%，PaLM 2-L-IT 搜到的最佳指令 80.2%。", "adapt": "论文也做数值与路线优化。工具包仅改一条指令，按分数排列历史，可加入授权示例。训练分相同保留最早版本。", "kit": "https://raw.githubusercontent.com/Prism-Shadow/penguin-harness-rsi-platform/v0.2.0/plugins/opro-rsi-toolkit/skills/opro-rsi-toolkit/SKILL.md", "extra": false, "name": "Optimization by PROmpting (OPRO)", "url": "https://arxiv.org/abs/2309.03409", "type": "paper", "year": 2023, "stage": "component-optimization", "english": "An LLM proposes solutions after reading previous candidates and their scores, then evaluated proposals become context for the next round. Prompt optimization is a principal application of this black-box search pattern."}, {"id": "ace", "summary": "执行者先做题，反思者找出有用或有害的做法，整理者再逐条更新一本手册。每次只改相关条目，可以少丢掉以往有效的细节。", "n": 11, "group": 2, "abbr": "ACE", "input": "手册、执行过程与反馈", "edit": "反思后增补条目", "pick": "冻结最终手册", "example": "保留原有币种规则，单独补一条「出现退款表时核对订单号」。局部编辑能保住无关细节。", "risk": "错误条目可累积，规则也会冲突。手册变长还要多读。", "result": "AppWorld 表 1，DeepSeek-V3.1 离线适应，ReAct 综合均值 42.4，有标签 ACE 59.4，无标签 ACE 57.2。", "adapt": "论文有在线与离线两种。工具包在训练集逐题执行、反思、整理条目，测试时手册固定。", "kit": "https://raw.githubusercontent.com/Prism-Shadow/penguin-harness-rsi-platform/v0.2.0/plugins/ace-rsi-toolkit/skills/ace-rsi-toolkit/SKILL.md", "extra": false, "name": "Agentic Context Engineering (ACE)", "url": "https://arxiv.org/abs/2510.04618", "type": "paper", "year": 2025, "stage": "trajectory-reflection", "english": "Treats context as an evolving playbook, using generation, reflection, and curation with structured incremental updates. Addresses loss of detailed knowledge through repeated summarization and rewriting."}, {"name": "AWM", "id": "awm", "summary": "把成功案例里的专名换成变量，保留目标和操作步骤。下次遇到相似情形，执行者可以直接沿用。", "url": "https://arxiv.org/abs/2409.07429", "year": 2024, "type": "paper", "n": 74, "group": 2, "abbr": "AWM", "input": "成功轨迹或经验池", "edit": "抽掉具体值，归纳步骤", "pick": "冻结工作流记忆", "example": "保存「按订单号关联两表 → 汇总退款 → 计算净额」这一套顺序，下一家公司只替换列名。", "risk": "成功判错会记住偶然可行的捷径。字段变了也可能误套。", "result": "WebArena，GPT-4 在线设置，表 1 中 AWM 35.5%，BrowserGym 23.5%，仅看无障碍树的 BrowserGym 为 15.0%。表 2 跨模板子集 AWM 33.2%，仅看无障碍树的对照 20.5%。", "adapt": "可对训练流边做边学，或离线归纳已有经验。用自动裁判或满分规则决定哪些记录可以入库，不按整库分数逐轮淘汰。", "kit": "https://raw.githubusercontent.com/Prism-Shadow/penguin-harness-rsi-platform/v0.2.0/plugins/awm-rsi-toolkit/skills/awm-rsi-toolkit/SKILL.md", "extra": true, "english": "Extract reusable workflows from past tasks."}, {"name": "SkillOpt", "id": "skillopt", "summary": "从小批次成败记录中找共性，只改技能文档的几处。用固定选择集决定是否写回，把被拒改法记下来。", "url": "https://arxiv.org/abs/2605.23904", "year": 2026, "type": "paper", "n": 75, "group": 3, "abbr": "SkillOpt", "input": "执行得分与被拒补丁", "edit": "限制增删改规模", "pick": "选择集严格提分", "example": "只给「汇总」技能补一条净额检查。若选择集原来漏算的题好了，但其他题等量退步，撤销这次修改。", "risk": "长期反复看同一选择集也会过拟合，筛每个版本都要钱。", "result": "论文摘要中，GPT-5.5 直接对话对比无技能，平均准确率增加 23.5 个百分点。", "adapt": "工具包将学习、选版和最终评估分开。保留被拒补丁，跨轮整理长期经验，输出最佳已接纳技能。", "kit": "https://raw.githubusercontent.com/Prism-Shadow/penguin-harness-rsi-platform/v0.2.0/plugins/skillopt-rsi-toolkit/skills/skillopt-rsi-toolkit/SKILL.md", "extra": true, "english": "Test small skill edits against a fixed selection set."}, {"id": "skilladam", "summary": "把两件事分开管。问题簿决定往哪个方向改，最近各题分差的波动决定一次改多少。改动有时帮忙、有时添乱，就先缩小步幅。", "n": 62, "group": 3, "abbr": "SkillAdam", "input": "逐题分差与问题记录", "edit": "依波动调小或恢复改幅", "pick": "保留最后获准版", "example": "若净额规则救回两题却伤害两题，逐题变化分歧大，下轮就少改几处。问题簿记录哪些修法失败过。", "risk": "小批样本会使波动估计不稳。平均提分也可能掩盖个别严重退步。", "result": "论文表 2，GPT-5.5 短任务中，Spreadsheet 得分 81.1%，对照 SkillOpt 为 80.7%。表 3 长任务另列。", "adapt": "用问题记忆稳定改动方向，用逐题分差波动调节下轮改幅，导出最后获准版本。工具包把原训练与选择分区合并用于学习，与SkillOpt的数据使用不同，Adam只作功能类比。", "kit": "https://raw.githubusercontent.com/Prism-Shadow/penguin-harness-rsi-platform/v0.2.0/plugins/skilladam-rsi-toolkit/skills/skilladam-rsi-toolkit/SKILL.md", "extra": false, "name": "SkillAdam", "url": "https://arxiv.org/abs/2609.08944", "type": "paper", "year": 2026, "stage": "component-optimization", "english": "An Adam-inspired optimizer for discrete skill documents: optimization memory stabilizes correction directions, while a volatility-driven edit budget adjusts revision size. These are functional analogues of optimizer moments rather than gradients through model weights."}, {"name": "OpenSkill", "id": "openskill", "summary": "先从文档与代码中找到可核验的事实，再据此出练习题。用练习表现修订技能，目标任务的答案始终不参与。", "url": "https://arxiv.org/abs/2606.06741", "year": 2026, "type": "paper", "n": 76, "group": 3, "abbr": "OpenSkill", "input": "公开文档与独立核验依据", "edit": "自建练习、试做、修订", "pick": "导出最后有效版", "example": "用公开字段规范构造含部分退款的小账本，用可独立核算的余额检验技能，全程不取目标题答案。", "risk": "若练习和解法共享同一个误解，自测通过也会交错。还需排查检索泄题。", "result": "SkillsBench 表 1，Opus 4.6 通过率 25.5% → 43.6%，GPT-5.2 为 25.0% → 42.1%，均以无技能作对照。", "adapt": "只把虚拟检验用于学习。把练习记录留在训练侧，测试只带技能与读取方式。最后有效版未必是练习最高分版。", "kit": "https://raw.githubusercontent.com/Prism-Shadow/penguin-harness-rsi-platform/v0.2.0/plugins/openskill-rsi-toolkit/skills/openskill-rsi-toolkit/SKILL.md", "extra": true, "english": "Construct practice tasks and check candidate skills."}, {"name": "TRACE", "id": "trace", "summary": "把用过同一技能的轨迹分组，比较做到和没做到的步骤，按技能修订。执行时随对话状态选择技能。", "url": "https://arxiv.org/abs/2608.22793", "year": 2026, "type": "paper", "n": 77, "group": 3, "abbr": "TRACE", "input": "按技能归组的成败轨迹", "edit": "对照行为，分模块修订", "pick": "完整训练后选版", "example": "只比较用过「对账」技能的记录，找到失败者都漏掉的退款步骤。保留其他技能，下次按需调用。", "risk": "没有被调用的技能缺少对照。稳定性提升还可能伴随更慢、更贵的执行。", "result": "CAR-bench 表 1，GPT-5.5 三次全对率 59.9% → 94.5%。另一个模型的隐藏集成本见效果证据一节。", "adapt": "原论文的执行者每轮对话根据当前状态调用技能。工具包用指令选择，正文会留在上下文。训练中途掉分也继续，最后从完成评估的初建库及后续版本中按训练分选版。", "kit": "https://raw.githubusercontent.com/Prism-Shadow/penguin-harness-rsi-platform/v0.2.0/plugins/trace-rsi-toolkit/skills/trace-rsi-toolkit/SKILL.md", "extra": true, "english": "Compare successful and failed traces for each skill."}, {"name": "Default", "id": "default", "summary": "先记录原版得分和文件快照。根据过程证据提出可检验的原因，只改相关位置。评估不完整或平均分未严格超过原版，就恢复快照。", "url": "https://raw.githubusercontent.com/Prism-Shadow/penguin-harness-rsi-platform/v0.2.0/plugins/default-rsi-toolkit/skills/agent-optimization/SKILL.md", "year": 2026, "type": "tool", "n": 73, "group": 5, "abbr": "Default", "input": "公开任务、得分与轨迹", "edit": "存快照，验证一个假设", "pick": "严格提分才替换", "example": "假设漏算源于未打开退款表。只改读取顺序，复测无提升就恢复原状态。", "risk": "单次基线可能恰好低分。拒绝记录和无效尝试也应计入成本。", "result": "平台给出保留规则和示例，未核到可与其他九包同条件比较的效果表。", "adapt": "Penguin 原生流程。工作台提供评估，优化器管理版本。首轮可能以多次均值对单次基线，需检查测量对称性。", "kit": "https://raw.githubusercontent.com/Prism-Shadow/penguin-harness-rsi-platform/v0.2.0/plugins/default-rsi-toolkit/skills/agent-optimization/SKILL.md", "extra": true, "english": "Keep the new version only on a strict score increase."}, {"name": "RRSI", "id": "rrsi", "summary": "主动限制每轮可改的地方，筛掉只适用于某道题的提案，在判断收益时考虑自然波动和运行成本。", "url": "https://arxiv.org/abs/2609.24972", "year": 2026, "type": "paper", "n": 78, "group": 5, "abbr": "RRSI", "input": "历史改动、分数与成本", "edit": "收紧编辑额度，查泄题", "pick": "按噪声与成本取舍", "example": "拒绝把本月退款金额写死的补丁。若两个版本的得分差不超过平常重跑的波动，再看额外读取和推理开销。", "risk": "校准噪声和重测会消耗预算。过早收紧还可能挡住需要联动的修复。", "result": "论文v2表1中，JobBench未参与演化，原版36.0、RRSI40.7。表2策略token从未正则化演化的3.80百万降至2.42百万，仍高于原版1.56百万。", "adapt": "先重复测量校准波动。停滞时探索少用组件，定期试删低收益组件。允许选择只改状态或隔离的源码副本。", "kit": "https://raw.githubusercontent.com/Prism-Shadow/penguin-harness-rsi-platform/v0.2.0/plugins/rrsi-rsi-toolkit/skills/rrsi-rsi-toolkit/SKILL.md", "extra": true, "english": "Consider score variability, novelty and cost when selecting edits."}, {"id": "self-refine", "summary": "同一个模型轮流扮演作者和编辑，写一遍、提意见、再修改。能改善当下的输出，默认不会给下一题留下规则。", "n": 15, "group": 0, "abbr": "Self-Refine", "input": "当前草稿", "edit": "自己批评再改写", "pick": "达到条件后交稿", "example": "对照题意读一遍草稿，发现把毛额当净额，重写数字。", "risk": "自己反复检查可能一直漏掉同一件事。", "result": "论文在七类任务上报告相对同一模型一步生成，任务表现平均约有 20% 的绝对提升，指标依任务而异。", "extra": false, "name": "Self-Refine", "url": "https://arxiv.org/abs/2303.17651", "type": "paper", "year": 2023, "stage": "trajectory-reflection", "english": "Uses the same model to generate, critique, and refine an output at test time without extra training. Included as a precursor feedback pattern: refining one answer is not the same as persistently changing a harness."}, {"id": "reflexion", "summary": "把一次失败变成一句能读懂的教训，下次尝试前再读。模型不用重新训练，靠保留下来的反思调整行为。", "n": 13, "group": 0, "abbr": "Reflexion", "input": "环境或裁判反馈", "edit": "把失败写成反思", "pick": "下次尝试读笔记", "example": "写下「上回只看了收款表」，重试前先读这条教训。", "risk": "重试同一题不能证明换题后有用。", "result": "HumanEval 报告 pass@1 为 91%，论文所列 GPT-4 对照为 80%。反思和试错有额外开销。", "extra": false, "name": "Reflexion", "url": "https://arxiv.org/abs/2303.11366", "type": "paper", "year": 2023, "stage": "trajectory-reflection", "english": "Stores verbal reflections on task feedback in episodic memory to influence later trials. A foundational experience-feedback pattern without model-weight updates, not by itself evidence of optimizer-level RSI."}, {"id": "live-swe-agent", "summary": "遇到现有命令不顺手，就在工作中临时造工具。工具能帮助攻克眼下的障碍，执行任务的主循环保持原样。", "n": 7, "group": 0, "abbr": "Live-SWE-agent", "input": "任务中的即时障碍", "edit": "按需编写可执行工具", "pick": "本次任务调用", "example": "发现两张大表对不上，当场写一个核对脚本辅助本次工作。", "risk": "新工具要经过执行检查，跨任务留存需另测。", "result": "论文报告 SWE-bench Verified 解决率 77.4%，SWE-Bench Pro 为 45.8%，两套题难度不同。", "extra": false, "name": "Live-SWE-agent", "url": "https://arxiv.org/abs/2511.13646", "type": "paper", "year": 2025, "stage": "harness-evolution", "english": "Extends a minimal bash-based runtime scaffold by creating and using custom executable tools while solving the issue. Does not modify the agentic loop or establish persistent cross-task evolution."}, {"id": "apo", "summary": "把错例变成对原指令的批评，再沿相反方向改写。同时保留几条好路线，把更多试题分给仍有希望的候选。", "n": 20, "group": 1, "abbr": "APO", "input": "小批量错误样例", "edit": "把批评倒过来改指令", "pick": "保留多条有希望的分支", "example": "批评指出「没有区分金额口径」，就试几种更明确的说法，优先给看好的版本分配验证题。", "risk": "少数错例可能让描述变得过窄。", "result": "论文在文本分类等任务报告初始提示表现最高提升 31%，并非平均增幅。", "extra": false, "name": "Automatic Prompt Optimization (APO)", "url": "https://arxiv.org/abs/2305.03495", "type": "paper", "year": 2023, "stage": "component-optimization", "english": "Forms natural-language critiques of a prompt from training minibatches and edits in the opposite semantic direction. Beam search and bandit selection guide this textual-gradient optimization."}, {"id": "gepa", "summary": "先读执行记录，找出哪句话可能导致错误。按每道题的强项保留多种提示，再试着合并互补的做法。这样能留住均分不高但有独特长处的版本。", "n": 16, "group": 1, "abbr": "GEPA", "input": "执行轨迹与逐题成绩", "edit": "反思改写，组合长处", "pick": "保留各题强者再选", "example": "一条规则擅长部分退款，另一条擅长跨月。先都留下，再尝试组合，避免只看均分淘汰专长。", "risk": "长期维护多个候选增加筛选成本，组合可能相互干扰。", "result": "原文在六项任务上报告相对 GRPO 平均提升 6%。与 ACE 同一实验的结果另见 ACE 表 1。", "extra": false, "name": "GEPA", "url": "https://arxiv.org/abs/2507.19457", "type": "paper", "year": 2025, "stage": "component-optimization", "english": "Reflects on reasoning and tool trajectories to diagnose failures, propose prompt mutations, and combine complementary lessons through Pareto-aware search. The official implementation also supports optimizing textual artifacts beyond prompts."}, {"id": "dspy", "summary": "先规定每一步需要的输入和输出。编译器再根据整体任务分数，自动寻找合适的示例或提示。这里仅讨论固定权重的用法。", "n": 17, "group": 1, "abbr": "DSPy", "input": "模块接口与任务指标", "edit": "编译提示及示例", "pick": "按整条流程的指标选", "example": "把抽取、计算、写作拆成模块，用通过的中间结果做示范，再一起测。", "risk": "框架可接多种优化器，须说清编译配置和是否改权重。", "result": "论文在数学和多跳问答中报告优于标准少样本提示，具体收益取决于管线与模型。", "extra": false, "name": "DSPy", "url": "https://arxiv.org/abs/2310.03714", "type": "paper", "year": 2023, "stage": "component-optimization", "english": "Expresses LM pipelines as declarative modules and compiles their parameters against a metric. Relevant for program and prompt optimization; the broader framework can also incorporate weight fine-tuning."}, {"id": "mipro", "summary": "只有最终分数时，很难知道某一步该怎么改。把各步指令和示例拼成不同组合，小批量试跑，用已测结果预测哪些组合值得多测。", "n": 21, "group": 1, "abbr": "MIPRO", "input": "任务样本与最终分数", "edit": "联合提议指令和示例", "pick": "用小批次估计组合优劣", "example": "抽取模块换列名示例，汇总模块换口径指令。一起搜索，避免分别改好却接不上。", "risk": "小批次近似可能错杀需要罕见组合的候选。", "result": "Llama-3-8B 设置下，七个多阶段程序中五个优于对照优化器。", "extra": false, "name": "MIPRO", "url": "https://arxiv.org/abs/2406.11695", "type": "paper", "year": 2024, "stage": "component-optimization", "english": "Jointly optimizes instructions and few-shot demonstrations across multi-stage LM programs using task-grounded proposals and a minibatch surrogate objective. Addresses credit assignment without module-level labels."}, {"id": "textgrad", "summary": "把每一步看作连接起来的节点。从最终答案的文字批评出发，向前追查相关环节，把修改建议送到生成相应内容的节点。", "n": 22, "group": 1, "abbr": "TextGrad", "input": "最终输出的文字批评", "edit": "沿依赖关系回传意见", "pick": "编辑相关变量后重测", "example": "最终数字错了，沿计算链追到「读表」和「合计」两个环节，分别生成修改建议。", "risk": "文字归因未必正确，需要逐个环节验证。", "result": "原文 GPQA 实验，GPT-4o 零样本准确率由 51% 到 55%。", "extra": false, "name": "TextGrad", "url": "https://arxiv.org/abs/2406.07496", "type": "paper", "year": 2024, "stage": "component-optimization", "english": "Propagates textual feedback through computation graphs to optimize components such as prompts and code. A general compound-system optimization abstraction; not every application is an autonomous agent."}, {"id": "reasoningbank", "summary": "把成功和失败都整理成可迁移的推理经验。新问题来了先检索，再把此次成败写回。还可以多试几条路线来丰富经验。", "n": 12, "group": 2, "abbr": "ReasoningBank", "input": "自判成功与失败的经历", "edit": "抽取推理策略", "pick": "按相似任务检索回写", "example": "同时记住「逐单关联有效」和「只按总金额会误配」，再遇到对账任务按需检索。", "risk": "误判成败或检索到不相干经验会放大错误。", "result": "论文在网页与软件工程任务报告优于存原轨迹或只存成功流程，增加多种尝试后还有收益。", "extra": false, "name": "ReasoningBank", "url": "https://arxiv.org/abs/2509.25140", "type": "paper", "year": 2025, "stage": "trajectory-reflection", "english": "Distills generalizable reasoning strategies from self-judged successful and failed experiences, retrieves them for new tasks, and writes back new lessons. Memory-aware test-time scaling diversifies the experience used for distillation."}, {"id": "evo-harness", "summary": "一项任务只做一次也能留下技能。系统从到处夹杂临时细节的工作记录里提取可复用做法，给以后不同的任务使用。", "n": 65, "group": 2, "abbr": "Evo-Harness", "input": "一次执行的上下文", "edit": "提炼可复用技能", "pick": "连续任务携带技能", "example": "把一次对账中反复找列的过程压缩为「字段匹配」技能，下一份报表直接读它。", "risk": "单次经历很难区分偶然与必需。", "result": "原文覆盖五个基准，考察连续任务中一次经历能否迁移，不能直接换算成独立题测试分。", "extra": false, "name": "Evo-Harness", "url": "https://arxiv.org/abs/2608.15071", "type": "paper", "year": 2026, "stage": "trajectory-reflection", "english": "Compiles noisy, single-shot execution contexts into reusable skill harnesses for a frozen agent across sequential tasks. Studies online harness learning as cross-task knowledge retention rather than repeatedly solving the same episode."}, {"id": "transharness", "summary": "拿同一题的成功和失败两份过程作对照。把有效经验写成“看到什么情况，就做什么检查”，再去其他任务试用。", "n": 64, "group": 2, "abbr": "TransHarness", "input": "同题成功与失败轨迹", "edit": "提炼触发条件和指导", "pick": "跨任务回放再筛语义", "example": "绑定「发现退款字段时，核实是否已冲销」，避免每题都改变汇总方式。", "risk": "触发条件太窄会漏用，太宽会误用。", "result": "论文使用 300 条分布外来源轨迹，在 DeepSWE v1.1 和 Terminal-Bench 2.1 报告较最强基线高 2.4、5.6 个百分点。", "extra": false, "name": "TransHarness", "url": "https://arxiv.org/abs/2611.33757", "type": "paper", "year": 2026, "stage": "harness-evolution", "english": "Derives harness intervention policies from same-task success/failure contrasts, coupling execution-context triggers to diagnostic guidance. Cross-task replay and independent semantic selection aim to retain transferable interventions rather than source-task solutions."}, {"id": "voyager", "summary": "让智能体自己选择下一项可练的目标。每次通过环境反馈和自检完善一段程序，成功后存为下次能调用的技能。", "n": 14, "group": 3, "abbr": "Voyager", "input": "环境状态与自检", "edit": "自动选练习、修技能代码", "pick": "验证后入库再调用", "example": "先学会读单表，再学关联两表。成功的函数存起来，遇到新账本组合调用。", "risk": "依赖能执行、能验收的环境。", "result": "在 Minecraft 中，相比此前强方法，获得的不同物品数为 3.3 倍。这里的月报仅作类比。", "extra": false, "name": "Voyager", "url": "https://arxiv.org/abs/2305.16291", "type": "paper", "year": 2023, "stage": "trajectory-reflection", "english": "Combines an automatic curriculum, an executable skill library, and iterative code improvement from environment feedback and self-verification. Demonstrates skill accumulation in Minecraft rather than a general deployment recipe."}, {"id": "skillsmith", "summary": "文字说明太长时，模型可能读不到真正重要的部分。把可重复执行的细节移到工具里，技能文档只交代什么时候、怎么调用。", "n": 18, "group": 3, "abbr": "SkillSmith", "input": "技能效用和上下文占用", "edit": "把重复步骤迁入工具", "pick": "联合验证接口与技能", "example": "把长篇逐笔匹配说明换成一个可调用函数，同时改短调用说明。", "risk": "工具接口和手册要同步，维护成本会转移到代码。", "result": "五种 Qwen3.5 规模下，对 EvoSkill 的最大增益在 OfficeQA 为 10.2、SealQA 为 9.8 个百分点。", "extra": false, "name": "SkillSmith", "url": "https://arxiv.org/abs/2606.01314", "type": "paper", "year": 2026, "stage": "component-optimization", "english": "Co-evolves skills and tools under context and iteration budgets. Estimates skill effects, moves reusable logic across the skill–tool boundary, and records failed proposals to avoid repeated mistakes."}, {"id": "skillgrad", "summary": "技能包可能同时有说明、示例和脚本。先从成败证据判断哪一层该修，再做局部修改。反复出现的诊断会影响后续判断。", "n": 63, "group": 3, "abbr": "SkillGrad", "input": "失败证据与重复诊断", "edit": "按层修改技能包", "pick": "延续反复出现的修正", "example": "若说明正确而公式错误，只修脚本层，保留对字段含义的解释。", "risk": "根因定位错误会持续向同一错误方向改。", "result": "SpreadsheetBench Verified 与 WikiTableQuestions、两种底模上，相比最强训练型基线平均高 6.7 个百分点。", "extra": false, "name": "SkillGrad", "url": "https://arxiv.org/abs/2605.27760", "type": "paper", "year": 2026, "stage": "component-optimization", "english": "Treats skill packages as structured optimization targets, derives textual correction directions from trajectory-level loss evidence, and applies layer-aware patches. A momentum agent accumulates recurring diagnostic patterns in a persistent memory overlay."}, {"id": "cobra-skills", "summary": "一份技能可以有许多变体。根据任务特点和已知表现，既给强者更多机会，也给信息不足的候选留出测试预算。", "n": 66, "group": 3, "abbr": "COBRA-Skills", "input": "技能变体表现与题目特征", "edit": "选择最值得再测的组合", "pick": "在探索与利用间分配预算", "example": "普通订单已能区分优劣，就把有限测试转向能区分两版技能的跨月退款。", "risk": "早期噪声可能让新版本拿不到足够测试。", "result": "原文报告相对 SkillOpt 优化费用低 55% 至 58%，每个基准用 50 个不同优化样本。", "extra": false, "name": "COBRA-Skills", "url": "https://arxiv.org/abs/2609.11682", "type": "paper", "year": 2026, "stage": "component-optimization", "english": "Uses contextual-bandit prioritization to allocate a limited evaluation budget across a changing skill population. Execution evidence drives new skill variants while the controller balances promising candidates and informative evaluations."}, {"id": "skillplumber", "summary": "把技能拆到每条具体要求，逐项查是否照做。写错和没执行要分开处理。再看下一次执行是否验证了上次的判断。", "n": 67, "group": 3, "abbr": "SkillPlumber", "input": "技能指令的执行覆盖", "edit": "区分写错和没照做", "pick": "下次执行验证修订", "example": "若技能已写「扣退款」却没有打开退款表，就先查调用和遵循情况。", "risk": "看到指令被引用，仍需检查是否真的执行正确。", "result": "论文在三个基准和三个执行器上报告解决率在 64.7% 至 70.5% 之间。移除覆盖信息会损害故障恢复。", "extra": false, "name": "SkillPlumber", "url": "https://arxiv.org/abs/2611.25429", "type": "paper", "year": 2026, "stage": "component-optimization", "english": "Uses instruction-level coverage to distinguish incorrect skill instructions from instructions an agent did not follow. A persistent root-cause agent checks revisions against subsequent runs, while a maintainer consolidates cross-task findings into a shared strategy library."}, {"id": "agentoptimizer", "summary": "把可调用的函数当成可调整的零件。读过去的经历来决定增删改哪些函数，效果变差就回退，继续试也没收益就停。", "n": 51, "group": 3, "abbr": "AgentOptimizer", "input": "离线任务经历", "edit": "增删或改写可调用函数", "pick": "回退和提前停止", "example": "给执行者增加一个退款匹配函数，若在其他报表上反而出错则退回。", "risk": "工具权限、函数签名与下游依赖都要检查。", "result": "作者报告多个下游任务改善，讨论学习曲线和跨域迁移。没有统一面向本项目的效应量。", "extra": false, "name": "AgentOptimizer", "url": "https://arxiv.org/abs/2402.11359", "type": "paper", "year": 2024, "stage": "component-optimization", "english": "Treats an agent's callable functions as learnable parameters and uses an LLM to update them from offline task experience. Rollback and early stopping guide function optimization without modifying model weights."}, {"id": "adas", "summary": "让一个负责设计的智能体阅读过去的方案和成绩，然后用代码搭建新的智能体。新设计跑完也加入档案，供下一次参考。", "n": 9, "group": 4, "abbr": "ADAS", "input": "历史设计档案", "edit": "用代码提出新智能体", "pick": "执行评估后入档", "example": "一版让同一人计账复核，另一版分成计算员与审计员。把设计和成绩一起存档。", "risk": "扩大搜索空间也会扩大实现与测试费用。", "result": "作者报告发现的部分设计能跨领域和模型迁移，取决于具体搜索空间。", "extra": false, "name": "Automated Design of Agentic Systems (ADAS)", "url": "https://arxiv.org/abs/2408.08435", "type": "paper", "year": 2024, "stage": "automated-search", "english": "Meta Agent Search programs new agent designs using an archive of previous discoveries. The search space includes prompts, tool use, workflows, and their code-level combinations."}, {"id": "aflow", "summary": "把工作流写成程序，像树枝一样从旧流程长出新版本。每次测试的分数沿树往回传，帮助选择下一条值得深入的分支。", "n": 10, "group": 4, "abbr": "AFlow", "input": "各条工作流的得分", "edit": "沿树搜索修改流程代码", "pick": "回传成绩再选分支", "example": "先试「直接汇总」和「先关联后汇总」，再从值得探索的分支加复核步骤。", "risk": "搜索树的每次扩展都要执行，短预算可能偏向浅层解。", "result": "原文在六个数据集上报告较强基线平均提升 5.7%，推理成本与搜索成本要分开。", "extra": false, "name": "AFlow", "url": "https://arxiv.org/abs/2410.10762", "type": "paper", "year": 2024, "stage": "automated-search", "english": "Treats workflow optimization as search over code-represented LLM workflows. Monte Carlo tree search combines code edits, tree-structured experience, and execution feedback."}, {"id": "gptswarm", "summary": "把多人协作画成一张图。节点是每个角色要做的事，连线决定谁给谁传消息。两者都能根据任务表现调整。", "n": 50, "group": 4, "abbr": "GPTSwarm", "input": "协作图和任务表现", "edit": "改节点提示或信息连线", "pick": "按系统输出评估图", "example": "让复核员直接看到原始退款表，避免只能检查计算员给出的摘要。", "risk": "更多连线会增加上下文，还可能让错误传播。", "result": "论文实验证明可以优化节点与连接，具体收益受任务和图结构影响。", "extra": false, "name": "GPTSwarm", "url": "https://arxiv.org/abs/2402.16823", "type": "paper", "year": 2024, "stage": "automated-search", "english": "Represents agents and their collaboration as composable computation graphs. Node optimization revises prompts, while edge optimization changes information flow and orchestration structure."}, {"id": "meta-harness", "summary": "在执行系统外再放一个负责改代码的智能体。把旧版代码、得分和执行记录放进文件系统，它按需要查阅，再提交新版本。", "n": 1, "group": 5, "abbr": "Meta-Harness", "input": "可检索的旧代码、分数和过程", "edit": "外层智能体搜索代码", "pick": "实测后写回档案", "example": "按需翻看哪些读取器曾漏表，改写读表模块，再把新结果存入档案。", "risk": "历史文件可夹带题目特例，检索范围要隔离。", "result": "在线文本分类相对上下文管理对照高 7.7 分，检索数学在五个留出模型上平均高 4.7 分。", "extra": false, "name": "Meta-Harness", "url": "https://arxiv.org/abs/2603.28052", "type": "paper", "year": 2026, "stage": "harness-evolution", "english": "An outer-loop agent searches executable harness code by selectively retrieving prior candidates, scores, and execution traces from a filesystem. Linked artifact contains optimized Terminal-Bench harnesses, not necessarily complete optimizer."}, {"id": "ahe", "summary": "把执行系统拆成可单独撤回的文件。改动前先写下预期变化，改动后对照分层记录检查预测是否应验，减少盲目试错。", "n": 2, "group": 5, "abbr": "AHE", "input": "分层轨迹和组件记录", "edit": "改前先预测，按文件编辑", "pick": "核对预测再保留或撤回", "example": "先预测错误来自读表工具只取首张表。仅改工具，检查第二张表的读取是否随之恢复。", "risk": "若只看总分，很难区分各组件的贡献。", "result": "Terminal-Bench 2 十轮后 pass@1 从 69.7% 到 77.0%。作者消融把主要收益定位到工具、中间件和长期记忆。", "extra": false, "name": "Agentic Harness Engineering (AHE)", "url": "https://arxiv.org/abs/2604.25850", "type": "paper", "year": 2026, "stage": "harness-evolution", "english": "Organizes harness evolution around component, experience, and decision observability. File-level components make edits reversible; layered trajectory evidence and explicit predictions make edit outcomes inspectable."}, {"id": "adaptive-auto-harness", "summary": "保留一间存放历史材料的工作区，另外打包实际要用的版本。环境变化时重新整理旧经验，避免越积越多却过时。", "n": 3, "group": 5, "abbr": "Adaptive Auto-Harness", "input": "随时间变化的任务流", "edit": "分离演化工作区和部署版", "pick": "按后续任务检查可用性", "example": "保留旧报表失败案例，但只部署适用本季度字段的新规则。", "risk": "分布改变后，保留更多经验也可能更差。", "result": "预测市场任务，全套系统准确率 80.9%，无演化 22.2%，跟随市场的对照 72.0%。对照选择显著影响解读。", "extra": false, "name": "Adaptive Auto-Harness", "url": "https://arxiv.org/abs/2606.01770", "type": "paper", "year": 2026, "stage": "harness-evolution", "english": "Separates persistent evolution workspaces from deployable harnesses and compares evolution procedures on recorded task streams. Examines why accumulating artifacts alone does not guarantee gains under distribution shift."}, {"id": "rho", "summary": "从历史任务里挑出有难度且各不相同的例子重做。没有外部打分时，用自检、不同尝试是否一致、成对偏好来判断哪版更可靠。", "n": 4, "group": 5, "abbr": "RHO", "input": "有难度且多样的旧任务", "edit": "重做后自验、成对比较", "pick": "按自身偏好选改动", "example": "没有核准数字时，换两种对账路径重算，比较哪些结果能自洽。", "risk": "两种算法可能一起漏表，一致不等于正确。", "result": "作者报告 SWE-Bench Pro 通过率单轮 59% → 78%。改进阶段没有外部打分，最终评测另做。", "extra": false, "name": "Retrospective Harness Optimization (RHO)", "url": "https://arxiv.org/abs/2606.05922", "type": "paper", "year": 2026, "stage": "harness-evolution", "english": "Selects challenging and diverse tasks from past trajectories, re-solves them, and uses self-validation, self-consistency, and pairwise self-preference to choose harness updates without external grading during optimization."}, {"id": "tthe", "summary": "在没有答案的测试题上让多套程序竞争。裁判根据运行记录和间接信号挑选，好的程序进入下一批，测试期间一直在变。", "n": 5, "group": 5, "abbr": "TTHE", "input": "无标签测试批次的执行迹象", "edit": "并行试多套控制程序", "pick": "凭代理信号带入下批", "example": "用「是否读到所有表、能否对平」给多个流程排序，让表现好的流程参与下一批。", "risk": "代理目标可能被取巧，结果还依赖测试题顺序。", "result": "作者在六类执行型基准上报告较固定 ReAct 流程改善，测试期持续更新，不能与冻结版本混报。", "extra": false, "name": "Test-Time Harness Evolution (TTHE)", "url": "https://arxiv.org/abs/2607.08124", "type": "paper", "year": 2026, "stage": "harness-evolution", "english": "Evolves executable harness populations on unlabeled test batches. A judge selects candidates from traces and execution-derived proxies, and the selected harness carries into the next batch; proxy reliability remains a central limitation."}, {"id": "continual-harness", "summary": "在不能重来的长任务中，一边行动一边调整提示、分工、技能和记忆。论文还研究了同时训练模型的另一条路线。", "n": 35, "group": 5, "abbr": "Continual Harness", "input": "长任务持续产生的历史", "edit": "行动与在线修改交替", "pick": "同一环境接着做", "example": "结算不能重启，处理一批时发现缺项，就让后续批次用新的核对规则。", "risk": "在线状态难复位，另有更新模型权重的实验要分开。", "result": "在 Pokémon Red 和 Emerald，相对极简基线减少按键消耗，改善幅度依赖执行模型。", "extra": false, "name": "Continual Harness", "url": "https://arxiv.org/abs/2605.09998", "type": "paper", "year": 2026, "stage": "harness-evolution", "english": "A reset-free harness that alternates environment actions with online refinement of its prompt, sub-agents, skills, and memory from past trajectories. The paper also studies a separate model co-learning loop; that weight-update experiment is distinct from harness-only adaptation."}, {"id": "autoharness", "summary": "用环境返回的错误反复改写检查程序，让不合法的动作在执行前被发现。进一步还可以把整套决策写进代码。", "n": 44, "group": 5, "abbr": "AutoHarness", "input": "游戏动作与环境反馈", "edit": "合成合法性检查代码", "pick": "按后续合法率或回报检验", "example": "计算前用代码检查退款订单号是否存在，异常项不直接计入已核对数据。", "risk": "把整个策略写成程序后，已改变系统分工。", "result": "论文另在 16 个单人游戏中观察到完整代码策略平均奖励超过两个大模型对照，不能归功于约束检查本身。", "extra": false, "name": "AutoHarness", "url": "https://arxiv.org/abs/2603.03329", "type": "paper", "year": 2026, "stage": "harness-evolution", "english": "Synthesizes executable harness code through iterative refinement using game-environment feedback, especially to prevent illegal actions. Also explores synthesizing an entire policy in code, distinguishing runtime scaffolding from a complete code policy."}, {"id": "self-harness", "summary": "让执行模型从自己的失败里找薄弱环节，各试几处小改动，再检查原本成功的任务。这样可以针对某个模型的具体短板调整。", "n": 45, "group": 5, "abbr": "Self-Harness", "input": "模型自己的薄弱轨迹", "edit": "提出多种最小改动", "pick": "回归验证后保留", "example": "若同一模型总是遗漏附件，只改文件发现方式，看看原先正确的单表任务会不会退化。", "risk": "针对特定模型的修复换模型未必有用。", "result": "作者报告最终版本在域内和留出任务的通过率均改善，最高相对增幅 132%，并非增加 132 个百分点。", "extra": false, "name": "Self-Harness", "url": "https://arxiv.org/abs/2606.09498", "type": "paper", "year": 2026, "stage": "harness-evolution", "english": "Organizes self-improvement into weakness mining from execution traces, diverse minimal harness proposals, and regression-tested validation. Studies model-specific harness changes without requiring human harness engineers or a stronger external proposer."}, {"id": "harnessevolve", "summary": "用授权的训练答案生成参考步骤，与失败记录逐步对齐。把相似错误归成一组再提改动，同时守住当前和近期批次的表现。", "n": 46, "group": 5, "abbr": "HarnessEvolve", "input": "错误与已知真值引导的参考轨迹", "edit": "对齐差异，聚类后改动", "pick": "守住近期批次再按留出集选版", "example": "用授权教学样例生成参考步骤，找出模型最常跳过的那一步。", "risk": "需要合法的训练真值。没有该条件时不能照搬。", "result": "论文在开放与企业场景报告优于对照，结论限于其监督设置。", "extra": false, "name": "HarnessEvolve", "url": "https://arxiv.org/abs/2609.00829", "type": "paper", "year": 2026, "stage": "harness-evolution", "english": "Aligns failed executions with reference trajectories generated using ground-truth answers, clusters errors, and proposes harness updates through separate execution, evaluation, optimization, and gating modules. Quality and performance gates plus epoch-end held-out validation select updates; this is not label-free evolution."}, {"id": "harnesscompass", "summary": "执行者主动说出哪里难用，配合操作记录确定问题。每个组件先独立优化，再合在一起检查是否互相妨碍。", "n": 54, "group": 5, "abbr": "HarnessCompass", "input": "执行记录与执行者自述", "edit": "分组件试，再整合", "pick": "评估组合与迁移", "example": "计算员抱怨列名歧义，就分别试改工具描述和列名映射，最后再合并。", "risk": "自述可能只是事后解释，两个好改动也可能冲突。", "result": "GPT-5.4 在 SWE-bench Verified 上五轮后 Pass@1 由 54% 到 66%。", "extra": false, "name": "HarnessCompass", "url": "https://arxiv.org/abs/2608.01918", "type": "paper", "year": 2026, "stage": "harness-evolution", "english": "Constrains edits toward task-agnostic changes, supplements trajectories with proactive first-person agent feedback, and optimizes components separately before consolidation. Targets overfitting and interference between harness components."}, {"id": "starharness", "summary": "先按原版如何失败来分层抽题。负责提案的人只看到搜索题，另一批题负责挑版本，最后再拿未见任务检查迁移。", "n": 55, "group": 5, "abbr": "StarHarness", "input": "按基线失败行为分层的任务", "edit": "在可见搜索集提案", "pick": "隐藏选择集筛选后另测", "example": "把「附件未读」「已读未算」分组抽题，防止所有修复只针对一种错法。", "risk": "按失败富集的样本不能直接估计日常收益。", "result": "三个企业环境全基准上较默认版本高 20 至 35 个百分点，留出题另作迁移检查。", "extra": false, "name": "StarHarness", "url": "https://arxiv.org/abs/2608.24804", "type": "paper", "year": 2026, "stage": "harness-evolution", "english": "Evolves enterprise-environment harnesses with fixed model weights and stratifies evolution tasks by baseline failures. Separates proposer-visible search tasks, proposer-hidden selection tasks, and held-out evaluation tasks."}, {"id": "autosaddler", "summary": "每次拿一小批失败深入排查，提出有明确位置的代码补丁。用其他验证题筛选，避免只修好最先看到的例子。", "n": 56, "group": 5, "abbr": "AutoSaddler", "input": "小批次失败轨迹", "edit": "深查根因后打代码补丁", "pick": "按验证集选可保留改动", "example": "追到读取函数截断行数，就修截断逻辑，换不同长度的报表检验。", "risk": "只在触发补丁的那张表上复测容易高估。", "result": "相对原执行系统，GAIA2、SWE-Bench Pro、Terminal-Bench 2.0 分别提升 9.0、9.6、10.0 个百分点。", "extra": false, "name": "AutoSaddler", "url": "https://arxiv.org/abs/2608.23041", "type": "paper", "year": 2026, "stage": "harness-evolution", "english": "Treats harness optimization as offline learning from minibatches of failed executions. Combines trace diagnosis, structured code patches, and validation-based selection to produce durable changes rather than repairing only the motivating trajectory."}, {"id": "ecdysis", "summary": "多收集几起类似故障，再由多个分析者共同判断这是系统缺陷还是某个模型的偶发失误。只有前一类更值得长期修改。", "n": 57, "group": 5, "abbr": "Ecdysis", "input": "反复出现的跨任务故障", "edit": "多人协作分析，共拟改法", "pick": "验证能否跨模型保留", "example": "等多个任务反复漏读附表，再讨论是否应统一改读取器。", "risk": "稀少但损失大的错误可能被频率筛掉。", "result": "作者报告较已有演化方法推理准确率提升 18.56%，并研究跨模型适用性。", "extra": false, "name": "Ecdysis", "url": "https://arxiv.org/abs/2609.11677", "type": "paper", "year": 2026, "stage": "harness-evolution", "english": "Aggregates recurring failures across task instances before proposing persistent harness changes. Collaborative failure analysis refines edit specifications to distinguish systematic harness deficiencies from model-specific mistakes."}, {"id": "active-saddler", "summary": "除了改系统，还要改练习顺序。根据最近解决某类错误的进展，动态决定下一轮继续攻克老问题，还是寻找新问题。", "n": 68, "group": 5, "abbr": "ActiveSaddler", "input": "不同故障的近期学习进度", "edit": "动态决定下一类练习", "pick": "调整练习优先级", "example": "部分退款已稳定，就把训练机会让给跨月冲销，同时抽查旧弱点。", "risk": "高频短期进步会挤掉难学但重要的题。", "result": "相同优化器下对比固定题序，GAIA2 和 Terminal-Bench 2.0 测试 Pass@1 分别高 4.4、7.5 个百分点。", "extra": false, "name": "ActiveSaddler", "url": "https://arxiv.org/abs/2610.00906", "type": "paper", "year": 2026, "stage": "harness-evolution", "english": "Co-evolves the training curriculum with the harness by treating recurring failure patterns as dynamic, non-stationary bandit arms. Uses estimated learning progress to balance revisiting known weaknesses with discovering new scenarios."}, {"id": "darwin-godel-machine", "summary": "每一代都保留多条路线。已有智能体可以修改自己的程序，生成后代并接受基准检验。保留档案使暂时落后的思路仍有机会。", "n": 8, "group": 5, "abbr": "Darwin Gödel Machine", "input": "多代智能体档案与实测分", "edit": "抽取父代，改自身程序", "pick": "评估后留存分支", "example": "保留速度快和准确度高的两个版本，允许从任一条路线继续改。", "risk": "代码生成需隔离。演化历史的最高分受搜索次数影响。", "result": "作者在所选SWE-bench子集上报告20.0% → 50.0%。Polyglot全量独立测试为14.2% → 30.7%，搜索子集成绩另列。基准改进不保证任意任务进步。", "extra": false, "name": "Darwin Gödel Machine", "url": "https://arxiv.org/abs/2505.22954", "type": "paper", "year": 2025, "stage": "automated-search", "english": "Maintains an archive of coding agents, samples earlier agents, and generates self-modified descendants. Empirical benchmark evaluation replaces an assumption that beneficial self-changes can always be proved formally."}, {"id": "sica", "summary": "把智能体自己的源码也交给它修改。跑一轮评测，读自己的记录，改实现，再评测，观察新版本能否持续解决更多问题。", "n": 43, "group": 5, "abbr": "SICA", "input": "基准成绩和自身源码", "edit": "编程智能体修改自己", "pick": "归档并重新评估", "example": "给自己的工作循环加一个澄清字段口径的分支，后续任务沿用。", "risk": "源码和测试必须隔离，防止改到评测条件。", "result": "在 SWE Bench Verified 随机子集上报告 17% → 53%，并非该基准全量结果。", "extra": false, "name": "Self-Improving Coding Agent (SICA)", "url": "https://arxiv.org/abs/2504.15228", "type": "paper", "year": 2025, "stage": "harness-evolution", "english": "A coding agent edits its own implementation rather than only task solutions. Its repository alternates benchmark evaluation, archiving results, self-modification, and reevaluation, making agent source code a persistent optimization target."}, {"id": "harness2", "summary": "内层针对当下任务提出几种改法，用小规模试探比较，再合成新流程。外层回看这些改动，提炼下一次遇到陌生任务时该如何试探。", "n": 0, "group": 6, "abbr": "Harness²", "input": "当前任务的对照试探与历史编辑", "edit": "提出、试探、合成改动", "pick": "提炼下一题的改法", "example": "本题试「先查附表」和「算完再核」两条路线。跨题保存“遇多表先比较读取覆盖”的改进策略。", "risk": "没有在线真值时，探针可能误导。更多试探本身也会带来收益。", "result": "原文单步相较基础版本，WorkBuddy-Bench 最高增加 11.5 分、JobBench 4.5 分、LAB 11.8 个百分点。", "extra": false, "name": "Harness²", "url": "https://arxiv.org/abs/2610.14224", "type": "paper", "year": 2026, "stage": "harness-evolution", "english": "Combines task-level Propose–Probe–Compose edits with a second recursion that turns editing experience into a harness for future tasks. Targets open-world adaptation without ground-truth verifiers for online edits."}, {"id": "verse", "summary": "执行者和优化器都有自己的工作方式。执行者可以换工具，负责提案的优化器也可以修改自己的提示、技能和笔记，再回放失败检查影响。", "n": 6, "group": 6, "abbr": "VERSE", "input": "失败回放和回归记录", "edit": "同时修执行者与优化器", "pick": "分集验证后选版", "example": "修改读表规则，再让负责提案的智能体以后都查漏读记录。", "risk": "两边一起改，必须分别固定其中一边做消融。", "result": "留出 SWE-rebench 和新分布任务准确率为 42.3%、37.7%，相应最强基线为 39.2%、29.3%。", "extra": false, "name": "VERSE", "url": "https://arxiv.org/abs/2610.02616", "type": "paper", "year": 2026, "stage": "harness-evolution", "english": "Lets an optimizer revise both the executor harness and its own prompts, skills, tools, hooks, and notes. Execution-based checks, failure replay, and regression tracking support this optimizer-level self-evolution."}, {"id": "promptbreeder", "summary": "同时养两组提示。一组让模型做题，另一组告诉模型怎样改写第一组。根据做题成绩让两组共同更新。", "n": 19, "group": 6, "abbr": "Promptbreeder", "input": "任务提示种群的成绩", "edit": "连生成改写的提示也变异", "pick": "按适应度繁衍", "example": "既试不同净额指令，也试「优先找遗漏字段」这类指导如何改指令的提示。", "risk": "要跟踪两层谱系，训练集高分容易被反复放大。", "result": "论文在算术与常识任务报告优于逐步思考等提示策略，迁移到复杂执行系统需另测。", "extra": false, "name": "Promptbreeder", "url": "https://arxiv.org/abs/2309.16797", "type": "paper", "year": 2023, "stage": "component-optimization", "english": "Evolves a population of task prompts and the mutation prompts that generate their changes. Fitness is evaluated on a training set, making this a self-referential prompt optimization method rather than a universal agent harness."}, {"id": "stop", "summary": "先写一个能调用模型、改写程序并比较得分的优化程序。再把优化程序自身作为待改的输入，检查它以后能否找到更好的解。", "n": 42, "group": 6, "abbr": "STOP", "input": "程序改写前后的效用", "edit": "让改写程序改自己", "pick": "用效用函数筛版本", "example": "让生成对账脚本的程序尝试新的搜索策略，检查它以后产出的脚本是否更好。", "risk": "效用函数覆盖不全时，改得更会拿分仍可能交付更差。", "result": "作者在 GPT-4 实验中观察到优化器会同时保留多条搜索路线，也会借鉴遗传算法产生变体。模型权重保持不变。", "extra": false, "name": "Self-Taught Optimizer (STOP)", "url": "https://arxiv.org/abs/2310.02304", "type": "paper", "year": 2023, "stage": "harness-evolution", "english": "Starts with a program improver that queries a language model and selects code using a utility function, then applies that improver to itself. An early example of optimizing the scaffold responsible for later improvements while leaving model weights unchanged."}, {"id": "meta-context-engineering", "summary": "上层决定如何整理材料，下层按这个方法把经验变成可读的文件或代码。既更新实际内容，也尝试更好的整理方法。", "n": 47, "group": 6, "abbr": "Meta Context Engineering", "input": "上下文构建历史与训练轨迹", "edit": "上层改技能，下层编材料", "pick": "按任务反馈迭代两层", "example": "先调整「怎么选择证据」，再按该方法给当前报表挑必要字段。", "risk": "构建成本和最终阅读成本要分开记。", "result": "五个领域中相对强上下文方法，作者报告相对增幅 5.6% 至 53.8%，均值 16.9%。", "extra": false, "name": "Meta Context Engineering (MCE)", "url": "https://arxiv.org/abs/2601.21557", "type": "paper", "year": 2026, "stage": "trajectory-reflection", "english": "A bi-level approach that co-evolves context-engineering skills and context artifacts. A meta-agent searches skill histories, executions, and evaluations, while a base agent uses those skills and training rollouts to construct context as files and code."}, {"id": "hyperharness", "summary": "先用训练用户的成绩，学会从历史记录生成个性化的检索与回答程序。把生成方式固定，新用户只需生成一次即可使用。", "n": 69, "group": 6, "abbr": "HyperHarness", "input": "训练用户历史与任务分", "edit": "优化个性化程序生成器", "pick": "冻结后为新人一次生成", "example": "学习从不同团队的历史口径生成读表指南，新团队无需反复打分搜索。", "risk": "罕见用户可能不适配，需按用户隔离历史和测试。", "result": "三个回答模型的九种设置中七种综合分最高，另两种第二。这里优化的是共享生成器。", "extra": false, "name": "HyperHarness", "url": "https://arxiv.org/abs/2611.29062", "type": "paper", "year": 2026, "stage": "trajectory-reflection", "english": "Optimizes a shared history-to-harness generator using training-user task scores, then freezes it to emit personalized retrieval and answer-guidance code for unseen users in one pass. The answering model is unchanged, and deployment avoids per-user task-scored search."}, {"id": "building-effective-agents", "n": 23, "group": 9, "abbr": "Building effective agents", "extra": false, "name": "Building effective agents", "url": "https://www.anthropic.com/engineering/building-effective-agents", "type": "guide", "year": 2024, "stage": "foundations", "summary": "区分预定义工作流与动态决策的工具型 Agent，介绍简单可组合模式，作为增加编排复杂度之前的设计起点。", "english": "Distinguishes predefined workflows from agents that dynamically direct tool use. Introduces simple composable patterns as a starting point before adding orchestration complexity."}, {"id": "writing-tools-for-agents", "n": 24, "group": 9, "abbr": "Writing effective tools for AI agents", "extra": false, "name": "Writing effective tools for AI agents", "url": "https://www.anthropic.com/engineering/writing-tools-for-agents", "type": "guide", "year": 2025, "stage": "foundations", "summary": "介绍评测驱动的工具设计：选择有效工具边界，返回有意义且 Token 高效的上下文，并借助 Agent 实验改进工具描述。", "english": "Describes eval-driven tool design: choose useful tool boundaries, return meaningful and token-efficient context, and improve tool descriptions with agent-assisted experiments."}, {"id": "effective-context-engineering", "summary": "介绍上下文策展、压缩、结构化笔记和子 Agent 上下文隔离，服务于长程任务。这些属于工程实践，不是自动优化器。", "n": 25, "group": 9, "abbr": "Effective context engineering for AI agents", "extra": false, "name": "Effective context engineering for AI agents", "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents", "type": "guide", "year": 2025, "stage": "runtime-efficiency", "english": "Explains context curation, compaction, structured note-taking, and isolated sub-agent contexts for long-running tasks. These are engineering practices, not an automatic optimizer."}, {"id": "long-running-harnesses", "n": 26, "group": 9, "abbr": "Effective harnesses for long-running agents", "extra": false, "name": "Effective harnesses for long-running agents", "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents", "type": "guide", "year": 2025, "stage": "runtime-efficiency", "summary": "以初始化 Agent、增量编程会话、功能清单、进度资产与端到端检查连接多个上下文窗口，重点是 Web 开发实例，并讨论泛化限制。", "english": "Uses an initializer, incremental coding sessions, feature lists, progress artifacts, and end-to-end checks to bridge context windows. Focuses on a web-development example and discusses limits to generalization."}, {"id": "vero", "summary": "为“一个智能体改进另一个智能体”提供评测环境。每一版都有快照，运行受预算约束，还能按步骤检查改动。配套 VeRO-Bench 提供待改的智能体和参考评测流程。", "n": 27, "group": 7, "abbr": "VeRO", "extra": false, "name": "VeRO", "url": "https://arxiv.org/abs/2602.22480", "type": "paper", "year": 2026, "stage": "validation-governance", "english": "An outer harness for agents optimizing other agents: captures versioned snapshots, budget-controlled evaluations, and structured execution traces. VeRO-Bench supplies target agents and reference evaluation procedures."}, {"id": "demystifying-evals", "n": 28, "group": 9, "abbr": "Demystifying evals for AI agents", "extra": false, "name": "Demystifying evals for AI agents", "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents", "type": "guide", "year": 2026, "stage": "validation-governance", "summary": "解释 Agent 评估结构与评测集建设，把开发期检查与回归、生产监测等反馈结合，而非依赖单一分数。", "english": "Explains agent evaluation structure and how to build useful evaluation suites. Connects development-time checks with regressions, production monitoring, and other feedback rather than relying on a single score."}, {"id": "inspect-ai", "n": 29, "group": 8, "abbr": "Inspect AI", "extra": false, "name": "Inspect AI", "url": "https://github.com/UKGovernmentBEIS/inspect_ai", "type": "framework", "year": null, "stage": "validation-governance", "summary": "提供工具使用、多轮对话与模型评分组件的评测框架，可支撑 Harness 改动实验的执行和判分，本身不是演化算法。", "english": "Evaluation framework with components for tool use, multi-turn dialog, and model-graded evaluation. Useful for implementing the execution-and-scoring side of harness-change experiments, not an evolution algorithm itself."}, {"id": "promptfoo", "n": 30, "group": 8, "abbr": "promptfoo", "extra": false, "name": "promptfoo", "url": "https://github.com/promptfoo/promptfoo", "type": "tool", "year": null, "stage": "validation-governance", "summary": "用于自动评估、并排比较、红队测试与 CI 检查的 CLI 和库，可用于提示词或应用改动门禁，但测试本身不自动证明 Harness 改善的因果性。", "english": "CLI and library for automated evaluations, side-by-side comparisons, red teaming, and CI checks. A way to gate prompt or application changes; its tests do not automatically establish causal harness improvement."}, {"id": "langfuse", "n": 31, "group": 8, "abbr": "Langfuse", "extra": false, "name": "Langfuse", "url": "https://github.com/langfuse/langfuse", "type": "tool", "year": null, "stage": "production", "summary": "结合执行追踪、提示词管理、数据集与评估实验，把观测到的 Agent 失败连接到版本化提示词迭代和测试用例，不暗示自主自改进。", "english": "Combines execution tracing, prompt management, datasets, and evaluation experiments. Connects observed agent failures to versioned prompt iterations and test cases without implying autonomous self-improvement."}, {"id": "phoenix", "n": 32, "group": 8, "abbr": "Arize Phoenix", "extra": false, "name": "Arize Phoenix", "url": "https://github.com/Arize-ai/phoenix", "type": "tool", "year": null, "stage": "production", "summary": "提供基于 OpenTelemetry 的追踪、版本化数据集、评估实验与提示词迭代，支持检查轨迹和比较应用改动，而不是 Harness 演化方法。", "english": "Provides OpenTelemetry-based tracing, versioned datasets, evaluation experiments, and prompt iteration. Supports inspecting traces and comparing application changes, rather than serving as a harness evolution method."}, {"id": "penguin-harness", "summary": "集成式 Agent 运行平台，自演化工作台通过优化器与基准评估器改进提示词、技能、工具和 Hook，并保持模型固定。README 描述按分数保留版本。成本和 RSI 表述属于项目自身声明。", "n": 33, "group": 8, "abbr": "PenguinHarness", "extra": false, "name": "PenguinHarness", "url": "https://github.com/Prism-Shadow/penguin-harness", "type": "framework", "year": null, "stage": "harness-evolution", "english": "An integrated agent runtime whose Self-Evolution Workbench pairs an optimizer with benchmark evaluators to revise prompts, skills, tools, and hooks while keeping the model fixed. The README describes retaining higher-scoring versions; its cost and RSI claims are project claims."}, {"id": "harness-evolver", "n": 34, "group": 8, "abbr": "Harness Evolver", "extra": false, "name": "Harness Evolver", "url": "https://github.com/raphaelchristi/harness-evolver", "type": "tool", "year": null, "stage": "harness-evolution", "summary": "Claude Code 插件，在隔离 Git worktree 中提出提示词和 Agent 代码改动，借助 LangSmith 数据集和评测选择候选。文档包含候选档案、约束与回归门禁，以及成本和延迟检查。", "english": "A Claude Code plugin that proposes changes to prompts and agent code in isolated Git worktrees, using LangSmith datasets and evaluations. Its documented loop includes candidate archives, constraint and regression gates, and cost/latency checks."}, {"id": "hermes-agent-self-evolution", "n": 36, "group": 8, "abbr": "Hermes Agent Self-Evolution", "extra": false, "name": "Hermes Agent Self-Evolution", "url": "https://github.com/NousResearch/hermes-agent-self-evolution", "type": "tool", "year": null, "stage": "component-optimization", "summary": "使用 DSPy 与 GEPA，从合成样例或会话历史提出并评估 Hermes 技能文件改动，配合约束检查与 PR 审查。README 仅把技能优化标为已实现，工具描述、系统提示、代码演化与持续运行仍属规划。", "english": "Uses DSPy and GEPA to propose and evaluate changes to Hermes skill files from synthetic examples or session history, with constraint gates and PR review. The README marks skill optimization implemented; tool descriptions, system prompts, code evolution, and continuous operation remain planned."}, {"id": "dsh-auto-evolve", "summary": "DeepSeek Harness 插件，将运行失败信号转成受限资产变更，并在晋级前对比基线与候选的执行回放。文档包含版本账本和回归回滚。默认仅观测，提示词片段只记录而不自动应用。", "n": 37, "group": 8, "abbr": "dsh-auto-evolve", "extra": false, "name": "dsh-auto-evolve", "url": "https://github.com/lispking/dsh-auto-evolve", "type": "tool", "year": null, "stage": "harness-evolution", "english": "A DeepSeek Harness plugin that turns runtime failure signals into bounded asset mutations and compares baseline and candidate replays before promotion. It documents a versioned ledger and regression rollback; observe-only is the default, and prompt sections are recorded without automatic application."}, {"id": "harness-evolve-skill", "summary": "以技能和标准库 CLI 收集轨迹、检测指令漂移、提出改动并在临时 worktree 中评估。文档中的门禁包含 best-of-K 重试对照。仅低风险手册改动可自动应用，其他改动须审查或仅记录发现。", "n": 38, "group": 8, "abbr": "harness-evolve", "extra": false, "name": "harness-evolve", "url": "https://github.com/oyekamal/harness-evolve", "type": "tool", "year": null, "stage": "validation-governance", "english": "A skill and standard-library CLI for collecting traces, detecting instruction drift, proposing edits, and evaluating them in temporary worktrees. Its documented gate compares against best-of-K retries; only low-risk playbook edits auto-apply, with other changes requiring review or remaining findings."}, {"id": "deepseek-harness", "n": 39, "group": 8, "abbr": "DeepSeek Harness", "extra": false, "name": "DeepSeek Harness", "url": "https://github.com/deepseek-ai/deepseek-harness", "type": "framework", "year": null, "stage": "runtime-efficiency", "summary": "基于插件的运行时，模型适配器、工具、会话日志与 Agent 循环均为可替换组件，插件卸载时撤销所注册的效果。可支撑可撤销的 Harness 实验，本身不等于优化算法。", "english": "A plugin-based runtime in which model adapters, tools, session logging, and the agent loop are replaceable components. Scoped registrations unwind when plugins unload, providing a substrate for reversible harness experiments rather than an optimization algorithm by itself."}, {"id": "harbor-self-evolving", "n": 40, "group": 8, "abbr": "Harbor Self-Evolving", "extra": false, "name": "Harbor Self-Evolving", "url": "https://github.com/istarwyh/harbor-self-evolving", "type": "tool", "year": null, "stage": "validation-governance", "summary": "社区维护的 DeepSeek Harness 插件与 Harbor 适配器，管理候选版本、评估器身份、Trial 证据及受控晋级。区分历史会话诊断与候选的新执行，并将普通比较与治理晋级门禁分开。", "english": "A community DeepSeek Harness plugin and Harbor adapter for versioned candidates, evaluator identity, trial evidence, and controlled promotion. It separates historical-session diagnostics from fresh candidate execution and distinguishes ordinary comparisons from governed promotion gates."}, {"id": "evoagentx", "n": 41, "group": 8, "abbr": "EvoAgentX", "extra": false, "name": "EvoAgentX", "url": "https://arxiv.org/abs/2507.03616", "type": "framework", "year": 2025, "stage": "automated-search", "summary": "集成工作流构建、执行、评测与演化优化的实现框架，演化层结合 TextGrad、AFlow 和 MIPRO，迭代提示词、工具配置与工作流拓扑。", "english": "An implementation framework integrating workflow construction, execution, evaluation, and evolutionary optimization. Its evolving layer combines TextGrad, AFlow, and MIPRO to revise prompts, tool configurations, and workflow topology."}, {"id": "rethinking-harness-evaluation", "summary": "当直接多试几次与修改执行系统消耗相同资源时，哪条路更好？在 Terminal-Bench 2.1 上，演化没有超过直接搜索。在长程游戏里，研究者则观察到正收益。", "n": 52, "group": 7, "abbr": "Rethinking the Evaluation of Harness Evolution for Agents", "extra": false, "name": "Rethinking the Evaluation of Harness Evolution for Agents", "url": "https://arxiv.org/abs/2607.12227", "type": "paper", "year": 2026, "stage": "validation-governance", "english": "Reevaluates harness evolution against task-level search under matched feedback and inference budgets and tests held-out generalization. Finds limited benefit in the studied terminal tasks but more promising gains in long-horizon games, making boundary and negative results part of the reading route."}, {"id": "harness-updating-vs-benefit", "summary": "写出好规则和从规则中获益是两件事。研究发现，能力较弱的执行模型有时没调用外部资料，有时调用了也没有照做。可把调用、遵循和交付质量分开测。", "n": 53, "group": 7, "abbr": "Harness Updating Is Not Harness Benefit", "extra": false, "name": "Harness Updating Is Not Harness Benefit", "url": "https://arxiv.org/abs/2605.30621", "type": "paper", "year": 2026, "stage": "validation-governance", "english": "Separates the ability to produce useful harness updates from the ability to benefit from them. Identifies failures to activate or follow external artifacts, motivating explicit loading and adherence checks rather than attributing gains to proposer capability alone."}, {"id": "openai-harness-engineering", "n": 58, "group": 9, "abbr": "Harness engineering: leveraging Codex in an agent-first world", "extra": false, "name": "Harness engineering: leveraging Codex in an agent-first world", "url": "https://openai.com/index/harness-engineering/", "type": "guide", "year": 2026, "stage": "foundations", "summary": "介绍如何让代码仓库、文档、架构约束和反馈闭环可被编程 Agent 理解，并在生成代码与文档不断积累时维护执行环境。", "english": "An engineering account of making a repository, its documentation, architectural constraints, and feedback loops legible to coding agents. Useful for designing the environment around an agent and maintaining it as generated code and documentation accumulate."}, {"id": "weng-harness-self-improvement", "n": 59, "group": 9, "abbr": "Harness Engineering for Self-Improvement", "extra": false, "name": "Harness Engineering for Self-Improvement", "url": "https://lilianweng.github.io/posts/2026-07-04-harness/", "type": "guide", "year": 2026, "stage": "foundations", "summary": "串联工作流自动化、文件系统记忆、子 Agent、上下文工程与演化搜索的研究综述，为 Harness 设计到自改进提供概念地图，并区分相邻的模型权重联合优化路线。", "english": "A research synthesis connecting workflow automation, filesystem memory, sub-agents, context engineering, and evolutionary search. Provides a conceptual map from harness design to self-improvement and distinguishes joint model-weight optimization as an adjacent route."}, {"id": "trace-improvement-loop", "n": 60, "group": 9, "abbr": "The agent improvement loop starts with a trace", "extra": false, "name": "The agent improvement loop starts with a trace", "url": "https://www.langchain.com/blog/traces-start-agent-improvement-loop", "type": "guide", "year": 2026, "stage": "production", "summary": "介绍为轨迹补充评估与人工标注、归并失败模式、提出针对性改动，并把失败转成回归用例，连接生产观测与离线验证，不把追踪本身等同于自主改进。", "english": "Describes enriching traces with evaluations and human annotations, grouping failure patterns, making targeted changes, and converting failures into regression cases. Connects production observation to offline validation without treating tracing alone as autonomous improvement."}, {"id": "evoskill", "summary": "联合修改可复用技能与提示词、在留出数据上评估 Agent 变体，并对接多种编程 Agent 运行时的工具包。每轮构建新的 Agent 程序，而非仅优化单个提示词文件。", "n": 61, "group": 8, "abbr": "EvoSkill", "extra": false, "name": "EvoSkill", "url": "https://github.com/sentient-agi/EvoSkill", "type": "framework", "year": null, "stage": "component-optimization", "english": "A toolkit that jointly mutates reusable skills and prompts, evaluates agent variants on held-out data, and integrates with multiple coding-agent runtimes. Each iteration constructs a new agent program rather than optimizing a single prompt file."}, {"id": "sia", "n": 70, "group": 8, "abbr": "SIA (Self-Improving AI)", "extra": false, "name": "SIA (Self-Improving AI)", "url": "https://github.com/hexo-ai/sia", "type": "framework", "year": null, "stage": "automated-search", "summary": "协调元 Agent、目标 Agent 与反馈 Agent，生成、执行并修订任务特定 Agent。明确结合 Harness 与模型权重更新，作为联合优化的边界案例收录，不能当成固定模型、仅改 Harness 的证据。", "english": "Coordinates meta, target, and feedback agents to generate, execute, and revise task-specific agents. It explicitly combines harness and model-weight updates, providing a boundary case for co-optimization rather than evidence for a fixed-model harness-only method."}, {"id": "dsh-self-evolving", "n": 71, "group": 8, "abbr": "dsh-self-evolving", "extra": false, "name": "dsh-self-evolving", "url": "https://github.com/timwhitez/dsh-self-evolving", "type": "tool", "year": null, "stage": "harness-evolution", "summary": "生成受限 Cordis 插件候选，检查真实 Loader 准入，通过 Harbor 评估并保留可恢复谱系。README 将已展示结果限定为固定回放工程效果，明确未报告 Terminal-Bench 提升或封存晋级。", "english": "Generates bounded Cordis plugin candidates, checks real-loader admission, evaluates through Harbor, and records recoverable lineage. Its README limits the demonstrated result to fixed-replay engineering effects and explicitly reports no Terminal-Bench improvement or sealed promotion."}, {"id": "epic-harness", "summary": "将工作流技能、Hook、持久记忆与会话后演化闭环结合的编程 Agent 插件。README 描述分析失败、生成针对性技能并在后续会话加载。本次来源核对不证明跨任务性能提升。", "n": 72, "group": 8, "abbr": "Epic Harness", "extra": false, "name": "Epic Harness", "url": "https://github.com/epicsagas/epic-harness", "type": "tool", "year": null, "stage": "harness-evolution", "english": "A coding-agent plugin combining workflow skills, hooks, and persistent memory with a post-session evolution loop. The README describes analyzing failures, generating targeted skills, and loading them in later sessions; this source check does not establish cross-task performance gains."}]</script>
+<script>const $=id=>document.getElementById(id)
+const data=JSON.parse($('dataset').textContent)
+for(const row of data) for(const [k,v] of Object.entries(row)) {
+ if(typeof v==='string') row[k]=v.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+}
+const by=n=>data.find(d=>d.n===Number(n))
+const groups=['当前任务','提示与示例','经验与记忆','技能与工具','流程与协作','执行系统','改进方法本身','评测研究','工程实现','指南与综述']
+const how=['只求把这次做对','指令含糊或示例不合适','下回又犯同一种错','专业步骤学不会或用不稳','单步都对，交接时出错','多个任务受相同限制','想让下一轮优化更有效']
+const mapline=['草稿 → 反馈 → 修正','候选 → 评分 → 选句','经历 → 抽取 → 检索','轨迹 → 补丁 → 验证','节点 → 重组 → 试跑','诊断 → 改组件 → 回归','编辑历史 → 改优化策略']
+// algorithm-routes:start
+const deepReports={"self-refine": "algorithms/self-refine.html", "reflexion": "algorithms/reflexion.html", "live-swe-agent": "algorithms/live-swe-agent.html", "ape": "algorithms/ape.html", "opro": "algorithms/opro.html", "apo": "algorithms/apo.html", "gepa": "algorithms/gepa.html", "dspy": "algorithms/dspy.html", "mipro": "algorithms/mipro.html", "textgrad": "algorithms/textgrad.html", "ace": "algorithms/ace.html", "awm": "algorithms/awm.html", "reasoningbank": "algorithms/reasoningbank.html", "evo-harness": "algorithms/evo-harness.html", "transharness": "algorithms/transharness.html", "skillopt": "algorithms/skillopt.html", "skilladam": "algorithms/skilladam.html", "openskill": "algorithms/openskill.html", "trace": "algorithms/trace.html", "voyager": "algorithms/voyager.html", "skillsmith": "algorithms/skillsmith.html", "skillgrad": "algorithms/skillgrad.html", "cobra-skills": "algorithms/cobra-skills.html", "skillplumber": "algorithms/skillplumber.html", "agentoptimizer": "algorithms/agentoptimizer.html", "adas": "algorithms/adas.html", "aflow": "algorithms/aflow.html", "gptswarm": "algorithms/gptswarm.html", "default": "algorithms/default.html", "rrsi": "algorithms/rrsi.html", "meta-harness": "algorithms/meta-harness.html", "ahe": "algorithms/ahe.html", "adaptive-auto-harness": "algorithms/adaptive-auto-harness.html", "rho": "algorithms/rho.html", "tthe": "algorithms/tthe.html", "continual-harness": "algorithms/continual-harness.html", "autoharness": "algorithms/autoharness.html", "self-harness": "algorithms/self-harness.html", "harnessevolve": "algorithms/harnessevolve.html", "harnesscompass": "algorithms/harnesscompass.html", "starharness": "algorithms/starharness.html", "autosaddler": "algorithms/autosaddler.html", "ecdysis": "algorithms/ecdysis.html", "active-saddler": "algorithms/active-saddler.html", "darwin-godel-machine": "algorithms/darwin-godel-machine.html", "sica": "algorithms/sica.html", "harness2": "algorithms/harness2.html", "verse": "algorithms/verse.html", "promptbreeder": "algorithms/promptbreeder.html", "stop": "algorithms/stop.html", "meta-context-engineering": "algorithms/meta-context-engineering.html", "hyperharness": "algorithms/hyperharness.html"}
+const deepSignals={"self-refine": {"priority": "P0", "code": "官方开源"}, "reflexion": {"priority": "P0", "code": "官方开源"}, "live-swe-agent": {"priority": "P1", "code": "官方开源"}, "ape": {"priority": "P0", "code": "官方开源"}, "opro": {"priority": "P0", "code": "官方开源"}, "apo": {"priority": "P0", "code": "框架内实现"}, "gepa": {"priority": "P0", "code": "官方开源"}, "dspy": {"priority": "P0", "code": "官方开源"}, "mipro": {"priority": "P1", "code": "框架内实现"}, "textgrad": {"priority": "P0", "code": "官方开源"}, "ace": {"priority": "P0", "code": "官方开源"}, "awm": {"priority": "P0", "code": "官方开源"}, "reasoningbank": {"priority": "P0", "code": "官方开源"}, "evo-harness": {"priority": "P2", "code": "框架内实现"}, "transharness": {"priority": "P2", "code": "官方开源"}, "skillopt": {"priority": "P0", "code": "官方开源"}, "skilladam": {"priority": "P2", "code": "官方公开代码"}, "openskill": {"priority": "P2", "code": "代码待发布"}, "trace": {"priority": "P2", "code": "官方开源"}, "voyager": {"priority": "P0", "code": "官方开源"}, "skillsmith": {"priority": "P2", "code": "代码未核实"}, "skillgrad": {"priority": "P2", "code": "官方开源"}, "cobra-skills": {"priority": "P2", "code": "官方开源"}, "skillplumber": {"priority": "P2", "code": "代码未核实"}, "agentoptimizer": {"priority": "P1", "code": "框架内实现"}, "adas": {"priority": "P0", "code": "官方开源"}, "aflow": {"priority": "P0", "code": "官方开源"}, "gptswarm": {"priority": "P1", "code": "官方开源"}, "default": {"priority": "P2", "code": "Skill工具包"}, "rrsi": {"priority": "P1", "code": "官方开源"}, "meta-harness": {"priority": "P0", "code": "仅发布产物"}, "ahe": {"priority": "P1", "code": "官方开源"}, "adaptive-auto-harness": {"priority": "P1", "code": "官方公开代码"}, "rho": {"priority": "P2", "code": "官方开源"}, "tthe": {"priority": "P2", "code": "官方开源"}, "continual-harness": {"priority": "P1", "code": "官方开源"}, "autoharness": {"priority": "P1", "code": "代码未核实"}, "self-harness": {"priority": "P1", "code": "官方公开代码"}, "harnessevolve": {"priority": "P2", "code": "代码未核实"}, "harnesscompass": {"priority": "P2", "code": "代码未核实"}, "starharness": {"priority": "P2", "code": "官方开源"}, "autosaddler": {"priority": "P1", "code": "官方开源"}, "ecdysis": {"priority": "P2", "code": "官方公开代码"}, "active-saddler": {"priority": "P2", "code": "框架已公开·分支待核"}, "darwin-godel-machine": {"priority": "P0", "code": "官方开源"}, "sica": {"priority": "P1", "code": "官方开源"}, "harness2": {"priority": "P0", "code": "官方开源"}, "verse": {"priority": "P2", "code": "官方开源"}, "promptbreeder": {"priority": "P0", "code": "代码未核实"}, "stop": {"priority": "P1", "code": "官方开源"}, "meta-context-engineering": {"priority": "P1", "code": "官方开源"}, "hyperharness": {"priority": "P2", "code": "官方公开代码"}}
+const fullread=d=>deepReports[d.id]?'<a class="fullread" href="'+deepReports[d.id]+'">阅读全文 ↗</a><span class="inline-signal">'+deepSignals[d.id].priority+' · '+deepSignals[d.id].code+'</span>':''
+
+function filterReading(){
+ const p=document.getElementById('reading-priority').value,c=document.getElementById('reading-code').value
+ const cards=[...document.querySelectorAll('#reading .deep-grid>a')]
+ let visible=0
+ for(const a of cards){const k=a.dataset.code;const match=c==='all'||(c==='available'&&['official','framework','toolkit'].includes(k))||c===k;a.hidden=!((p==='all'||p===a.dataset.priority)&&match);if(!a.hidden)visible++}
+ document.querySelectorAll('#reading .deep-group').forEach(g=>g.hidden=![...g.querySelectorAll('.deep-grid>a')].some(a=>!a.hidden))
+ document.getElementById('reading-count').textContent=visible+' / 52 篇'
+}
+document.getElementById('reading-priority').addEventListener('change',filterReading)
+document.getElementById('reading-code').addEventListener('change',filterReading)
+document.getElementById('reading-reset').addEventListener('click',()=>{document.getElementById('reading-priority').value='all';document.getElementById('reading-code').value='all';filterReading()})
+// algorithm-routes:end
+const tags=d=>(d.extra?'<sup>补充</sup>':'')+(d.kit?'<sup title="Penguin 工具包">P</sup>':'')
+const types={guide:'指南',paper:'论文',tool:'工具',framework:'框架'}
+const ref=d=> fullread(d)+ (d.id==='default'?'':'<a href="'+d.url+'">'+types[d.type]+'原文 ↗</a>')+(d.kit?' <a href="'+d.kit+'">工具包说明 ↗</a>':'')
+const methods=data.filter(d=>d.group<7)
+const grouped=i=>data.filter(d=>d.group===i)
+$('map').innerHTML=how.map((v,i)=>'<div class="lane"><div><small>0'+(i+1)+'</small><b>'+groups[i]+'</b><p>'+v+'</p></div><div class="mapline">'+mapline[i]+'</div><div class="chips">'+grouped(i).map(d=>'<span class="method-chip"><button data-pick="'+d.n+'" title="放到对比左侧">'+d.abbr+tags(d)+'</button>'+(deepReports[d.id]?'<a href="'+deepReports[d.id]+'" aria-label="阅读 '+d.abbr+' 详解">详解 ↗</a>':'')+'</span>').join('')+'</div></div>').join('')+'<small>P 表示 Penguin 收录的方法。按主要改动位置归组，部分方法也可以改其他组件。</small>'
+const pairs=[
+[48,11,'分数或轨迹','OPRO 把预算花在试指令上，ACE 把过程里的教训留成手册。两者同时改变了反馈和载体。即使 ACE 胜出，也还不能把收益全算给轨迹。'],
+[49,48,'一次或多轮','APE 在生成候选时主要靠范例，OPRO 还能从上一次得分中调整方向。比较时应对齐生成的总条数和评分次数。'],
+[11,74,'规则或步骤','ACE 适合积累条件和例外，AWM 适合复用步骤。若失败原因是工具没权限，两种记忆都无法凭空获得权限。'],
+[75,62,'固定或自适应','SkillOpt 用固定选择集挡住没有提分的补丁。SkillAdam 还会看各题分差是否一致，决定下轮改多少。要单测改幅，应统一选版和问题记忆。'],
+[76,77,'从零或从经验','没有现成轨迹时，OpenSkill 先找可核查的练习依据。已有反复使用技能的成败样本时，TRACE 才能充分利用行为差异。'],
+[73,78,'如何留用','Default 以严格提分为准。RRSI 还估计分数自然波动，权衡成本与新颖性，并尝试删掉低收益改动。'],
+[0,6,'双层改进','Harness² 在当前任务试探改法，再积累改动经验。VERSE 也允许修改优化器自己的工具、提示和记录。要验证第二层，换新任务重做优化。'],
+[10,1,'流程或代码','AFlow 围绕流程树扩展搜索，Meta-Harness 可检索历史并修改更广的代码。编辑边界和每次评估成本会随之变化。']]
+$('presets').innerHTML=pairs.map(([a,b,title],i)=>'<button data-pair="'+i+'" title="'+by(a).abbr+' / '+by(b).abbr+'">'+title+'</button>').join('')
+const opts=how.map((_,i)=>'<optgroup label="'+groups[i]+'">'+grouped(i).map(d=>'<option value="'+d.n+'">'+d.abbr+(d.kit?' · P':'')+'</option>').join('')+'</optgroup>').join('')
+const left=$('left'),right=$('right')
+left.innerHTML=right.innerHTML=opts
+function choose(a,b){
+ left.value=a;right.value=b
+ const ds=[by(a),by(b)]
+ const pair=pairs.findIndex(([x,y])=>[+a,+b].includes(x)&&[+a,+b].includes(y))
+ document.querySelectorAll('[data-pair]').forEach(btn=>btn.setAttribute('aria-pressed',+btn.dataset.pair===pair))
+ const row=(label,fn,cls='')=>'<div class="pairrow '+cls+'">'+ds.map(d=>'<div><small>'+label+'</small>'+fn(d)+'</div>').join('')+'</div>'
+ $('duo').innerHTML=row('输入 → 改动 → 选择',d=>'<div class="flow"><b>'+d.input+'</b><b>'+d.edit+'</b><b>'+d.pick+'</b></div>','flowline')+
+ row('原理与适用边界',d=>d.summary)+row('如果处理这份月报',d=>d.example,'example')+
+ row('需防什么',d=>d.risk)+row('作者报告的效果 · 各自实验',d=>d.result)+
+ (ds.some(d=>d.kit)?row('Penguin 版',d=>d.adapt||'本期的十个工具包中没有该方法。'):'')+
+ row('查证',d=>ref(d),'refs')+'<div class="key"><strong>读图提示</strong>'+(pair<0?'把两列的输入和选版方式对齐，再比较执行成本与留出题得分。若两项同时变化，观察到的差距只能归给整套方案。':pairs[pair][3])+'</div>'
+}
+const requested=new URLSearchParams(location.search).get('method')
+const initial=methods.find(d=>d.id===requested)?.n??48
+choose(initial,initial===11?48:11)
+for(const which of [left,right]){
+ which.addEventListener('change',()=>{
+  if(left.value===right.value){const other=which===left?right:left;other.value=which.value==='48'?'11':'48'}
+  choose(left.value,right.value)
+ })
+}
+const picks=[[49,48,11,74],[75,62,76,77],[73,78]]
+$('kitlist').innerHTML=picks.map((arr,i)=>'<div><h4>'+['指令和记忆','技能与技能库','可改多个组件'][i]+'</h4>'+arr.map(n=>'<button data-pick="'+n+'"><b>'+by(n).abbr+'</b><span>'+by(n).pick+'</span><i>↗</i></button>').join('')+'</div>').join('')
+document.addEventListener('click',ev=>{
+ const p=ev.target.closest('[data-pick]'),q=ev.target.closest('[data-pair]')
+ if(p){
+  let n=+p.dataset.pick
+  const match=pairs.find(a=>a[0]===n||a[1]===n)
+  choose(n,match?match[n===match[0]?1:0]:n===+right.value?left.value:right.value)
+  $('compare').scrollIntoView()
+  left.focus({preventScroll:true})
+ }
+ if(q)choose(...pairs[+q.dataset.pair].slice(0,2))
+})
+function trial(){
+ const x=Number($('lastscore').value)
+ $('lastval').value=x
+ $('endvalue').textContent=x
+ $('winner').textContent=x>91?'第 3 版':'第 2 版'
+}
+$('lastscore').oninput=trial
+trial()
+function cost(){
+ const [n,r,a]=['n','r','a'].map(id=>{const v=$(id).value;$('o'+id).value=v;return Number(v)})
+ $('total').textContent=((r+2)*n*a).toLocaleString('en-US')
+ $('equation').textContent='('+r+' + 2) × '+n+' × '+a
+ $('segments').innerHTML='<i></i>'.repeat(r+2)
+}
+for(const id of ['n','r','a'])$(id).oninput=cost
+cost()
+$('family').innerHTML='<option value="all">全部类别</option><option value="core">全部 52 种方法</option>'+groups.map((g,i)=>'<option value="'+i+'">'+g+'（'+grouped(i).length+'）</option>').join('')
+const library=$('library')
+const sorted=[...data].sort((a,b)=>a.group-b.group)
+library.innerHTML=sorted.map(d=>'<details id="entry-'+d.id+'"><summary><small>'+groups[d.group]+'</small><b>'+d.name+tags(d)+'</b><span>'+types[d.type]+'　'+(d.year||'')+'</span></summary><div class="record"><p>'+d.summary+'</p>'+
+(d.input?'<b>'+d.input+'　→　'+d.edit+'　→　'+d.pick+'</b><p>月报例子　'+d.example+'</p><p>注意　'+d.risk+'</p><p>效果边界　'+d.result+'</p>':'')+
+(d.kit?'<p>工具包　'+d.adapt+'</p>':'')+ref(d)+(d.input?'<button data-pick="'+d.n+'">放入对比 ↗</button>':'')+'</div></details>').join('')
+function selected(){return [...library.querySelectorAll('details:not([hidden])')]}
+function expandState(){
+ const items=selected(),expanded=items.length>0&&items.every(d=>d.open)
+ $('expand').textContent=expanded?'收起全部':'展开全部'
+ $('expand').disabled=!items.length
+ $('expand').setAttribute('aria-expanded',expanded)
+}
+function filter(){
+ const s=$('query').value.toLowerCase().trim().split(/\s+/),f=$('family').value,k=$('source').value
+ sorted.forEach((d,i)=>{
+  const t=Object.values(d).join(' ').toLowerCase()
+  library.children[i].hidden=!(s.every(x=>t.includes(x))&&(f==='all'||(f==='core'&&d.group<7)||f===String(d.group))&&
+    (k==='all'||(k==='awesome'&&!d.extra)||(k==='penguin'&&d.kit)||(k==='both'&&d.kit&&!d.extra)))
+ })
+ const count=selected().length
+ $('count').textContent=count?'显示 '+count+' / 79 条资料':'没有匹配项，试试减少关键字或重置筛选。'
+ expandState()
+}
+$('reset').onclick=()=>{$('query').value='';$('family').value=$('source').value='all';filter()}
+$('query').oninput=$('family').onchange=$('source').onchange=filter
+$('expand').onclick=()=>{const open=$('expand').getAttribute('aria-expanded')==='false';selected().forEach(e=>e.open=open);expandState()}
+library.addEventListener('toggle',expandState,true)
+filter()
+const nav=[...document.querySelectorAll('nav a')]
+function progress(){
+ const m=document.documentElement.scrollHeight-innerHeight
+ $('progress').style.width=(m?scrollY/m*100:0)+'%'
+ const now=nav.findLast(a=>document.querySelector(a.hash).getBoundingClientRect().top<160)
+ nav.forEach(a=>a.classList.toggle('active',a===now))
+}
+addEventListener('scroll',progress,{passive:true})
+new ResizeObserver(progress).observe(document.body)
+$('print').onclick=()=>print()
+let opened=[]
+addEventListener('beforeprint',()=>{opened=selected().filter(d=>!d.open);opened.forEach(d=>d.open=true)})
+addEventListener('afterprint',()=>opened.forEach(d=>d.open=false))
+</script></body></html>

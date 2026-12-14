@@ -38,6 +38,16 @@ Create the GitHub repository under your own account, inspect the staged file lis
 
 由维护者在自己账号下创建 GitHub 仓库，检查暂存文件清单，确认后再提交和推送。本库脚本不自动初始化 Git、提交、推送或创建定时任务。
 
+## Visual guide / 算法图解
+
+The standalone site lives in `guide/`. Edit catalog metadata in `data/entries.json`. Update teaching examples and group assignments in `data/guide/map.json`, article bodies in the five subject JSON files, and dated code and citation records in `influence.json`. The template and assets are under `data/guide/`. Keep numeric keys stable for comparison presets. Review embedded HTML as executable site content. Run the checks above and refresh the screenshot in `docs/guide-preview.png` when the design changes.
+
+独立站点位于 `guide/`。目录元数据由 `data/entries.json` 提供。图解示例和分组维护在 `data/guide/map.json`，五个专题 JSON 保存正文，`influence.json` 保存注明日期的代码与引用快照。模板和样式也在 `data/guide/`。保留预设对比引用的数字编号，审查正文内嵌 HTML，重新构建并执行上述检查。改版后同步更新首页预览图。方法组与目录八分类各自独立。工具包补充材料进入正式目录前仍需单独核验。
+
+After the standalone repository is public, choose GitHub Actions as the Pages source and manually run **Publish visual guide**. The workflow publishes only the checked `guide/` directory. Verify the deployment URL before adding it to the README generator.
+
+独立仓库公开后，在 Pages 设置中选择 GitHub Actions，手动运行 **Publish visual guide**。仅发布通过检查的 `guide/` 目录。验证实际部署地址后再将在线入口写入首页生成器。请勿上传 `.tmp/` 或父目录。
+
 ## First public check / 首次上线检查
 
 1. Open both GitHub-rendered READMEs and verify language switching, jump links, tables, expandable lists, and category navigation. / 检查 GitHub 实际渲染的双语 README、语言切换、锚点、表格、展开区和分类导航。

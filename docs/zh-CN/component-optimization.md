@@ -10,6 +10,8 @@
 
 反思推理与工具轨迹，诊断失败、提出提示词变异，并以帕累托搜索组合互补经验；官方实现还支持提示词之外的文本资产优化。 · [代码](https://github.com/gepa-ai/gepa)
 
+[算法详解](../../guide/algorithms/gepa.html) · [全部图解](algorithms.md)
+
 <details>
 <summary>来源与核对</summary>
 
@@ -24,6 +26,8 @@
 
 把 LM 流水线表达为声明式模块，并针对指标编译其参数；此处关注程序与提示优化，更广泛的框架也包含权重微调。 · [代码](https://github.com/stanfordnlp/dspy)
 
+[算法详解](../../guide/algorithms/dspy.html) · [全部图解](algorithms.md)
+
 <details>
 <summary>来源与核对</summary>
 
@@ -36,6 +40,8 @@
 ## 📄 [SkillSmith](https://arxiv.org/abs/2606.01314) (2026)
 
 在上下文与迭代预算下共同演化技能和工具，估计技能作用，把可复用逻辑在技能与工具之间迁移，并记录失败提案以避免重犯。
+
+[算法详解](../../guide/algorithms/skillsmith.html) · [全部图解](algorithms.md)
 
 <details>
 <summary>来源与核对</summary>
@@ -50,6 +56,8 @@
 
 同时演化任务提示词及负责生成变异的提示词，在训练集上评估适应度，是自指式提示优化而非通用 Agent Harness。
 
+[算法详解](../../guide/algorithms/promptbreeder.html) · [全部图解](algorithms.md)
+
 <details>
 <summary>来源与核对</summary>
 
@@ -62,6 +70,8 @@
 ## 📄 [Automatic Prompt Optimization (APO)](https://arxiv.org/abs/2305.03495) (2023)
 
 从训练小批次形成对提示词的语言批评，沿相反语义方向编辑，并通过束搜索与多臂选择指导文本梯度优化。
+
+[算法详解](../../guide/algorithms/apo.html) · [全部图解](algorithms.md)
 
 <details>
 <summary>来源与核对</summary>
@@ -76,6 +86,8 @@
 
 通过任务相关提案与小批次代理目标，联合优化多阶段 LM 程序的指令和少样本示例，处理缺少模块级标签时的信用分配。
 
+[算法详解](../../guide/algorithms/mipro.html) · [全部图解](algorithms.md)
+
 <details>
 <summary>来源与核对</summary>
 
@@ -88,6 +100,8 @@
 ## 📄 [TextGrad](https://arxiv.org/abs/2406.07496) (2024)
 
 通过计算图传播文本反馈，优化提示词、代码等组件，是复合系统优化抽象，并非所有应用都属于自主 Agent。
+
+[算法详解](../../guide/algorithms/textgrad.html) · [全部图解](algorithms.md)
 
 <details>
 <summary>来源与核对</summary>
@@ -116,6 +130,8 @@
 
 语言模型读取既有候选及其分数后提出新方案，经评估再加入下一轮上下文；提示词优化是这一黑盒搜索模式的主要应用。 · [代码](https://github.com/google-deepmind/opro)
 
+[算法详解](../../guide/algorithms/opro.html) · [全部图解](algorithms.md)
+
 <details>
 <summary>来源与核对</summary>
 
@@ -129,6 +145,8 @@
 
 将指令视为程序：由语言模型生成候选指令池，使用选定评分函数评估，再搜索用于驱动下游模型的指令，是更广泛 Harness 搜索的组件级前驱。
 
+[算法详解](../../guide/algorithms/ape.html) · [全部图解](algorithms.md)
+
 <details>
 <summary>来源与核对</summary>
 
@@ -141,6 +159,8 @@
 ## 📄 [AgentOptimizer](https://arxiv.org/abs/2402.11359) (2024)
 
 将 Agent 可调用函数视为可学习参数，利用语言模型从离线任务经验更新函数，并通过回滚与早停指导优化，不修改模型权重。
+
+[算法详解](../../guide/algorithms/agentoptimizer.html) · [全部图解](algorithms.md)
 
 <details>
 <summary>来源与核对</summary>
@@ -168,6 +188,8 @@
 
 面向离散技能文档的 Adam 启发式优化器：用优化记忆稳定修正方向，以波动驱动的编辑预算调整修改幅度，是对优化器矩的功能类比，不是对模型权重求梯度。
 
+[算法详解](../../guide/algorithms/skilladam.html) · [全部图解](algorithms.md)
+
 <details>
 <summary>来源与核对</summary>
 
@@ -180,6 +202,8 @@
 ## 📄 [SkillGrad](https://arxiv.org/abs/2605.27760) (2026)
 
 将技能包作为结构化优化对象，从轨迹级损失证据提炼文本修正方向，再应用分层补丁；动量 Agent 将重复诊断模式累积到持久记忆层。
+
+[算法详解](../../guide/algorithms/skillgrad.html) · [全部图解](algorithms.md)
 
 <details>
 <summary>来源与核对</summary>
@@ -194,6 +218,8 @@
 
 通过上下文多臂选择，在变化的技能种群间分配有限评估预算；利用执行证据生成变体，在有潜力的候选与信息量较高的评估之间权衡。
 
+[算法详解](../../guide/algorithms/cobra-skills.html) · [全部图解](algorithms.md)
+
 <details>
 <summary>来源与核对</summary>
 
@@ -206,6 +232,8 @@
 ## 📄 [SkillPlumber](https://arxiv.org/abs/2611.25429) (2026)
 
 利用指令级覆盖区分技能指令错误与 Agent 未遵循指令，由持久根因分析 Agent 对照后续执行检查修订，再由维护者将跨任务发现提炼为共享策略库。
+
+[算法详解](../../guide/algorithms/skillplumber.html) · [全部图解](algorithms.md)
 
 <details>
 <summary>来源与核对</summary>

@@ -4,21 +4,44 @@
 
 # Awesome Harness Evolution
 
-**Papers, tools, and practices for optimizing the systems around AI agents.**
+**A curated collection and visual guide to AI agent harness evolution and recursive self-improvement.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
+[Visual guide](docs/en/algorithms.md)
+
 [Map](#map) · [Featured](#featured) · [Compare](#compare) · [Browse](#browse)
 
 </div>
 
-**Harness evolution** changes the system around a model—not only its answer: prompts, tools, skills, memory, workflow code, and runtime policy.
+**Harness evolution** changes the instructions, tools, skills, memory, workflows and runtime policies around a model.
 
 `Observe → Diagnose → Propose → Evaluate → Retain / Roll back`
 
 Explore automatic search and recursive improvement alongside the engineering and evaluation practices that make changes testable. [Scope, reading routes & RSI](docs/en/curation.md)
+
+[![Interactive guide preview](docs/guide-preview.png)](docs/en/algorithms.md)
+
+## One missed refund, four ways to improve
+
+An agent reports 160 in receipts and overlooks a refund of 20. The correct net amount is **140**. What should change before next month?
+
+| Scope | Possible intervention | Related methods |
+| --- | --- | --- |
+| Answer | Correct this report. | Self-Refine |
+| Memory | Save a rule to reconcile both ledgers. | ACE · AWM |
+| Workflow | Check for both inputs before calculating. | AFlow · AHE |
+| Optimizer | Use the read history to distinguish a missing input from an arithmetic error before proposing edits. | Harness² · VERSE |
+
+**What does feedback tell us?** A score of 60 helps compare versions. A report with identical gross and net amounts suggests a missed deduction. A complete trace can show that the agent never opened the refunds file. With incomplete logs, that remains unknown.
+
+This fictional example illustrates four scopes. Evidence for recursive self-improvement requires testing whether the system becomes better at improving itself on future tasks.
+
+**[Explore 52 methods](docs/en/algorithms.md)** · [Interactive guide in Chinese](guide/index.html) · [Evaluation](docs/en/validation-governance.md)
+
+Download the repository and open `guide/index.html` to compare two methods or estimate the cost of training. GitHub shows the HTML source.
 
 <a id="map"></a>
 ## Reader map

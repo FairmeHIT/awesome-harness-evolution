@@ -1,0 +1,2217 @@
+{
+  "checked": "2026-12-13",
+  "policy": {
+    "P0": "引用数≥500或方法专属仓库stars≥2000",
+    "P1": "未达P0，引用数≥50或方法专属仓库stars≥200",
+    "P2": "其余专项、新近或数据不足的方法",
+    "counts": "OpenAlex匹配DOI或arXiv来源记录优先，未匹配时用Semantic Scholar，不跨记录累加。共享框架仓库stars不参与该方法门槛。未知保留null。"
+  },
+  "items": [
+    {
+      "id": "ape",
+      "title": "Automatic Prompt Engineer (APE)",
+      "arxiv": "2211.01910",
+      "checked": "2026-12-13",
+      "repo": "keirp/automatic_prompt_engineer",
+      "stars": 1367,
+      "citations": null,
+      "github": {
+        "api": "https://api.github.com/repos/keirp/automatic_prompt_engineer",
+        "status": "ok",
+        "url": "https://github.com/keirp/automatic_prompt_engineer"
+      },
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2211.01910?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2211.01910",
+        "status": "ok",
+        "id": "https://openalex.org/W4308244910",
+        "title": "Large Language Models Are Human-Level Prompt Engineers",
+        "cited_by_count": 2210,
+        "publication_date": "2023-05-01"
+      },
+      "citationCount": 2210,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W4308244910",
+      "repoScope": "method-repository",
+      "priority": "P0",
+      "priorityReason": "引用 2,210（OpenAlex），方法仓库 1,367 stars，按公开门槛列为P0",
+      "code": {
+        "url": "https://github.com/keirp/automatic_prompt_engineer",
+        "repo": "keirp/automatic_prompt_engineer",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "MIT",
+        "status": 200,
+        "note": "官方关联仓库，已核公开身份，未安装或独立复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方开源"
+      }
+    },
+    {
+      "id": "opro",
+      "title": "Optimization by PROmpting (OPRO)",
+      "arxiv": "2309.03409",
+      "checked": "2026-12-13",
+      "repo": "google-deepmind/opro",
+      "stars": 794,
+      "citations": null,
+      "github": {
+        "api": "https://api.github.com/repos/google-deepmind/opro",
+        "status": "ok",
+        "url": "https://github.com/google-deepmind/opro"
+      },
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2309.03409?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2309.03409",
+        "status": "ok",
+        "id": "https://openalex.org/W4386554921",
+        "title": "Large Language Models as Optimizers",
+        "cited_by_count": 2209,
+        "publication_date": "2024-05-31"
+      },
+      "citationCount": 2209,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W4386554921",
+      "repoScope": "method-repository",
+      "priority": "P0",
+      "priorityReason": "引用 2,209（OpenAlex），方法仓库 794 stars，按公开门槛列为P0",
+      "code": {
+        "url": "https://github.com/google-deepmind/opro",
+        "repo": "google-deepmind/opro",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "Apache-2.0",
+        "status": 200,
+        "note": "官方关联仓库，已核公开身份，未安装或独立复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方开源"
+      }
+    },
+    {
+      "id": "ace",
+      "title": "Agentic Context Engineering (ACE)",
+      "arxiv": "2510.04618",
+      "checked": "2026-12-13",
+      "repo": "ace-agent/ace",
+      "stars": 1507,
+      "citations": null,
+      "github": {
+        "api": "https://api.github.com/repos/ace-agent/ace",
+        "status": "ok",
+        "url": "https://github.com/ace-agent/ace"
+      },
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2510.04618?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2510.04618",
+        "status": "ok",
+        "id": "https://openalex.org/W4414971614",
+        "title": "Agentic Context Engineering: Evolving Contexts for Self-Improving Language Models",
+        "cited_by_count": 749,
+        "publication_date": "2026-04-20"
+      },
+      "citationCount": 749,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W4414971614",
+      "repoScope": "method-repository",
+      "priority": "P0",
+      "priorityReason": "引用 749（OpenAlex），方法仓库 1,507 stars，按公开门槛列为P0",
+      "code": {
+        "url": "https://github.com/ace-agent/ace",
+        "repo": "ace-agent/ace",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "Apache-2.0",
+        "status": 200,
+        "note": "官方关联仓库，已核公开身份，未安装或独立复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方开源"
+      }
+    },
+    {
+      "id": "awm",
+      "title": "AWM",
+      "arxiv": "2409.07429",
+      "checked": "2026-12-13",
+      "repo": "zorazrw/agent-workflow-memory",
+      "stars": 491,
+      "citations": null,
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2409.07429?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2409.07429",
+        "status": "ok",
+        "id": "https://openalex.org/W4403622204",
+        "title": "Agent Workflow Memory",
+        "cited_by_count": 626,
+        "publication_date": "2025-10-06"
+      },
+      "citationCount": 626,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W4403622204",
+      "repoScope": "method-repository",
+      "priority": "P0",
+      "priorityReason": "引用 626（OpenAlex），方法仓库 491 stars，按公开门槛列为P0",
+      "code": {
+        "url": "https://github.com/zorazrw/agent-workflow-memory",
+        "repo": "zorazrw/agent-workflow-memory",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "Apache-2.0",
+        "status": 200,
+        "note": "官方关联仓库，已核公开身份，未安装或独立复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方开源"
+      },
+      "github": {
+        "api": "https://api.github.com/repos/zorazrw/agent-workflow-memory",
+        "status": "ok",
+        "url": "https://github.com/zorazrw/agent-workflow-memory"
+      }
+    },
+    {
+      "id": "skillopt",
+      "title": "SkillOpt",
+      "arxiv": "2605.23904",
+      "checked": "2026-12-13",
+      "repo": "microsoft/SkillOpt",
+      "stars": 19888,
+      "citations": null,
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2605.23904?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2605.23904",
+        "status": "ok",
+        "id": "https://openalex.org/W7162340582",
+        "title": "SkillOpt: Executive Strategy for Self-Evolving Agent Skills",
+        "cited_by_count": 322,
+        "publication_date": "2026-05-22"
+      },
+      "citationCount": 322,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W7162340582",
+      "repoScope": "method-repository",
+      "priority": "P0",
+      "priorityReason": "引用 322（OpenAlex），方法仓库 19,888 stars，按公开门槛列为P0",
+      "code": {
+        "url": "https://github.com/microsoft/SkillOpt",
+        "repo": "microsoft/SkillOpt",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "MIT",
+        "status": 200,
+        "note": "官方关联仓库，已核公开身份，未安装或独立复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方开源"
+      },
+      "github": {
+        "api": "https://api.github.com/repos/microsoft/SkillOpt",
+        "status": "ok",
+        "url": "https://github.com/microsoft/SkillOpt"
+      }
+    },
+    {
+      "id": "skilladam",
+      "title": "SkillAdam",
+      "arxiv": "2609.08944",
+      "checked": "2026-12-13",
+      "repo": "ruc-datalab/SkillAdam",
+      "stars": 116,
+      "citations": null,
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2609.08944?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2609.08944",
+        "status": "ok",
+        "id": "https://openalex.org/W7211998686",
+        "title": "SkillAdam: Stable and Efficient Skill Evolution for Agents",
+        "cited_by_count": 9,
+        "publication_date": "2026-09-08"
+      },
+      "citationCount": 9,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W7211998686",
+      "repoScope": "method-repository",
+      "priority": "P2",
+      "priorityReason": "引用 9（OpenAlex），方法仓库 116 stars，按公开门槛列为P2",
+      "code": {
+        "url": "https://github.com/ruc-datalab/SkillAdam",
+        "repo": "ruc-datalab/SkillAdam",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "NOASSERTION",
+        "status": 200,
+        "note": "官方关联仓库，已核公开身份，未安装或独立复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方公开代码"
+      },
+      "github": {
+        "api": "https://api.github.com/repos/ruc-datalab/SkillAdam",
+        "status": "ok",
+        "url": "https://github.com/ruc-datalab/SkillAdam"
+      }
+    },
+    {
+      "id": "openskill",
+      "title": "OpenSkill",
+      "arxiv": "2606.06741",
+      "checked": "2026-12-13",
+      "repo": "OpenLAIR/OpenSkill",
+      "stars": 103,
+      "citations": null,
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2606.06741?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "status": "ok",
+        "api": "https://api.openalex.org/works/W7163920704",
+        "id": "https://openalex.org/W7163920704",
+        "title": "OpenSkill: Open-World Self-Evolution for LLM Agents",
+        "cited_by_count": 21,
+        "match": "arxiv-location",
+        "doi": "https://doi.org/10.18653/2026.emnlp-main.1118"
+      },
+      "citationCount": 21,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W7163920704",
+      "repoScope": "project-page",
+      "priority": "P2",
+      "priorityReason": "引用 21（OpenAlex），按公开门槛列为P2",
+      "code": {
+        "url": "https://github.com/OpenLAIR/OpenSkill",
+        "repo": "OpenLAIR/OpenSkill",
+        "kind": "announced",
+        "scope": "project-page",
+        "license": "Apache-2.0",
+        "status": 200,
+        "note": "官方README写明Code coming soon，目前为项目介绍，未当作可运行算法代码。",
+        "checked": "2026-12-13",
+        "label": "代码待发布"
+      },
+      "github": {
+        "api": "https://api.github.com/repos/OpenLAIR/OpenSkill",
+        "status": "ok",
+        "url": "https://github.com/OpenLAIR/OpenSkill"
+      }
+    },
+    {
+      "id": "trace",
+      "title": "TRACE",
+      "arxiv": "2608.22793",
+      "checked": "2026-12-13",
+      "repo": "Darwin-Agent/Car-bench-TRACE",
+      "stars": 12,
+      "citations": null,
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2608.22793?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2608.22793",
+        "status": "ok",
+        "id": "https://openalex.org/W7204166877",
+        "title": "TRACE: A Self-Evolving Skill Bank for Consistent, Limit-Aware LLM Agents",
+        "cited_by_count": 3,
+        "publication_date": "2026-08-24"
+      },
+      "citationCount": 3,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W7204166877",
+      "repoScope": "method-repository",
+      "priority": "P2",
+      "priorityReason": "引用 3（OpenAlex），方法仓库 12 stars，按公开门槛列为P2",
+      "code": {
+        "url": "https://github.com/Darwin-Agent/Car-bench-TRACE",
+        "repo": "Darwin-Agent/Car-bench-TRACE",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "MIT",
+        "status": 200,
+        "note": "官方关联仓库，已核公开身份，未安装或独立复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方开源"
+      },
+      "github": {
+        "api": "https://api.github.com/repos/Darwin-Agent/Car-bench-TRACE",
+        "status": "ok",
+        "url": "https://github.com/Darwin-Agent/Car-bench-TRACE"
+      }
+    },
+    {
+      "id": "default",
+      "title": "Default",
+      "arxiv": null,
+      "checked": "2026-12-13",
+      "repo": "Prism-Shadow/penguin-harness-rsi-platform",
+      "stars": 1,
+      "citations": null,
+      "citationCount": null,
+      "citationDatabase": null,
+      "citationSource": null,
+      "repoScope": "shared-framework",
+      "priority": "P2",
+      "priorityReason": "暂无可用专属热度计数，按公开门槛列为P2",
+      "code": {
+        "url": "https://github.com/Prism-Shadow/penguin-harness-rsi-platform",
+        "repo": "Prism-Shadow/penguin-harness-rsi-platform",
+        "kind": "toolkit",
+        "scope": "shared-framework",
+        "license": "Apache-2.0",
+        "status": 200,
+        "note": "以Skill指令组织默认循环，属于平台工具包。",
+        "checked": "2026-12-13",
+        "label": "Skill工具包"
+      },
+      "github": {
+        "api": "https://api.github.com/repos/Prism-Shadow/penguin-harness-rsi-platform",
+        "status": "ok",
+        "url": "https://github.com/Prism-Shadow/penguin-harness-rsi-platform"
+      }
+    },
+    {
+      "id": "rrsi",
+      "title": "RRSI",
+      "arxiv": "2609.24972",
+      "checked": "2026-12-13",
+      "repo": "google-research/rrsi",
+      "stars": 1877,
+      "citations": null,
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2609.24972?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2609.24972",
+        "status": "ok",
+        "id": "https://openalex.org/W7214002283",
+        "title": "RRSI: Regularized Recursive Self-Improvement of Agent Harnesses",
+        "cited_by_count": 72,
+        "publication_date": "2026-09-21"
+      },
+      "citationCount": 72,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W7214002283",
+      "repoScope": "method-repository",
+      "priority": "P1",
+      "priorityReason": "引用 72（OpenAlex），方法仓库 1,877 stars，按公开门槛列为P1",
+      "code": {
+        "url": "https://github.com/google-research/rrsi",
+        "repo": "google-research/rrsi",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "Apache-2.0",
+        "status": 200,
+        "note": "官方关联仓库，已核公开身份，未安装或独立复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方开源"
+      },
+      "github": {
+        "api": "https://api.github.com/repos/google-research/rrsi",
+        "status": "ok",
+        "url": "https://github.com/google-research/rrsi"
+      }
+    },
+    {
+      "id": "self-refine",
+      "title": "Self-Refine",
+      "arxiv": "2303.17651",
+      "checked": "2026-12-13",
+      "repo": "madaan/self-refine",
+      "stars": 858,
+      "citations": null,
+      "github": {
+        "api": "https://api.github.com/repos/madaan/self-refine",
+        "status": "ok",
+        "url": "https://github.com/madaan/self-refine"
+      },
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2303.17651?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "status": "ok",
+        "api": "https://api.openalex.org/works/W7133236450",
+        "id": "https://openalex.org/W7133236450",
+        "title": "Self-Refine: Iterative Refinement with Self-Feedback",
+        "cited_by_count": 7519,
+        "match": "arxiv-location",
+        "doi": "https://doi.org/10.52202/075280-2019"
+      },
+      "citationCount": 7519,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W7133236450",
+      "repoScope": "method-repository",
+      "priority": "P0",
+      "priorityReason": "引用 7,519（OpenAlex），方法仓库 858 stars，按公开门槛列为P0",
+      "code": {
+        "url": "https://github.com/madaan/self-refine",
+        "repo": "madaan/self-refine",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "Apache-2.0",
+        "status": 200,
+        "note": "官方关联仓库，已核公开身份，未安装或独立复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方开源"
+      }
+    },
+    {
+      "id": "reflexion",
+      "title": "Reflexion",
+      "arxiv": "2303.11366",
+      "checked": "2026-12-13",
+      "repo": "noahshinn/reflexion",
+      "stars": 3469,
+      "citations": null,
+      "github": {
+        "api": "https://api.github.com/repos/noahshinn/reflexion",
+        "status": "ok",
+        "url": "https://github.com/noahshinn/reflexion"
+      },
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2303.11366?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "status": "ok",
+        "api": "https://api.openalex.org/works/W7133222210",
+        "id": "https://openalex.org/W7133222210",
+        "title": "Reflexion: language agents with verbal reinforcement learning",
+        "cited_by_count": 10747,
+        "match": "arxiv-location",
+        "doi": "https://doi.org/10.52202/075280-0377"
+      },
+      "citationCount": 10747,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W7133222210",
+      "repoScope": "method-repository",
+      "priority": "P0",
+      "priorityReason": "引用 10,747（OpenAlex），方法仓库 3,469 stars，按公开门槛列为P0",
+      "code": {
+        "url": "https://github.com/noahshinn/reflexion",
+        "repo": "noahshinn/reflexion",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "MIT",
+        "status": 200,
+        "note": "官方关联仓库，已核公开身份，未安装或独立复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方开源"
+      }
+    },
+    {
+      "id": "live-swe-agent",
+      "title": "Live-SWE-agent",
+      "arxiv": "2511.13646",
+      "checked": "2026-12-13",
+      "repo": "OpenAutoCoder/live-swe-agent",
+      "stars": 471,
+      "citations": 133,
+      "github": {
+        "api": "https://api.github.com/repos/OpenAutoCoder/live-swe-agent",
+        "status": "ok",
+        "url": "https://github.com/OpenAutoCoder/live-swe-agent"
+      },
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2511.13646?fields=title,citationCount,url,externalIds",
+        "status": "ok",
+        "title": "Live-SWE-agent: Can Software Engineering Agents Self-Evolve on the Fly?",
+        "url": "https://www.semanticscholar.org/paper/b1b1a4595b3cc97606dce0791bd02e82cd1380d1",
+        "paperId": "b1b1a4595b3cc97606dce0791bd02e82cd1380d1"
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2511.13646",
+        "status": "ok",
+        "id": "https://openalex.org/W4416364042",
+        "title": "Live-SWE-agent: Can Software Engineering Agents Self-Evolve on the Fly?",
+        "cited_by_count": 140,
+        "publication_date": "2025-11-17"
+      },
+      "citationCount": 140,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W4416364042",
+      "repoScope": "method-repository",
+      "priority": "P1",
+      "priorityReason": "引用 140（OpenAlex），方法仓库 471 stars，按公开门槛列为P1",
+      "code": {
+        "url": "https://github.com/OpenAutoCoder/live-swe-agent",
+        "repo": "OpenAutoCoder/live-swe-agent",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "MIT",
+        "status": 200,
+        "note": "官方关联仓库，已核公开身份，未安装或独立复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方开源"
+      }
+    },
+    {
+      "id": "apo",
+      "title": "Automatic Prompt Optimization (APO)",
+      "arxiv": "2305.03495",
+      "checked": "2026-12-13",
+      "repo": "microsoft/LMOps",
+      "stars": 4480,
+      "citations": null,
+      "github": {
+        "api": "https://api.github.com/repos/microsoft/LMOps",
+        "status": "ok",
+        "url": "https://github.com/microsoft/LMOps"
+      },
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2305.03495?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "status": "ok",
+        "api": "https://api.openalex.org/works/W4389520756",
+        "id": "https://openalex.org/W4389520756",
+        "title": "Automatic Prompt Optimization with “Gradient Descent” and Beam Search",
+        "cited_by_count": 1160,
+        "match": "arxiv-location",
+        "doi": "https://doi.org/10.18653/v1/2023.emnlp-main.494"
+      },
+      "citationCount": 1160,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W4389520756",
+      "repoScope": "shared-framework",
+      "priority": "P0",
+      "priorityReason": "引用 1,160（OpenAlex），按公开门槛列为P0",
+      "code": {
+        "url": "https://github.com/microsoft/LMOps/tree/main/prompt_optimization",
+        "repo": "microsoft/LMOps",
+        "kind": "framework",
+        "scope": "shared-framework",
+        "license": "MIT",
+        "status": 200,
+        "note": "官方关联仓库，已核公开身份，未安装或独立复现实验。",
+        "checked": "2026-12-13",
+        "label": "框架内实现"
+      }
+    },
+    {
+      "id": "gepa",
+      "title": "GEPA",
+      "arxiv": "2507.19457",
+      "checked": "2026-12-13",
+      "repo": "gepa-ai/gepa",
+      "stars": 7811,
+      "citations": null,
+      "github": {
+        "api": "https://api.github.com/repos/gepa-ai/gepa",
+        "status": "ok",
+        "url": "https://github.com/gepa-ai/gepa"
+      },
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2507.19457?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2507.19457",
+        "status": "ok",
+        "id": "https://openalex.org/W4416411532",
+        "title": "GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning",
+        "cited_by_count": 896,
+        "publication_date": "2026-04-20"
+      },
+      "citationCount": 896,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W4416411532",
+      "repoScope": "method-repository",
+      "priority": "P0",
+      "priorityReason": "引用 896（OpenAlex），方法仓库 7,811 stars，按公开门槛列为P0",
+      "code": {
+        "url": "https://github.com/gepa-ai/gepa",
+        "repo": "gepa-ai/gepa",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "MIT",
+        "status": 200,
+        "note": "官方关联仓库，已核公开身份，未安装或独立复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方开源"
+      }
+    },
+    {
+      "id": "dspy",
+      "title": "DSPy",
+      "arxiv": "2310.03714",
+      "checked": "2026-12-13",
+      "repo": "stanfordnlp/dspy",
+      "stars": 39505,
+      "citations": null,
+      "github": {
+        "api": "https://api.github.com/repos/stanfordnlp/dspy",
+        "status": "ok",
+        "url": "https://github.com/stanfordnlp/dspy"
+      },
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2310.03714?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2310.03714",
+        "status": "ok",
+        "id": "https://openalex.org/W4387430850",
+        "title": "DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines",
+        "cited_by_count": 1606,
+        "publication_date": "2024-05-31"
+      },
+      "citationCount": 1606,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W4387430850",
+      "repoScope": "method-repository",
+      "priority": "P0",
+      "priorityReason": "引用 1,606（OpenAlex），方法仓库 39,505 stars，按公开门槛列为P0",
+      "code": {
+        "url": "https://github.com/stanfordnlp/dspy",
+        "repo": "stanfordnlp/dspy",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "MIT",
+        "status": 200,
+        "note": "官方关联仓库，已核公开身份，未安装或独立复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方开源"
+      }
+    },
+    {
+      "id": "mipro",
+      "title": "MIPRO",
+      "arxiv": "2406.11695",
+      "checked": "2026-12-13",
+      "repo": "stanfordnlp/dspy",
+      "stars": 39505,
+      "citations": 439,
+      "github": {
+        "api": "https://api.github.com/repos/stanfordnlp/dspy",
+        "status": "ok",
+        "url": "https://github.com/stanfordnlp/dspy"
+      },
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2406.11695?fields=title,citationCount,url,externalIds",
+        "status": "ok",
+        "title": "Optimizing Instructions and Demonstrations for Multi-Stage Language Model Programs",
+        "url": "https://www.semanticscholar.org/paper/8544160c4fb07e78a965a8223cff5c361e9df090",
+        "paperId": "8544160c4fb07e78a965a8223cff5c361e9df090"
+      },
+      "openalex": {
+        "status": "ok",
+        "api": "https://api.openalex.org/works/W4404782958",
+        "id": "https://openalex.org/W4404782958",
+        "title": "Optimizing Instructions and Demonstrations for Multi-Stage Language Model Programs",
+        "cited_by_count": 486,
+        "match": "arxiv-location",
+        "doi": "https://doi.org/10.18653/v1/2024.emnlp-main.525"
+      },
+      "citationCount": 486,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W4404782958",
+      "repoScope": "shared-framework",
+      "priority": "P1",
+      "priorityReason": "引用 486（OpenAlex），按公开门槛列为P1",
+      "code": {
+        "url": "https://github.com/stanfordnlp/dspy/blob/main/dspy/teleprompt/mipro_optimizer_v2.py",
+        "repo": "stanfordnlp/dspy",
+        "kind": "framework",
+        "scope": "shared-framework",
+        "license": "MIT",
+        "status": 200,
+        "note": "当前链接是MIPROv2，原MIPRO与当前版本差异见正文。",
+        "checked": "2026-12-13",
+        "label": "框架内实现"
+      }
+    },
+    {
+      "id": "textgrad",
+      "title": "TextGrad",
+      "arxiv": "2406.07496",
+      "checked": "2026-12-13",
+      "repo": "zou-group/textgrad",
+      "stars": 3812,
+      "citations": null,
+      "github": {
+        "api": "https://api.github.com/repos/zou-group/textgrad",
+        "status": "ok",
+        "url": "https://github.com/zou-group/textgrad"
+      },
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2406.07496?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2406.07496",
+        "status": "ok",
+        "id": "https://openalex.org/W4399655920",
+        "title": "TextGrad: Automatic \"Differentiation\" via Text",
+        "cited_by_count": 679,
+        "publication_date": "2024-06-11"
+      },
+      "citationCount": 679,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W4399655920",
+      "repoScope": "method-repository",
+      "priority": "P0",
+      "priorityReason": "引用 679（OpenAlex），方法仓库 3,812 stars，按公开门槛列为P0",
+      "code": {
+        "url": "https://github.com/zou-group/textgrad",
+        "repo": "zou-group/textgrad",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "MIT",
+        "status": 200,
+        "note": "官方关联仓库，已核公开身份，未安装或独立复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方开源"
+      }
+    },
+    {
+      "id": "reasoningbank",
+      "title": "ReasoningBank",
+      "arxiv": "2509.25140",
+      "checked": "2026-12-13",
+      "repo": "google-research/reasoning-bank",
+      "stars": 655,
+      "citations": null,
+      "github": {
+        "api": "https://api.github.com/repos/google-research/reasoning-bank",
+        "status": "ok",
+        "url": "https://github.com/google-research/reasoning-bank"
+      },
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2509.25140?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2509.25140",
+        "status": "ok",
+        "id": "https://openalex.org/W4415337833",
+        "title": "ReasoningBank: Scaling Agent Self-Evolving with Reasoning Memory",
+        "cited_by_count": 590,
+        "publication_date": "2026-04-20"
+      },
+      "citationCount": 590,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W4415337833",
+      "repoScope": "method-repository",
+      "priority": "P0",
+      "priorityReason": "引用 590（OpenAlex），方法仓库 655 stars，按公开门槛列为P0",
+      "code": {
+        "url": "https://github.com/google-research/reasoning-bank",
+        "repo": "google-research/reasoning-bank",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "Apache-2.0",
+        "status": 200,
+        "note": "官方关联仓库，已核公开身份，未安装或独立复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方开源"
+      }
+    },
+    {
+      "id": "evo-harness",
+      "title": "Evo-Harness",
+      "arxiv": "2608.15071",
+      "checked": "2026-12-13",
+      "repo": "A-EVO-Lab/a-evolve",
+      "stars": 876,
+      "citations": null,
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2608.15071?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "status": "ok",
+        "api": "https://api.openalex.org/works/W7203696678",
+        "id": "https://openalex.org/W7203696678",
+        "title": "Evo-Harness: Context-to-Harness Skill Compilation for Self-Evolving Agents",
+        "cited_by_count": 41,
+        "match": "arxiv-location",
+        "doi": "https://doi.org/10.18653/2026.emnlp-main.969"
+      },
+      "citationCount": 41,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W7203696678",
+      "repoScope": "shared-framework",
+      "priority": "P2",
+      "priorityReason": "引用 41（OpenAlex），按公开门槛列为P2",
+      "code": {
+        "url": "https://github.com/A-EVO-Lab/a-evolve/tree/release/evo-harness",
+        "repo": "A-EVO-Lab/a-evolve",
+        "kind": "framework",
+        "scope": "shared-framework",
+        "license": null,
+        "status": 200,
+        "note": "官方关联仓库，已核公开身份，未安装或独立复现实验。",
+        "checked": "2026-12-13",
+        "label": "框架内实现"
+      },
+      "github": {
+        "api": "https://api.github.com/repos/A-EVO-Lab/a-evolve",
+        "status": "ok",
+        "url": "https://github.com/A-EVO-Lab/a-evolve"
+      }
+    },
+    {
+      "id": "transharness",
+      "title": "TransHarness",
+      "arxiv": "2611.33757",
+      "checked": "2026-12-13",
+      "repo": "hustvl/TransHarness",
+      "stars": 39,
+      "citations": null,
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2611.33757?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2611.33757",
+        "status": "ok",
+        "id": "https://openalex.org/W7240026985",
+        "title": "TransHarness: From Benchmark Overfitting to Transferable Harness Evolution",
+        "cited_by_count": 0,
+        "publication_date": "2026-11-25"
+      },
+      "citationCount": 0,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W7240026985",
+      "repoScope": "method-repository",
+      "priority": "P2",
+      "priorityReason": "引用 0（OpenAlex），方法仓库 39 stars，按公开门槛列为P2",
+      "code": {
+        "url": "https://github.com/hustvl/TransHarness",
+        "repo": "hustvl/TransHarness",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "MIT",
+        "status": 200,
+        "note": "官方关联仓库，已核公开身份，未安装或独立复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方开源"
+      },
+      "github": {
+        "api": "https://api.github.com/repos/hustvl/TransHarness",
+        "status": "ok",
+        "url": "https://github.com/hustvl/TransHarness"
+      }
+    },
+    {
+      "id": "voyager",
+      "title": "Voyager",
+      "arxiv": "2305.16291",
+      "checked": "2026-12-13",
+      "repo": "MineDojo/Voyager",
+      "stars": 7369,
+      "citations": null,
+      "github": {
+        "api": "https://api.github.com/repos/MineDojo/Voyager",
+        "status": "ok",
+        "url": "https://github.com/MineDojo/Voyager"
+      },
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2305.16291?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2305.16291",
+        "status": "ok",
+        "id": "https://openalex.org/W4378505261",
+        "title": "Voyager: An Open-Ended Embodied Agent with Large Language Models",
+        "cited_by_count": 4588,
+        "publication_date": "2024-03-01"
+      },
+      "citationCount": 4588,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W4378505261",
+      "repoScope": "method-repository",
+      "priority": "P0",
+      "priorityReason": "引用 4,588（OpenAlex），方法仓库 7,369 stars，按公开门槛列为P0",
+      "code": {
+        "url": "https://github.com/MineDojo/Voyager",
+        "repo": "MineDojo/Voyager",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "MIT",
+        "status": 200,
+        "note": "官方关联仓库，已核公开身份，未安装或独立复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方开源"
+      }
+    },
+    {
+      "id": "skillsmith",
+      "title": "SkillSmith",
+      "arxiv": "2606.01314",
+      "checked": "2026-12-13",
+      "repo": null,
+      "stars": null,
+      "citations": null,
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2606.01314?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2606.01314",
+        "status": "ok",
+        "id": "https://openalex.org/W7163149954",
+        "title": "SkillSmith: Co-Evolving Skills and Tools for Self-Improving Agent Systems",
+        "cited_by_count": 14,
+        "publication_date": "2026-05-31"
+      },
+      "citationCount": 14,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W7163149954",
+      "repoScope": null,
+      "priority": "P2",
+      "priorityReason": "引用 14（OpenAlex），按公开门槛列为P2",
+      "code": {
+        "kind": "unverified",
+        "label": "代码未核实",
+        "url": null,
+        "note": "本次未核实到与该论文匹配的官方可运行代码，不能据此断言没有代码。",
+        "checked": "2026-12-13"
+      }
+    },
+    {
+      "id": "skillgrad",
+      "title": "SkillGrad",
+      "arxiv": "2605.27760",
+      "checked": "2026-12-13",
+      "repo": "wwwhy725/SkillGrad",
+      "stars": 30,
+      "citations": null,
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2605.27760?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2605.27760",
+        "status": "ok",
+        "id": "https://openalex.org/W7162673730",
+        "title": "SkillGrad: Optimizing Agent Skills Like Gradient Descent",
+        "cited_by_count": 42,
+        "publication_date": "2026-05-26"
+      },
+      "citationCount": 42,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W7162673730",
+      "repoScope": "method-repository",
+      "priority": "P2",
+      "priorityReason": "引用 42（OpenAlex），方法仓库 30 stars，按公开门槛列为P2",
+      "code": {
+        "url": "https://github.com/wwwhy725/SkillGrad",
+        "repo": "wwwhy725/SkillGrad",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "MIT",
+        "status": 200,
+        "note": "官方关联仓库，已核公开身份，未安装或独立复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方开源"
+      },
+      "github": {
+        "api": "https://api.github.com/repos/wwwhy725/SkillGrad",
+        "status": "ok",
+        "url": "https://github.com/wwwhy725/SkillGrad"
+      }
+    },
+    {
+      "id": "cobra-skills",
+      "title": "COBRA-Skills",
+      "arxiv": "2609.11682",
+      "checked": "2026-12-13",
+      "repo": "Jerry-LuP/COBRA-Skills",
+      "stars": 20,
+      "citations": null,
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2609.11682?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2609.11682",
+        "status": "ok",
+        "id": "https://openalex.org/W7212234129",
+        "title": "COBRA-Skills: Contextual Bandit-Guided Evolution for Agent Skill Optimization",
+        "cited_by_count": 2,
+        "publication_date": "2026-09-10"
+      },
+      "citationCount": 2,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W7212234129",
+      "repoScope": "method-repository",
+      "priority": "P2",
+      "priorityReason": "引用 2（OpenAlex），方法仓库 20 stars，按公开门槛列为P2",
+      "code": {
+        "url": "https://github.com/Jerry-LuP/COBRA-Skills",
+        "repo": "Jerry-LuP/COBRA-Skills",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "Apache-2.0",
+        "status": 200,
+        "note": "官方关联仓库，已核公开身份，未安装或独立复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方开源"
+      },
+      "github": {
+        "api": "https://api.github.com/repos/Jerry-LuP/COBRA-Skills",
+        "status": "ok",
+        "url": "https://github.com/Jerry-LuP/COBRA-Skills"
+      }
+    },
+    {
+      "id": "skillplumber",
+      "title": "SkillPlumber",
+      "arxiv": "2611.25429",
+      "checked": "2026-12-13",
+      "repo": null,
+      "stars": null,
+      "citations": 0,
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2611.25429?fields=title,citationCount,url,externalIds",
+        "status": "ok",
+        "title": "Evolve Where It Matters: Coverage-Guided Self-Evolution of Agent Skills",
+        "url": "https://www.semanticscholar.org/paper/c4335df76ba39eaa49a8cba0835a811ba9294643",
+        "paperId": "c4335df76ba39eaa49a8cba0835a811ba9294643"
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2611.25429",
+        "status": "ok",
+        "id": "https://openalex.org/W7237001391",
+        "title": "Evolve Where It Matters: Coverage-Guided Self-Evolution of Agent Skills",
+        "cited_by_count": 0,
+        "publication_date": "2026-11-19"
+      },
+      "citationCount": 0,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W7237001391",
+      "repoScope": null,
+      "priority": "P2",
+      "priorityReason": "引用 0（OpenAlex），按公开门槛列为P2",
+      "code": {
+        "kind": "unverified",
+        "label": "代码未核实",
+        "url": null,
+        "note": "本次未核实到与该论文匹配的官方可运行代码，不能据此断言没有代码。",
+        "checked": "2026-12-13"
+      }
+    },
+    {
+      "id": "agentoptimizer",
+      "title": "AgentOptimizer",
+      "arxiv": "2402.11359",
+      "checked": "2026-12-13",
+      "repo": "microsoft/autogen",
+      "stars": 61997,
+      "citations": null,
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2402.11359?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2402.11359",
+        "status": "ok",
+        "id": "https://openalex.org/W4392011806",
+        "title": "Offline Training of Language Model Agents with Functions as Learnable Weights",
+        "cited_by_count": 85,
+        "publication_date": "2024-07-08"
+      },
+      "citationCount": 85,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W4392011806",
+      "repoScope": "shared-framework",
+      "priority": "P1",
+      "priorityReason": "引用 85（OpenAlex），按公开门槛列为P1",
+      "code": {
+        "url": "https://github.com/microsoft/autogen/blob/main/notebook/agentchat_agentoptimizer.ipynb",
+        "repo": "microsoft/autogen",
+        "kind": "framework",
+        "scope": "shared-framework",
+        "license": "CC-BY-4.0",
+        "status": 200,
+        "note": "论文链接为AutoGen示例，当前分支路径可能已变，需按历史版本核对。",
+        "checked": "2026-12-13",
+        "label": "框架内实现"
+      },
+      "github": {
+        "api": "https://api.github.com/repos/microsoft/autogen",
+        "status": "ok",
+        "url": "https://github.com/microsoft/autogen"
+      }
+    },
+    {
+      "id": "adas",
+      "title": "Automated Design of Agentic Systems (ADAS)",
+      "arxiv": "2408.08435",
+      "checked": "2026-12-13",
+      "repo": "ShengranHu/ADAS",
+      "stars": 1676,
+      "citations": null,
+      "github": {
+        "api": "https://api.github.com/repos/ShengranHu/ADAS",
+        "status": "ok",
+        "url": "https://github.com/ShengranHu/ADAS"
+      },
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2408.08435?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2408.08435",
+        "status": "ok",
+        "id": "https://openalex.org/W4402500863",
+        "title": "Automated Design of Agentic Systems",
+        "cited_by_count": 964,
+        "publication_date": "2025-05-01"
+      },
+      "citationCount": 964,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W4402500863",
+      "repoScope": "method-repository",
+      "priority": "P0",
+      "priorityReason": "引用 964（OpenAlex），方法仓库 1,676 stars，按公开门槛列为P0",
+      "code": {
+        "url": "https://github.com/ShengranHu/ADAS",
+        "repo": "ShengranHu/ADAS",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "Apache-2.0",
+        "status": 200,
+        "note": "官方关联仓库，已核公开身份，未安装或独立复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方开源"
+      }
+    },
+    {
+      "id": "aflow",
+      "title": "AFlow",
+      "arxiv": "2410.10762",
+      "checked": "2026-12-13",
+      "repo": "FoundationAgents/AFlow",
+      "stars": 644,
+      "citations": null,
+      "github": {
+        "api": "https://api.github.com/repos/FoundationAgents/AFlow",
+        "status": "ok",
+        "url": "https://github.com/FoundationAgents/AFlow"
+      },
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2410.10762?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2410.10762",
+        "status": "ok",
+        "id": "https://openalex.org/W4403571374",
+        "title": "AFlow: Automating Agentic Workflow Generation",
+        "cited_by_count": 1017,
+        "publication_date": "2025-05-01"
+      },
+      "citationCount": 1017,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W4403571374",
+      "repoScope": "method-repository",
+      "priority": "P0",
+      "priorityReason": "引用 1,017（OpenAlex），方法仓库 644 stars，按公开门槛列为P0",
+      "code": {
+        "url": "https://github.com/FoundationAgents/AFlow",
+        "repo": "FoundationAgents/AFlow",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "MIT",
+        "status": 200,
+        "note": "官方关联仓库，已核公开身份，未安装或独立复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方开源"
+      }
+    },
+    {
+      "id": "gptswarm",
+      "title": "GPTSwarm",
+      "arxiv": "2402.16823",
+      "checked": "2026-12-13",
+      "repo": "metauto-ai/GPTSwarm",
+      "stars": 1081,
+      "citations": null,
+      "github": {
+        "api": "https://api.github.com/repos/metauto-ai/gptswarm",
+        "status": "ok",
+        "url": "https://github.com/metauto-ai/GPTSwarm"
+      },
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2402.16823?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2402.16823",
+        "status": "ok",
+        "id": "https://openalex.org/W4392270477",
+        "title": "Language Agents as Optimizable Graphs",
+        "cited_by_count": 249,
+        "publication_date": "2024-07-08"
+      },
+      "citationCount": 249,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W4392270477",
+      "repoScope": "method-repository",
+      "priority": "P1",
+      "priorityReason": "引用 249（OpenAlex），方法仓库 1,081 stars，按公开门槛列为P1",
+      "code": {
+        "url": "https://github.com/metauto-ai/gptswarm",
+        "repo": "metauto-ai/GPTSwarm",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "MIT",
+        "status": 200,
+        "note": "官方关联仓库，已核公开身份，未安装或独立复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方开源"
+      }
+    },
+    {
+      "id": "meta-harness",
+      "title": "Meta-Harness",
+      "arxiv": "2603.28052",
+      "checked": "2026-12-13",
+      "repo": "stanford-iris-lab/meta-harness-tbench2-artifact",
+      "stars": 1272,
+      "citations": null,
+      "github": {
+        "api": "https://api.github.com/repos/stanford-iris-lab/meta-harness-tbench2-artifact",
+        "status": "ok",
+        "url": "https://github.com/stanford-iris-lab/meta-harness-tbench2-artifact"
+      },
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2603.28052?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2603.28052",
+        "status": "ok",
+        "id": "https://openalex.org/W7147383744",
+        "title": "Meta-Harness: End-to-End Optimization of Model Harnesses",
+        "cited_by_count": 523,
+        "publication_date": "2026-03-30"
+      },
+      "citationCount": 523,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W7147383744",
+      "repoScope": "published-artifact",
+      "priority": "P0",
+      "priorityReason": "引用 523（OpenAlex），按公开门槛列为P0",
+      "code": {
+        "url": "https://github.com/stanford-iris-lab/meta-harness-tbench2-artifact",
+        "repo": "stanford-iris-lab/meta-harness-tbench2-artifact",
+        "kind": "artifact",
+        "scope": "published-artifact",
+        "license": null,
+        "status": 200,
+        "note": "发布演化后的Terminal-Bench程序，不等同完整外层搜索器。",
+        "checked": "2026-12-13",
+        "label": "仅发布产物"
+      }
+    },
+    {
+      "id": "ahe",
+      "title": "Agentic Harness Engineering (AHE)",
+      "arxiv": "2604.25850",
+      "checked": "2026-12-13",
+      "repo": "china-qijizhifeng/agentic-harness-engineering",
+      "stars": 1009,
+      "citations": null,
+      "github": {
+        "api": "https://api.github.com/repos/china-qijizhifeng/agentic-harness-engineering",
+        "status": "ok",
+        "url": "https://github.com/china-qijizhifeng/agentic-harness-engineering"
+      },
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2604.25850?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2604.25850",
+        "status": "ok",
+        "id": "https://openalex.org/W7158100772",
+        "title": "Agentic Harness Engineering: Observability-Driven Automatic Evolution of Coding-Agent Harnesses",
+        "cited_by_count": 235,
+        "publication_date": "2026-04-28"
+      },
+      "citationCount": 235,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W7158100772",
+      "repoScope": "method-repository",
+      "priority": "P1",
+      "priorityReason": "引用 235（OpenAlex），方法仓库 1,009 stars，按公开门槛列为P1",
+      "code": {
+        "url": "https://github.com/china-qijizhifeng/agentic-harness-engineering",
+        "repo": "china-qijizhifeng/agentic-harness-engineering",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "MIT",
+        "status": 200,
+        "note": "官方关联仓库，已核公开身份，未安装或独立复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方开源"
+      }
+    },
+    {
+      "id": "adaptive-auto-harness",
+      "title": "Adaptive Auto-Harness",
+      "arxiv": "2606.01770",
+      "checked": "2026-12-13",
+      "repo": "A-EVO-Lab/a-evolve",
+      "stars": 876,
+      "citations": null,
+      "github": {
+        "api": "https://api.github.com/repos/A-EVO-Lab/a-evolve",
+        "status": "ok",
+        "url": "https://github.com/A-EVO-Lab/a-evolve"
+      },
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2606.01770?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2606.01770",
+        "status": "ok",
+        "id": "https://openalex.org/W7163160704",
+        "title": "Adaptive Auto-Harness: Sustained Self-Improvement for Agentic System Deployment on Open-Ended Task Streams",
+        "cited_by_count": 50,
+        "publication_date": "2026-06-01"
+      },
+      "citationCount": 50,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W7163160704",
+      "repoScope": "method-repository",
+      "priority": "P1",
+      "priorityReason": "引用 50（OpenAlex），方法仓库 876 stars，按公开门槛列为P1",
+      "code": {
+        "url": "https://github.com/A-EVO-Lab/a-evolve",
+        "repo": "A-EVO-Lab/a-evolve",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": null,
+        "status": 200,
+        "note": "官方关联仓库，已核公开身份，未安装或独立复现实验。 许可证未在本次API中确认。",
+        "checked": "2026-12-13",
+        "label": "官方公开代码"
+      }
+    },
+    {
+      "id": "rho",
+      "title": "Retrospective Harness Optimization (RHO)",
+      "arxiv": "2606.05922",
+      "checked": "2026-12-13",
+      "repo": "wbopan/retro-harness",
+      "stars": 72,
+      "citations": 37,
+      "github": {
+        "api": "https://api.github.com/repos/wbopan/retro-harness",
+        "status": "ok",
+        "url": "https://github.com/wbopan/retro-harness"
+      },
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2606.05922?fields=title,citationCount,url,externalIds",
+        "status": "ok",
+        "title": "Evolving Agents in the Dark: Retrospective Harness Optimization via Self-Preference",
+        "url": "https://www.semanticscholar.org/paper/41e5a6b78a728335cb118e2fa0ac22618802329e",
+        "paperId": "41e5a6b78a728335cb118e2fa0ac22618802329e"
+      },
+      "openalex": {
+        "status": "ok",
+        "api": "https://api.openalex.org/works/W7163683658",
+        "id": "https://openalex.org/W7163683658",
+        "title": "Evolving Agents in the Dark: Retrospective Harness Optimization via Self-Preference",
+        "cited_by_count": 47,
+        "match": "arxiv-location",
+        "doi": "https://doi.org/10.18653/2026.findings-emnlp.2439"
+      },
+      "citationCount": 47,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W7163683658",
+      "repoScope": "method-repository",
+      "priority": "P2",
+      "priorityReason": "引用 47（OpenAlex），方法仓库 72 stars，按公开门槛列为P2",
+      "code": {
+        "url": "https://github.com/wbopan/retro-harness",
+        "repo": "wbopan/retro-harness",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "MIT",
+        "status": 200,
+        "note": "官方关联仓库，已核公开身份，未安装或独立复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方开源"
+      }
+    },
+    {
+      "id": "tthe",
+      "title": "Test-Time Harness Evolution (TTHE)",
+      "arxiv": "2607.08124",
+      "checked": "2026-12-13",
+      "repo": "junnie00/TTHE",
+      "stars": 12,
+      "citations": 25,
+      "github": {
+        "api": "https://api.github.com/repos/junnie00/TTHE",
+        "status": "ok",
+        "url": "https://github.com/junnie00/TTHE"
+      },
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2607.08124?fields=title,citationCount,url,externalIds",
+        "status": "ok",
+        "title": "TTHE: Test-Time Harness Evolution",
+        "url": "https://www.semanticscholar.org/paper/f4488a79994079451d65cee58876f763a11cf82f",
+        "paperId": "f4488a79994079451d65cee58876f763a11cf82f"
+      },
+      "openalex": {
+        "status": "ok",
+        "api": "https://api.openalex.org/works/W7167803489",
+        "id": "https://openalex.org/W7167803489",
+        "title": "TTHE: TEST-TIME HARNESS EVOLUTION",
+        "cited_by_count": 45,
+        "match": "arxiv-location",
+        "doi": "https://doi.org/10.13140/rg.2.2.27835.37920"
+      },
+      "citationCount": 45,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W7167803489",
+      "repoScope": "method-repository",
+      "priority": "P2",
+      "priorityReason": "引用 45（OpenAlex），方法仓库 12 stars，按公开门槛列为P2",
+      "code": {
+        "url": "https://github.com/junnie00/TTHE",
+        "repo": "junnie00/TTHE",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "MIT",
+        "status": 200,
+        "note": "官方关联仓库，已核公开身份，未安装或独立复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方开源"
+      }
+    },
+    {
+      "id": "continual-harness",
+      "title": "Continual Harness",
+      "arxiv": "2605.09998",
+      "checked": "2026-12-13",
+      "repo": "sethkarten/continual-harness",
+      "stars": 354,
+      "citations": null,
+      "github": {
+        "api": "https://api.github.com/repos/sethkarten/continual-harness",
+        "status": "ok",
+        "url": "https://github.com/sethkarten/continual-harness"
+      },
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2605.09998?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2605.09998",
+        "status": "ok",
+        "id": "https://openalex.org/W7160900680",
+        "title": "Continual Harness: Online Adaptation for Self-Improving Foundation Agents",
+        "cited_by_count": 88,
+        "publication_date": "2026-05-11"
+      },
+      "citationCount": 88,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W7160900680",
+      "repoScope": "method-repository",
+      "priority": "P1",
+      "priorityReason": "引用 88（OpenAlex），方法仓库 354 stars，按公开门槛列为P1",
+      "code": {
+        "url": "https://github.com/sethkarten/continual-harness",
+        "repo": "sethkarten/continual-harness",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "MIT",
+        "status": 200,
+        "note": "官方关联仓库，已核公开身份，未安装或独立复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方开源"
+      }
+    },
+    {
+      "id": "autoharness",
+      "title": "AutoHarness",
+      "arxiv": "2603.03329",
+      "checked": "2026-12-13",
+      "repo": null,
+      "stars": null,
+      "citations": null,
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2603.03329?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2603.03329",
+        "status": "ok",
+        "id": "https://openalex.org/W7133750645",
+        "title": "AutoHarness: improving LLM agents by automatically synthesizing a code harness",
+        "cited_by_count": 112,
+        "publication_date": "2026-02-10"
+      },
+      "citationCount": 112,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W7133750645",
+      "repoScope": null,
+      "priority": "P1",
+      "priorityReason": "引用 112（OpenAlex），按公开门槛列为P1",
+      "code": {
+        "kind": "unverified",
+        "label": "代码未核实",
+        "url": null,
+        "note": "本次未核实到与该论文匹配的官方可运行代码，不能据此断言没有代码。",
+        "checked": "2026-12-13"
+      }
+    },
+    {
+      "id": "self-harness",
+      "title": "Self-Harness",
+      "arxiv": "2606.09498",
+      "checked": "2026-12-13",
+      "repo": "qzzqzzb/Self-Harness",
+      "stars": 155,
+      "citations": null,
+      "github": {
+        "api": "https://api.github.com/repos/qzzqzzb/Self-Harness",
+        "status": "ok",
+        "url": "https://github.com/qzzqzzb/Self-Harness",
+        "webEvidence": "https://github.com/qzzqzzb/Self-Harness"
+      },
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2606.09498?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2606.09498",
+        "status": "ok",
+        "id": "https://openalex.org/W7164008618",
+        "title": "Self-Harness: Harnesses That Improve Themselves",
+        "cited_by_count": 184,
+        "publication_date": "2026-06-08"
+      },
+      "citationCount": 184,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W7164008618",
+      "repoScope": "method-repository",
+      "priority": "P1",
+      "priorityReason": "引用 184（OpenAlex），方法仓库 155 stars，按公开门槛列为P1",
+      "code": {
+        "url": "https://github.com/qzzqzzb/Self-Harness",
+        "repo": "qzzqzzb/Self-Harness",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": null,
+        "status": "verified-web-page",
+        "note": "已从官方仓库页核对论文身份与代码目录，未安装或复现实验。 本次未确认标准许可证。",
+        "checked": "2026-12-13",
+        "label": "官方公开代码",
+        "evidence": "https://github.com/qzzqzzb/Self-Harness"
+      }
+    },
+    {
+      "id": "harnessevolve",
+      "title": "HarnessEvolve",
+      "arxiv": "2609.00829",
+      "checked": "2026-12-13",
+      "repo": null,
+      "stars": null,
+      "citations": null,
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2609.00829?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2609.00829",
+        "status": "ok",
+        "id": "https://openalex.org/W7206206100",
+        "title": "HarnessEvolve: Learning from Reference Trajectories for Reliable Agent Self-Evolution",
+        "cited_by_count": 27,
+        "publication_date": "2026-09-01"
+      },
+      "citationCount": 27,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W7206206100",
+      "repoScope": null,
+      "priority": "P2",
+      "priorityReason": "引用 27（OpenAlex），按公开门槛列为P2",
+      "code": {
+        "kind": "unverified",
+        "label": "代码未核实",
+        "url": null,
+        "note": "本次未核实到与该论文匹配的官方可运行代码，不能据此断言没有代码。",
+        "checked": "2026-12-13"
+      }
+    },
+    {
+      "id": "harnesscompass",
+      "title": "HarnessCompass",
+      "arxiv": "2608.01918",
+      "checked": "2026-12-13",
+      "repo": null,
+      "stars": null,
+      "citations": null,
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2608.01918?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2608.01918",
+        "status": "ok",
+        "id": "https://openalex.org/W7172378928",
+        "title": "HarnessCompass: Guiding Automatic Harness Evolution toward Generalizable and Effective Agent Harnesses",
+        "cited_by_count": 33,
+        "publication_date": "2026-08-03"
+      },
+      "citationCount": 33,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W7172378928",
+      "repoScope": null,
+      "priority": "P2",
+      "priorityReason": "引用 33（OpenAlex），按公开门槛列为P2",
+      "code": {
+        "kind": "unverified",
+        "label": "代码未核实",
+        "url": null,
+        "note": "本次未核实到与该论文匹配的官方可运行代码，不能据此断言没有代码。",
+        "checked": "2026-12-13"
+      }
+    },
+    {
+      "id": "starharness",
+      "title": "StarHarness",
+      "arxiv": "2608.24804",
+      "checked": "2026-12-13",
+      "repo": null,
+      "stars": 7,
+      "citations": null,
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2608.24804?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2608.24804",
+        "status": "ok",
+        "id": "https://openalex.org/W7204267154",
+        "title": "StarHarness: Evolving Harnesses with Stratified Search for Enterprise Environments",
+        "cited_by_count": 3,
+        "publication_date": "2026-08-25"
+      },
+      "citationCount": 3,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W7204267154",
+      "repoScope": "method-repository",
+      "priority": "P2",
+      "priorityReason": "引用 3（OpenAlex），方法仓库 7 stars，按公开门槛列为P2",
+      "code": {
+        "url": "https://github.com/ServiceNow/StarHarness",
+        "repo": "ServiceNow/StarHarness",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "MIT",
+        "status": "verified-web-page",
+        "note": "已从官方仓库页核对论文身份与代码目录，未安装或复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方开源",
+        "evidence": "https://github.com/ServiceNow/StarHarness"
+      },
+      "github": {
+        "url": "https://github.com/ServiceNow/StarHarness",
+        "webEvidence": "https://github.com/ServiceNow/StarHarness"
+      }
+    },
+    {
+      "id": "autosaddler",
+      "title": "AutoSaddler",
+      "arxiv": "2608.23041",
+      "checked": "2026-12-13",
+      "repo": null,
+      "stars": 265,
+      "citations": 28,
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2608.23041?fields=title,citationCount,url,externalIds",
+        "status": "ok",
+        "title": "AutoSaddler: Automatic Harness Optimization with Durable Updates from Agent Execution Traces",
+        "url": "https://www.semanticscholar.org/paper/5dc117f13f1fd87a926d64118e07bc943eb37b44",
+        "paperId": "5dc117f13f1fd87a926d64118e07bc943eb37b44"
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2608.23041",
+        "status": "ok",
+        "id": "https://openalex.org/W7204215770",
+        "title": "AutoSaddler: Automatic Harness Optimization with Durable Updates from Agent Execution Traces",
+        "cited_by_count": 31,
+        "publication_date": "2026-08-24"
+      },
+      "citationCount": 31,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W7204215770",
+      "repoScope": "method-repository",
+      "priority": "P1",
+      "priorityReason": "引用 31（OpenAlex），方法仓库 265 stars，按公开门槛列为P1",
+      "code": {
+        "url": "https://github.com/microsoft/AutoSaddler",
+        "repo": "microsoft/AutoSaddler",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "MIT",
+        "status": "verified-web-page",
+        "note": "已从官方仓库页核对论文身份与代码目录，未安装或复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方开源",
+        "evidence": "https://github.com/microsoft/AutoSaddler"
+      },
+      "github": {
+        "url": "https://github.com/microsoft/AutoSaddler",
+        "webEvidence": "https://github.com/microsoft/AutoSaddler"
+      }
+    },
+    {
+      "id": "ecdysis",
+      "title": "Ecdysis",
+      "arxiv": "2609.11677",
+      "checked": "2026-12-13",
+      "repo": null,
+      "stars": 14,
+      "citations": null,
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2609.11677?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2609.11677",
+        "status": "ok",
+        "id": "https://openalex.org/W7212406378",
+        "title": "Ecdysis: Efficient and Effective Training of Runtime Harnesses for LLM Agents",
+        "cited_by_count": 5,
+        "publication_date": "2026-09-10"
+      },
+      "citationCount": 5,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W7212406378",
+      "repoScope": "method-repository",
+      "priority": "P2",
+      "priorityReason": "引用 5（OpenAlex），方法仓库 14 stars，按公开门槛列为P2",
+      "code": {
+        "url": "https://github.com/cuiyu-ai/Ecdysis",
+        "repo": "cuiyu-ai/Ecdysis",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": null,
+        "status": "verified-web-page",
+        "note": "已从官方仓库页核对论文身份与代码目录，未安装或复现实验。 本次未确认标准许可证。",
+        "checked": "2026-12-13",
+        "label": "官方公开代码",
+        "evidence": "https://github.com/cuiyu-ai/Ecdysis"
+      },
+      "github": {
+        "url": "https://github.com/cuiyu-ai/Ecdysis",
+        "webEvidence": "https://github.com/cuiyu-ai/Ecdysis"
+      }
+    },
+    {
+      "id": "active-saddler",
+      "title": "ActiveSaddler",
+      "arxiv": "2610.00906",
+      "checked": "2026-12-13",
+      "repo": null,
+      "stars": 265,
+      "citations": null,
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2610.00906?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2610.00906",
+        "status": "ok",
+        "id": "https://openalex.org/W7219155395",
+        "title": "ActiveSaddler: Automated Curriculum Learning for Agent Harness Optimization",
+        "cited_by_count": 4,
+        "publication_date": "2026-10-01"
+      },
+      "citationCount": 4,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W7219155395",
+      "repoScope": "shared-framework",
+      "priority": "P2",
+      "priorityReason": "引用 4（OpenAlex），按公开门槛列为P2",
+      "code": {
+        "url": "https://github.com/microsoft/AutoSaddler/tree/feat/activesaddler",
+        "repo": "microsoft/AutoSaddler",
+        "kind": "framework",
+        "scope": "shared-framework",
+        "license": null,
+        "status": 403,
+        "note": "关联AutoSaddler框架已公开，但本次未能打开论文关联的feat/activesaddler分支，具体分支实现待核。",
+        "checked": "2026-12-13",
+        "label": "框架已公开·分支待核"
+      },
+      "github": {
+        "url": "https://github.com/microsoft/AutoSaddler"
+      }
+    },
+    {
+      "id": "darwin-godel-machine",
+      "title": "Darwin Gödel Machine",
+      "arxiv": "2505.22954",
+      "checked": "2026-12-13",
+      "repo": "jennyzzt/dgm",
+      "stars": 2610,
+      "citations": null,
+      "github": {
+        "api": "https://api.github.com/repos/jennyzzt/dgm",
+        "status": "ok",
+        "url": "https://github.com/jennyzzt/dgm",
+        "webEvidence": "https://github.com/jennyzzt/dgm"
+      },
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2505.22954?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "status": "ok",
+        "api": "https://api.openalex.org/works/W4412505633",
+        "id": "https://openalex.org/W4412505633",
+        "title": "Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents",
+        "cited_by_count": 585,
+        "match": "arxiv-location",
+        "doi": "https://doi.org/10.70777/si.v2i3.15063"
+      },
+      "citationCount": 585,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W4412505633",
+      "repoScope": "method-repository",
+      "priority": "P0",
+      "priorityReason": "引用 585（OpenAlex），方法仓库 2,610 stars，按公开门槛列为P0",
+      "code": {
+        "url": "https://github.com/jennyzzt/dgm",
+        "repo": "jennyzzt/dgm",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "Apache-2.0",
+        "status": "verified-web-page",
+        "note": "已从官方仓库页核对论文身份与代码目录，未安装或复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方开源",
+        "evidence": "https://github.com/jennyzzt/dgm"
+      }
+    },
+    {
+      "id": "sica",
+      "title": "Self-Improving Coding Agent (SICA)",
+      "arxiv": "2504.15228",
+      "checked": "2026-12-13",
+      "repo": "MaximeRobeyns/self_improving_coding_agent",
+      "stars": 434,
+      "citations": null,
+      "github": {
+        "api": "https://api.github.com/repos/MaximeRobeyns/self_improving_coding_agent",
+        "status": "ok",
+        "url": "https://github.com/MaximeRobeyns/self_improving_coding_agent",
+        "webEvidence": "https://github.com/MaximeRobeyns/self_improving_coding_agent"
+      },
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2504.15228?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2504.15228",
+        "status": "unmatched"
+      },
+      "citationCount": null,
+      "citationDatabase": null,
+      "citationSource": null,
+      "repoScope": "method-repository",
+      "priority": "P1",
+      "priorityReason": "方法仓库 434 stars，按公开门槛列为P1",
+      "code": {
+        "url": "https://github.com/MaximeRobeyns/self_improving_coding_agent",
+        "repo": "MaximeRobeyns/self_improving_coding_agent",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "MIT",
+        "status": "verified-web-page",
+        "note": "已从官方仓库页核对论文身份与代码目录，未安装或复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方开源",
+        "evidence": "https://github.com/MaximeRobeyns/self_improving_coding_agent"
+      }
+    },
+    {
+      "id": "harness2",
+      "title": "Harness²",
+      "arxiv": "2610.14224",
+      "checked": "2026-12-13",
+      "repo": "google-research/harness2",
+      "stars": 28410,
+      "citations": null,
+      "github": {
+        "api": "https://api.github.com/repos/google-research/harness2",
+        "status": "ok",
+        "url": "https://github.com/google-research/harness2",
+        "webEvidence": "https://github.com/google-research/harness2"
+      },
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2610.14224?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2610.14224",
+        "status": "ok",
+        "id": "https://openalex.org/W7221780331",
+        "title": "Harness^2: Recursive Agent Harnessing for an Open World",
+        "cited_by_count": 25,
+        "publication_date": "2026-10-09"
+      },
+      "citationCount": 25,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W7221780331",
+      "repoScope": "method-repository",
+      "priority": "P0",
+      "priorityReason": "引用 25（OpenAlex），方法仓库 28,410 stars，按公开门槛列为P0",
+      "code": {
+        "url": "https://github.com/google-research/harness2",
+        "repo": "google-research/harness2",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "Apache-2.0",
+        "status": "verified-web-page",
+        "note": "已从官方仓库页核对论文身份与代码目录，未安装或复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方开源",
+        "evidence": "https://github.com/google-research/harness2"
+      }
+    },
+    {
+      "id": "verse",
+      "title": "VERSE",
+      "arxiv": "2610.02616",
+      "checked": "2026-12-13",
+      "repo": "wzekai/VERSE",
+      "stars": 8,
+      "citations": null,
+      "github": {
+        "api": "https://api.github.com/repos/wzekai/VERSE",
+        "status": "ok",
+        "url": "https://github.com/wzekai/VERSE",
+        "webEvidence": "https://github.com/wzekai/VERSE"
+      },
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2610.02616?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2610.02616",
+        "status": "ok",
+        "id": "https://openalex.org/W7220436573",
+        "title": "VERSE: Verified Self-Evolving Optimizer for Agent Harnesses",
+        "cited_by_count": 5,
+        "publication_date": "2026-10-02"
+      },
+      "citationCount": 5,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W7220436573",
+      "repoScope": "method-repository",
+      "priority": "P2",
+      "priorityReason": "引用 5（OpenAlex），方法仓库 8 stars，按公开门槛列为P2",
+      "code": {
+        "url": "https://github.com/wzekai/VERSE",
+        "repo": "wzekai/VERSE",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "MIT",
+        "status": "verified-web-page",
+        "note": "已从官方仓库页核对论文身份与代码目录，未安装或复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方开源",
+        "evidence": "https://github.com/wzekai/VERSE"
+      }
+    },
+    {
+      "id": "promptbreeder",
+      "title": "Promptbreeder",
+      "arxiv": "2309.16797",
+      "checked": "2026-12-13",
+      "repo": null,
+      "stars": null,
+      "citations": null,
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2309.16797?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2309.16797",
+        "status": "ok",
+        "id": "https://openalex.org/W4387293261",
+        "title": "Promptbreeder: Self-Referential Self-Improvement Via Prompt Evolution",
+        "cited_by_count": 904,
+        "publication_date": "2024-07-08"
+      },
+      "citationCount": 904,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W4387293261",
+      "repoScope": null,
+      "priority": "P0",
+      "priorityReason": "引用 904（OpenAlex），按公开门槛列为P0",
+      "code": {
+        "kind": "unverified",
+        "label": "代码未核实",
+        "url": null,
+        "note": "本次未核实到与该论文匹配的官方可运行代码，不能据此断言没有代码。",
+        "checked": "2026-12-13"
+      }
+    },
+    {
+      "id": "stop",
+      "title": "Self-Taught Optimizer (STOP)",
+      "arxiv": "2310.02304",
+      "checked": "2026-12-13",
+      "repo": "microsoft/stop",
+      "stars": 58,
+      "citations": null,
+      "github": {
+        "api": "https://api.github.com/repos/microsoft/stop",
+        "status": "ok",
+        "url": "https://github.com/microsoft/stop",
+        "webEvidence": "https://github.com/microsoft/stop"
+      },
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2310.02304?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2310.02304",
+        "status": "ok",
+        "id": "https://openalex.org/W4387389783",
+        "title": "Self-Taught Optimizer (STOP): Recursively Self-Improving Code Generation",
+        "cited_by_count": 341,
+        "publication_date": "2023-10-03"
+      },
+      "citationCount": 341,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W4387389783",
+      "repoScope": "method-repository",
+      "priority": "P1",
+      "priorityReason": "引用 341（OpenAlex），方法仓库 58 stars，按公开门槛列为P1",
+      "code": {
+        "url": "https://github.com/microsoft/stop",
+        "repo": "microsoft/stop",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "MIT",
+        "status": "verified-web-page",
+        "note": "已从官方仓库页核对论文身份与代码目录，未安装或复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方开源",
+        "evidence": "https://github.com/microsoft/stop"
+      }
+    },
+    {
+      "id": "meta-context-engineering",
+      "title": "Meta Context Engineering (MCE)",
+      "arxiv": "2601.21557",
+      "checked": "2026-12-13",
+      "repo": null,
+      "stars": 189,
+      "citations": null,
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2601.21557?fields=title,citationCount,url,externalIds",
+        "status": 429
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2601.21557",
+        "status": "ok",
+        "id": "https://openalex.org/W7126200487",
+        "title": "Meta Context Engineering via Agentic Skill Evolution",
+        "cited_by_count": 74,
+        "publication_date": "2026-09-29"
+      },
+      "citationCount": 74,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W7126200487",
+      "repoScope": "method-repository",
+      "priority": "P1",
+      "priorityReason": "引用 74（OpenAlex），方法仓库 189 stars，按公开门槛列为P1",
+      "code": {
+        "url": "https://github.com/metaevo-ai/meta-context-engineering",
+        "repo": "metaevo-ai/meta-context-engineering",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": "MIT",
+        "status": "verified-web-page",
+        "note": "已从官方仓库页核对论文身份与代码目录，未安装或复现实验。",
+        "checked": "2026-12-13",
+        "label": "官方开源",
+        "evidence": "https://github.com/metaevo-ai/meta-context-engineering"
+      },
+      "github": {
+        "url": "https://github.com/metaevo-ai/meta-context-engineering",
+        "webEvidence": "https://github.com/metaevo-ai/meta-context-engineering"
+      }
+    },
+    {
+      "id": "hyperharness",
+      "title": "HyperHarness",
+      "arxiv": "2611.29062",
+      "checked": "2026-12-13",
+      "repo": null,
+      "stars": 17,
+      "citations": 0,
+      "semantic": {
+        "api": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:2611.29062?fields=title,citationCount,url,externalIds",
+        "status": "ok",
+        "title": "HyperHarness: Learning to Generate Personalized Agent Harnesses from User Histories",
+        "url": "https://www.semanticscholar.org/paper/5accc2e98335c6f5b5b3f8e201d6839f8c01c124",
+        "paperId": "5accc2e98335c6f5b5b3f8e201d6839f8c01c124"
+      },
+      "openalex": {
+        "api": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2611.29062",
+        "status": "ok",
+        "id": "https://openalex.org/W7239414935",
+        "title": "HyperHarness: Learning to Generate Personalized Agent Harnesses from User Histories",
+        "cited_by_count": 0,
+        "publication_date": "2026-11-21"
+      },
+      "citationCount": 0,
+      "citationDatabase": "OpenAlex",
+      "citationSource": "https://openalex.org/W7239414935",
+      "repoScope": "method-repository",
+      "priority": "P2",
+      "priorityReason": "引用 0（OpenAlex），方法仓库 17 stars，按公开门槛列为P2",
+      "code": {
+        "url": "https://github.com/TamSiuhin/hyperharness-code",
+        "repo": "TamSiuhin/hyperharness-code",
+        "kind": "official",
+        "scope": "method-repository",
+        "license": null,
+        "status": "verified-web-page",
+        "note": "已从官方仓库页核对论文身份与代码目录，未安装或复现实验。 本次未确认标准许可证。",
+        "checked": "2026-12-13",
+        "label": "官方公开代码",
+        "evidence": "https://github.com/TamSiuhin/hyperharness-code"
+      },
+      "github": {
+        "url": "https://github.com/TamSiuhin/hyperharness-code",
+        "webEvidence": "https://github.com/TamSiuhin/hyperharness-code"
+      }
+    }
+  ]
+}

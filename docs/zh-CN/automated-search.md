@@ -10,6 +10,8 @@
 
 维护编程 Agent 档案，采样已有 Agent 并生成自修改后代，以基准上的实证评估而非普遍可得的形式化证明判断候选改进。 · [代码](https://github.com/jennyzzt/dgm)
 
+[算法详解](../../guide/algorithms/darwin-godel-machine.html) · [全部图解](algorithms.md)
+
 <details>
 <summary>来源与核对</summary>
 
@@ -23,6 +25,8 @@
 
 Meta Agent Search 参考历史发现档案，以代码生成新 Agent 设计，搜索空间包含提示词、工具使用、工作流及其组合。
 
+[算法详解](../../guide/algorithms/adas.html) · [全部图解](algorithms.md)
+
 <details>
 <summary>来源与核对</summary>
 
@@ -35,6 +39,8 @@ Meta Agent Search 参考历史发现档案，以代码生成新 Agent 设计，�
 ## 📄 [AFlow](https://arxiv.org/abs/2410.10762) (2024)
 
 将工作流优化转化为代码表示的 LLM 工作流搜索，用蒙特卡洛树搜索结合代码修改、树结构经验与执行反馈。 · [代码](https://github.com/FoundationAgents/AFlow)
+
+[算法详解](../../guide/algorithms/aflow.html) · [全部图解](algorithms.md)
 
 <details>
 <summary>来源与核对</summary>
@@ -61,6 +67,8 @@ Meta Agent Search 参考历史发现档案，以代码生成新 Agent 设计，�
 ## 📄 [GPTSwarm](https://arxiv.org/abs/2402.16823) (2024)
 
 将 Agent 及其协作表示为可组合计算图，通过节点优化改进提示词，通过边优化改变信息流与编排结构。 · [代码](https://github.com/metauto-ai/gptswarm)
+
+[算法详解](../../guide/algorithms/gptswarm.html) · [全部图解](algorithms.md)
 
 <details>
 <summary>来源与核对</summary>

@@ -10,6 +10,8 @@ Agent 如何改进执行系统，乃至改进优化器自身？
 
 结合任务级 Propose–Probe–Compose 编辑与跨任务经验递归，把当前任务的编辑经验用于后续 Harness 改进，面向缺少在线真值验证器的开放世界任务。 · [代码](https://github.com/google-research/harness2)
 
+[算法详解](../../guide/algorithms/harness2.html) · [全部图解](algorithms.md)
+
 <details>
 <summary>来源与核对</summary>
 
@@ -24,6 +26,8 @@ Agent 如何改进执行系统，乃至改进优化器自身？
 
 外循环 Agent 通过文件系统选择性检索历史候选、分数与执行轨迹，搜索可执行 Harness 代码。所链接产物包含优化后的 Terminal-Bench Harness，不一定包含完整优化器。 · [代码](https://github.com/stanford-iris-lab/meta-harness-tbench2-artifact)
 
+[算法详解](../../guide/algorithms/meta-harness.html) · [全部图解](algorithms.md)
+
 <details>
 <summary>来源与核对</summary>
 
@@ -37,6 +41,8 @@ Agent 如何改进执行系统，乃至改进优化器自身？
 ## 📄 [Agentic Harness Engineering (AHE)](https://arxiv.org/abs/2604.25850) (2026)
 
 围绕组件、经验与决策三种可观测性组织演化：文件级组件便于撤销，分层轨迹证据与编辑前预测让改动效果可检查。 · [代码](https://github.com/china-qijizhifeng/agentic-harness-engineering)
+
+[算法详解](../../guide/algorithms/ahe.html) · [全部图解](algorithms.md)
 
 <details>
 <summary>来源与核对</summary>
@@ -82,6 +88,8 @@ Claude Code 插件，在隔离 Git worktree 中提出提示词和 Agent 代码�
 
 无需重启任务的 Harness，在环境行动与在线改进提示词、子 Agent、技能和记忆之间交替，利用已有轨迹持续适配。论文另研究模型共同学习；该权重更新实验与仅改 Harness 的设置应分开理解。 · [代码](https://github.com/sethkarten/continual-harness)
 
+[算法详解](../../guide/algorithms/continual-harness.html) · [全部图解](algorithms.md)
+
 <details>
 <summary>来源与核对</summary>
 
@@ -96,6 +104,8 @@ Claude Code 插件，在隔离 Git worktree 中提出提示词和 Agent 代码�
 
 分离持久演化工作区与可部署 Harness，在记录的任务流上比较不同演化流程，研究为何仅积累资产无法保证分布变化下的持续收益。 · [代码](https://github.com/A-EVO-Lab/a-evolve)
 
+[算法详解](../../guide/algorithms/adaptive-auto-harness.html) · [全部图解](algorithms.md)
+
 <details>
 <summary>来源与核对</summary>
 
@@ -109,6 +119,8 @@ Claude Code 插件，在隔离 Git worktree 中提出提示词和 Agent 代码�
 
 从历史轨迹中选取有挑战性且多样的任务重跑，通过自验证、自一致性和成对自偏好选择 Harness 更新，优化阶段不使用外部评分。 · [代码](https://github.com/wbopan/retro-harness)
 
+[算法详解](../../guide/algorithms/rho.html) · [全部图解](algorithms.md)
+
 <details>
 <summary>来源与核对</summary>
 
@@ -121,6 +133,8 @@ Claude Code 插件，在隔离 Git worktree 中提出提示词和 Agent 代码�
 ## 📄 [Test-Time Harness Evolution (TTHE)](https://arxiv.org/abs/2607.08124) (2026)
 
 在无标签测试批次上演化可执行 Harness 种群，裁判依据轨迹与执行代理信号选择候选，并延续到下一批次；代理信号可靠性仍是关键限制。 · [代码](https://github.com/junnie00/TTHE)
+
+[算法详解](../../guide/algorithms/tthe.html) · [全部图解](algorithms.md)
 
 <details>
 <summary>来源与核对</summary>
@@ -136,6 +150,8 @@ Claude Code 插件，在隔离 Git worktree 中提出提示词和 Agent 代码�
 
 优化器同时修订执行者 Harness 与自身提示词、技能、工具、Hook 和笔记，并通过执行验证、失败回放与回归跟踪支撑优化器自身的演化。 · [代码](https://github.com/wzekai/VERSE)
 
+[算法详解](../../guide/algorithms/verse.html) · [全部图解](algorithms.md)
+
 <details>
 <summary>来源与核对</summary>
 
@@ -149,6 +165,8 @@ Claude Code 插件，在隔离 Git worktree 中提出提示词和 Agent 代码�
 ## 📄 [Live-SWE-agent](https://arxiv.org/abs/2511.13646) (2025)
 
 在解决当前问题时创建并使用自定义可执行工具，扩展基于 Bash 的极简运行时脚手架。不修改 Agent 循环，也不证明持久的跨任务演化。 · [代码](https://github.com/OpenAutoCoder/live-swe-agent)
+
+[算法详解](../../guide/algorithms/live-swe-agent.html) · [全部图解](algorithms.md)
 
 <details>
 <summary>来源与核对</summary>
@@ -203,6 +221,8 @@ DeepSeek Harness 插件，将运行失败信号转成受限资产变更，并在
 
 从调用语言模型并按效用函数选择代码的程序优化器出发，再让该优化器改进自身，是保持模型权重不变、改进后续优化所用脚手架的早期实例。 · [代码](https://github.com/microsoft/stop)
 
+[算法详解](../../guide/algorithms/stop.html) · [全部图解](algorithms.md)
+
 <details>
 <summary>来源与核对</summary>
 
@@ -215,6 +235,8 @@ DeepSeek Harness 插件，将运行失败信号转成受限资产变更，并在
 ## 📄 [Self-Improving Coding Agent (SICA)](https://arxiv.org/abs/2504.15228) (2025)
 
 编程 Agent 修改自身实现，而不只修改任务解答；仓库在基准评估、结果归档、自修改与重新评估之间循环，将 Agent 源码作为持久优化对象。 · [代码](https://github.com/MaximeRobeyns/self_improving_coding_agent)
+
+[算法详解](../../guide/algorithms/sica.html) · [全部图解](algorithms.md)
 
 <details>
 <summary>来源与核对</summary>
@@ -229,6 +251,8 @@ DeepSeek Harness 插件，将运行失败信号转成受限资产变更，并在
 
 依据游戏环境反馈迭代合成可执行 Harness 代码，尤其用于阻止非法动作；另探索将完整策略合成为代码，应区分运行约束脚手架与完整代码策略。
 
+[算法详解](../../guide/algorithms/autoharness.html) · [全部图解](algorithms.md)
+
 <details>
 <summary>来源与核对</summary>
 
@@ -242,6 +266,8 @@ DeepSeek Harness 插件，将运行失败信号转成受限资产变更，并在
 
 通过执行轨迹挖掘弱点、提出多样且最小的 Harness 改动，再经回归测试验证；研究无需人工 Harness 工程师或更强外部提案者的模型特定改进。 · [代码](https://github.com/qzzqzzb/Self-Harness)
 
+[算法详解](../../guide/algorithms/self-harness.html) · [全部图解](algorithms.md)
+
 <details>
 <summary>来源与核对</summary>
 
@@ -254,6 +280,8 @@ DeepSeek Harness 插件，将运行失败信号转成受限资产变更，并在
 ## 📄 [HarnessEvolve](https://arxiv.org/abs/2609.00829) (2026)
 
 将失败执行与利用真值答案生成的参考轨迹对齐，聚类错误，再由独立的执行、评估、优化与门禁模块提出更新。通过质量和性能门禁及轮末留出验证选择版本，不属于无标签演化。
+
+[算法详解](../../guide/algorithms/harnessevolve.html) · [全部图解](algorithms.md)
 
 <details>
 <summary>来源与核对</summary>
@@ -269,6 +297,8 @@ DeepSeek Harness 插件，将运行失败信号转成受限资产变更，并在
 
 约束编辑面向任务无关改进，在轨迹之外加入 Agent 主动的第一人称反馈，并先分组件优化再整合，针对演化过拟合与组件间干扰。
 
+[算法详解](../../guide/algorithms/harnesscompass.html) · [全部图解](algorithms.md)
+
 <details>
 <summary>来源与核对</summary>
 
@@ -281,6 +311,8 @@ DeepSeek Harness 插件，将运行失败信号转成受限资产变更，并在
 ## 📄 [StarHarness](https://arxiv.org/abs/2608.24804) (2026)
 
 保持模型权重固定，面向企业环境演化 Harness，并按基线失败行为分层选择演化题。区分提案者可见的搜索任务、不可见的选择任务与留出评估任务。
+
+[算法详解](../../guide/algorithms/starharness.html) · [全部图解](algorithms.md)
 
 <details>
 <summary>来源与核对</summary>
@@ -296,6 +328,8 @@ DeepSeek Harness 插件，将运行失败信号转成受限资产变更，并在
 
 将 Harness 优化视为从小批次失败执行中离线学习，结合轨迹诊断、结构化代码补丁与验证选择，追求可持续保留的改动，而不只修复触发编辑的轨迹。
 
+[算法详解](../../guide/algorithms/autosaddler.html) · [全部图解](algorithms.md)
+
 <details>
 <summary>来源与核对</summary>
 
@@ -308,6 +342,8 @@ DeepSeek Harness 插件，将运行失败信号转成受限资产变更，并在
 ## 📄 [Ecdysis](https://arxiv.org/abs/2609.11677) (2026)
 
 在提出持久 Harness 改动前聚合跨任务重复失败，通过协作式失败分析细化编辑规格，区分系统性 Harness 缺陷与模型特定错误。
+
+[算法详解](../../guide/algorithms/ecdysis.html) · [全部图解](algorithms.md)
 
 <details>
 <summary>来源与核对</summary>
@@ -322,6 +358,8 @@ DeepSeek Harness 插件，将运行失败信号转成受限资产变更，并在
 
 从同任务成功与失败对比提炼 Harness 干预策略，将执行上下文触发条件与诊断指导绑定，通过跨任务回放和独立语义选择保留可迁移干预，而非原任务解法。
 
+[算法详解](../../guide/algorithms/transharness.html) · [全部图解](algorithms.md)
+
 <details>
 <summary>来源与核对</summary>
 
@@ -334,6 +372,8 @@ DeepSeek Harness 插件，将运行失败信号转成受限资产变更，并在
 ## 📄 [ActiveSaddler](https://arxiv.org/abs/2610.00906) (2026)
 
 将重复失败模式作为动态非平稳多臂，与 Harness 一起调整训练课程；依据预估学习进展，在重访已知弱点和发现新场景之间分配优化机会。
+
+[算法详解](../../guide/algorithms/active-saddler.html) · [全部图解](algorithms.md)
 
 <details>
 <summary>来源与核对</summary>

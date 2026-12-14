@@ -10,6 +10,8 @@ How do we search over agent programs and workflow structures?
 
 Maintains an archive of coding agents, samples earlier agents, and generates self-modified descendants. Empirical benchmark evaluation replaces an assumption that beneficial self-changes can always be proved formally. · [code](https://github.com/jennyzzt/dgm)
 
+[Chinese report](../../guide/algorithms/darwin-godel-machine.html) · [Algorithm guide](algorithms.md)
+
 <details>
 <summary>Sources and verification</summary>
 
@@ -23,6 +25,8 @@ Maintains an archive of coding agents, samples earlier agents, and generates sel
 
 Meta Agent Search programs new agent designs using an archive of previous discoveries. The search space includes prompts, tool use, workflows, and their code-level combinations.
 
+[Chinese report](../../guide/algorithms/adas.html) · [Algorithm guide](algorithms.md)
+
 <details>
 <summary>Sources and verification</summary>
 
@@ -35,6 +39,8 @@ Meta Agent Search programs new agent designs using an archive of previous discov
 ## 📄 [AFlow](https://arxiv.org/abs/2410.10762) (2024)
 
 Treats workflow optimization as search over code-represented LLM workflows. Monte Carlo tree search combines code edits, tree-structured experience, and execution feedback. · [code](https://github.com/FoundationAgents/AFlow)
+
+[Chinese report](../../guide/algorithms/aflow.html) · [Algorithm guide](algorithms.md)
 
 <details>
 <summary>Sources and verification</summary>
@@ -61,6 +67,8 @@ An implementation framework integrating workflow construction, execution, evalua
 ## 📄 [GPTSwarm](https://arxiv.org/abs/2402.16823) (2024)
 
 Represents agents and their collaboration as composable computation graphs. Node optimization revises prompts, while edge optimization changes information flow and orchestration structure. · [code](https://github.com/metauto-ai/gptswarm)
+
+[Chinese report](../../guide/algorithms/gptswarm.html) · [Algorithm guide](algorithms.md)
 
 <details>
 <summary>Sources and verification</summary>
